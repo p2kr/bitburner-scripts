@@ -1,4 +1,5 @@
-import * as util from "utils.ts"
+import { _ValueOf, CodingContractNameEnumType, NS } from "@ns";
+import * as util from "./utils"
 
 export async function main(ns: NS) {
   while (true) {

@@ -1,3 +1,5 @@
+import { NS } from "@ns";
+
 const PORT_OPENERS: [string, (ns: NS, host: string) => void][] = [
   ["BruteSSH.exe", (ns, h) => ns.brutessh(h)],
   ["FTPCrack.exe", (ns, h) => ns.ftpcrack(h)],

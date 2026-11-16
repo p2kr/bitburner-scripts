@@ -1,14 +1,14 @@
-/** @param {NS} ns */
-export async function main(ns) {
+import { NS } from "@ns";
+
+export async function main(ns: NS) {
   const server = ns.args[0] || ns.prompt("choose server", {
-    type: "choices",
+    type: "select",
     choices: ns.scan()
   })
   if (!server) {
     throw "no server selected"
   }
-
   while (true) {
-    await ns.weaken(server)
+    await ns.hack(server as string);
   }
 }
