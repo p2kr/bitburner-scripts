@@ -34,28 +34,55 @@ const MODEL_SOLVERS: Record<string, ModelSolver> = {
       }
       return password;
     }
-    if (details.passwordFormat == 'numeric') {
-      const len = Number(details.data.match(/\d+/)?.[0] ?? 0);
-      // try "00000..."
-      let password = '0'.repeat(len);
-      let res = await ns.dnet.authenticate(host, password);
-      if (res.success) {
-        return password;
-      }
-      // try "12345..."
-      password = [...Array(len)].map((_, i) => i + 1).join('');
-      res = await ns.dnet.authenticate(host, password);
-      return res.success ? password : null;
+
+    const len = Number(details.data.match(/\d+/)?.[0] ?? 0);
+    // try "00000..."
+    let password = '0'.repeat(len);
+    let res = await ns.dnet.authenticate(host, password);
+    if (res.success) {
+      return password;
     }
 
-    return null;
+    // try "12345..."
+    password = [...Array(len)].map((_, i) => i + 1).join('');
+    res = await ns.dnet.authenticate(host, password);
+    return res.success ? password : null;
   },
+
   OctantVoxel: async (ns, host, details) => {
     const [baseStr, numStr] = details.data.split(',');
     const base = parseInt(baseStr);
     const password = String(parseInt(numStr, base));
     const res = await ns.dnet.authenticate(host, password);
     return res.success ? password : null;
+  },
+
+  'PHP 5.4': async (ns, host, details) => {
+    const str = details.data;
+    const arr = str.split('');
+    const n = arr.length;
+    const result = new Set([str]);
+    const c = new Array(n).fill(0);
+    let i = 1;
+
+    while (i < n) {
+      if (c[i] < i) {
+        const j = i % 2 ? c[i] : 0;
+        [arr[j], arr[i]] = [arr[i], arr[j]];
+        result.add(arr.join(''));
+        c[i]++;
+        i = 1;
+      } else {
+        c[i] = 0;
+        i++;
+      }
+    }
+
+    for (const password of result) {
+      const res = await ns.dnet.authenticate(host, password);
+      return res.success ? password : null;
+    }
+    return null;
   },
 };
 

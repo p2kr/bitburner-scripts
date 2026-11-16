@@ -149,4 +149,4 @@ dist
 .pnp.*
 
 
-dnet-passwords.json
+src/dnet-passwords.json

@@ -1,6 +1,6 @@
 import { NS } from '@ns';
 
-const PHISH_SCRIPT = 'dnet-phish.ts';
+const PHISH_SCRIPT = 'dnet-phish.js';
 
 export async function main(ns: NS) {
   const host = ns.getHostname();
@@ -14,6 +14,8 @@ export async function main(ns: NS) {
   for (const file of ns.ls(host, '.cache')) {
     ns.dnet.openCache(file, true);
   }
+
+  ns.dnet.unleashStormSeed();
 
   // 3. Fill all available RAM (including the RAM this prep script is about to free) with phishing threads
   const phishRam = ns.getScriptRam(PHISH_SCRIPT, host);

@@ -9,9 +9,9 @@ import {
   syncPortToDisk,
 } from './dnet-store';
 
-const VERSION = 2; // Bump this when editing worm files to push updates across the network
-const WORM_FILES = ['worm.ts', 'dnet-solvers.ts', 'dnet-store.ts'];
-const FARM_FILES = ['dnet-prep.ts', 'dnet-phish.ts'];
+const VERSION = 6; // Bump this when editing worm files to push updates across the network
+const WORM_FILES = ['worm.js', 'dnet-solvers.js', 'dnet-store.js'];
+const FARM_FILES = ['dnet-prep.js', 'dnet-phish.js'];
 
 export async function main(ns: NS) {
   const self = ns.getScriptName();
@@ -79,6 +79,6 @@ async function deployToNeighbor(ns: NS, self: string, host: string) {
   const isFarming = procs.some((p) => FARM_FILES.includes(p.filename));
   if (!isFarming) {
     await ns.scp(FARM_FILES, host);
-    ns.exec('dnet-prep.ts', host, { preventDuplicates: true });
+    ns.exec('dnet-prep.js', host, { preventDuplicates: true });
   }
 }

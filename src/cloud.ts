@@ -24,7 +24,7 @@ export async function main(ns: NS) {
   }
 
   // Wait 1 tick for workers to register, then show the new rep multiplier
-  await ns.sleep(50);
+  await ns.sleep(1000);
   const boost = ((ns.getSharePower() - 1) * 100).toFixed(1);
   ns.tprint(`[SHARE] Running ${totalThreads} threads across ${servers.length} servers (+${boost}% faction rep)`);
 }

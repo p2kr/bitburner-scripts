@@ -1,3 +1,5 @@
+import { NS } from '@ns';
+
 const PASS_FILE = 'dnet-passwords.json';
 
 type PasswordMap = Record<string, string>;
