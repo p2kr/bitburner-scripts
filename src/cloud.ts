@@ -1,13 +1,15 @@
-const WORKER = "share.js";
+import { NS } from '@ns';
+
+const WORKER = 'share.js';
 
 export async function main(ns: NS) {
   const servers = ns.cloud.getServerNames();
   if (servers.length === 0) {
-    ns.tprint("No cloud servers found.");
+    ns.tprint('No cloud servers found.');
     return;
   }
 
-  const scriptRam = ns.getScriptRam(WORKER, "home");
+  const scriptRam = ns.getScriptRam(WORKER, 'home');
   let totalThreads = 0;
 
   for (const server of servers) {
@@ -16,7 +18,7 @@ export async function main(ns: NS) {
     if (threads < 1) continue;
 
     ns.killall(server);
-    ns.scp(WORKER, server, "home");
+    ns.scp(WORKER, server, 'home');
     ns.exec(WORKER, server, threads);
     totalThreads += threads;
   }

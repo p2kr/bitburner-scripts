@@ -1,5 +1,7 @@
+import { NS } from '@ns';
+
 export const PASS_PORT = 1;
-export const PASS_FILE = "dnet-passwords.json";
+export const PASS_FILE = 'dnet-passwords.json';
 
 export type PasswordMap = Record<string, string>;
 
@@ -16,7 +18,7 @@ export function reportPassword(ns: NS, host: string, password: string) {
   // Update local copy immediately so this node stops re-cracking
   const passwords = loadPasswords(ns);
   passwords[host] = password;
-  ns.write(PASS_FILE, JSON.stringify(passwords, null, 2), "w");
+  ns.write(PASS_FILE, JSON.stringify(passwords, null, 2), 'w');
 
   // Notify home to persist in master file
   ns.writePort(PASS_PORT, JSON.stringify([host, password]));
@@ -27,7 +29,7 @@ export function invalidatePassword(ns: NS, host: string) {
   const passwords = loadPasswords(ns);
   if (host in passwords) {
     delete passwords[host];
-    ns.write(PASS_FILE, JSON.stringify(passwords, null, 2), "w");
+    ns.write(PASS_FILE, JSON.stringify(passwords, null, 2), 'w');
   }
 
   // Notify home to purge from master file
@@ -40,7 +42,7 @@ export function syncPortToDisk(ns: NS) {
   let dirty = false;
 
   let raw: string | number;
-  while ((raw = ns.readPort(PASS_PORT)) !== "NULL PORT DATA") {
+  while ((raw = ns.readPort(PASS_PORT)) !== 'NULL PORT DATA') {
     const [host, pass] = JSON.parse(String(raw)) as [string, string | null];
 
     if (pass === null) {
@@ -57,6 +59,6 @@ export function syncPortToDisk(ns: NS) {
   }
 
   if (dirty) {
-    ns.write(PASS_FILE, JSON.stringify(passwords, null, 2), "w");
+    ns.write(PASS_FILE, JSON.stringify(passwords, null, 2), 'w');
   }
 }

@@ -1,28 +1,30 @@
+import { NS } from '@ns';
+
 const hacked_servers = {
-  "🅱️ung0": "300",
-  "net:industries": "353"
-} as Record<string, string>
+  '🅱️ung0': '300',
+  'net:industries': '353',
+} as Record<string, string>;
 
 export async function main(ns: NS) {
-  const servers = hacked_servers //ns.dnet.probe()
+  const servers = hacked_servers; //ns.dnet.probe()
   let res: DarknetResult;
 
   for (const server in servers) {
-    ns.tprint("Working on ", server)
+    ns.tprint('Working on ', server);
 
-    res = ns.dnet.connectToSession(server, hacked_servers[server])
-    printRes(ns, server, res)
+    res = ns.dnet.connectToSession(server, hacked_servers[server]);
+    printRes(ns, server, res);
     if (!res.success) {
-      continue
+      continue;
     }
 
     // res = await ns.dnet.setStasisLink(true);
     // printRes(ns, server, res)
 
     // copy files to home
-    const copied = ns.scp(ns.ls(server), "home")
+    const copied = ns.scp(ns.ls(server), 'home');
     if (!copied) {
-      printRes(ns, server, { "message": "copied: false" })
+      printRes(ns, server, { message: 'copied: false' });
     }
 
     // res = await ns.dnet.memoryReallocation(server)
@@ -34,9 +36,7 @@ export async function main(ns: NS) {
 }
 
 function printRes(ns: NS, server: string, res: Partial<DarknetResult>) {
-  ns.tprint(`[${server}] ${JSON.stringify(res)}`)
+  ns.tprint(`[${server}] ${JSON.stringify(res)}`);
 }
 
-export function setStatisLink(ns: NS) {
-
-}
+export function setStatisLink(ns: NS) {}

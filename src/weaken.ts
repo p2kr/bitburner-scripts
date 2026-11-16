@@ -1,15 +1,17 @@
-import { NS } from "@ns"
+import { NS } from '@ns';
 
 export async function main(ns: NS) {
-  const server = ns.args[0] || ns.prompt("choose server", {
-    type: "select",
-    choices: ns.scan()
-  })
+  const server =
+    ns.args[0] ||
+    ns.prompt('choose server', {
+      type: 'select',
+      choices: ns.scan(),
+    });
   if (!server) {
-    throw "no server selected"
+    throw 'no server selected';
   }
 
   while (true) {
-    await ns.weaken(server as string)
+    await ns.weaken(server as string);
   }
 }

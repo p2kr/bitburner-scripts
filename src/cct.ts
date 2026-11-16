@@ -1,46 +1,46 @@
-import { _ValueOf, CodingContractNameEnumType, NS } from "@ns";
-import * as util from "./utils"
+import { _ValueOf, CodingContractNameEnumType, NS } from '@ns';
+import * as util from './utils';
 
 export async function main(ns: NS) {
   while (true) {
     const servers = util.getAllServers(ns);
     // const servers = ["home"];
     const svr = new Set<string>();
-    let count = 0
+    let count = 0;
 
     for (const server of servers) {
-      const contracts = ns.ls(server, ".cct")
+      const contracts = ns.ls(server, '.cct');
 
       // attempt solving contracts
       for (const cct of contracts) {
-        solveContract(ns, cct, server)
+        solveContract(ns, cct, server);
         count++;
       }
     }
-    ns.print("Checked ", count, " contracts")
-    await ns.sleep(1000 * 60 * 10) // 10 min
+    ns.print('Checked ', count, ' contracts');
+    await ns.sleep(1000 * 60 * 10); // 10 min
   }
 }
 
 function solveContract(ns: NS, cct: string, host: string) {
-  const details = ns.codingcontract.getContract(cct, host)
+  const details = ns.codingcontract.getContract(cct, host);
 
-  const solver = SOLVERS[details.type]
-  if (!solver) return
+  const solver = SOLVERS[details.type];
+  if (!solver) return;
 
-  const ans = solver(details.data)
-  const resp = ns.codingcontract.attempt(ans, cct, host)
+  const ans = solver(details.data);
+  const resp = ns.codingcontract.attempt(ans, cct, host);
   if (resp) {
-    ns.tprint(`[${host}][${cct}] ${resp}`)
+    ns.tprint(`[${host}][${cct}] ${resp}`);
   } else {
-    ns.tprint(`[${host}][${cct}][${details.type}] Failed to solve`)
+    ns.tprint(`[${host}][${cct}][${details.type}] Failed to solve`);
   }
 }
 
-type ContractSolver = Partial<Record<_ValueOf<CodingContractNameEnumType>, (data: any) => any>>
+type ContractSolver = Partial<Record<_ValueOf<CodingContractNameEnumType>, (data: any) => any>>;
 
 const SOLVERS: ContractSolver = {
-  "Total Ways to Sum": (n: number): number => {
+  'Total Ways to Sum': (n: number): number => {
     const ways = new Array<number>(n + 1).fill(0);
     ways[0] = 1;
 
@@ -52,7 +52,7 @@ const SOLVERS: ContractSolver = {
 
     return ways[n];
   },
-  "Subarray with Maximum Sum": function (nums: number[]): number {
+  'Subarray with Maximum Sum': function (nums: number[]): number {
     let best = nums[0];
     let curr = nums[0];
 
@@ -63,7 +63,7 @@ const SOLVERS: ContractSolver = {
 
     return best;
   },
-  "Find Largest Prime Factor": function (n: number): number {
+  'Find Largest Prime Factor': function (n: number): number {
     let factor = 2;
     let lastFactor = 1;
 
@@ -82,7 +82,7 @@ const SOLVERS: ContractSolver = {
 
     return lastFactor;
   },
-  "Algorithmic Stock Trader I": function (prices: number[]): number {
+  'Algorithmic Stock Trader I': function (prices: number[]): number {
     let minPrice = Infinity;
     let maxProfit = 0;
 
@@ -93,14 +93,14 @@ const SOLVERS: ContractSolver = {
 
     return maxProfit;
   },
-  "Encryption I: Caesar Cipher": function ([text, shift]: [string, number]): string {
+  'Encryption I: Caesar Cipher': function ([text, shift]: [string, number]): string {
     const s = ((shift % 26) + 26) % 26;
     return [...text]
       .map((ch) => {
-        if (ch === " ") return " ";
+        if (ch === ' ') return ' ';
         const code = ch.charCodeAt(0) - 65;
         return String.fromCharCode(((code - s + 26) % 26) + 65);
       })
-      .join("");
-  }
-}
+      .join('');
+  },
+};

@@ -1,4 +1,5 @@
-import { solveByModel } from "./dnet-solvers";
+import { NS } from '@ns';
+import { solveByModel } from './dnet-solvers';
 import {
   invalidatePassword,
   loadPasswords,
@@ -6,16 +7,15 @@ import {
   PasswordMap,
   reportPassword,
   syncPortToDisk,
-} from "./dnet-store";
-
+} from './dnet-store';
 
 const VERSION = 2; // Bump this when editing worm files to push updates across the network
-const WORM_FILES = ["worm.ts", "dnet-solvers.ts", "dnet-store.ts"];
-const FARM_FILES = ["dnet-prep.ts", "dnet-phish.ts"];
+const WORM_FILES = ['worm.ts', 'dnet-solvers.ts', 'dnet-store.ts'];
+const FARM_FILES = ['dnet-prep.ts', 'dnet-phish.ts'];
 
 export async function main(ns: NS) {
   const self = ns.getScriptName();
-  const isHome = ns.getHostname() === "home";
+  const isHome = ns.getHostname() === 'home';
 
   while (true) {
     if (isHome) {
@@ -34,11 +34,7 @@ export async function main(ns: NS) {
   }
 }
 
-async function tryUnlock(
-  ns: NS,
-  host: string,
-  passwords: PasswordMap
-): Promise<boolean> {
+async function tryUnlock(ns: NS, host: string, passwords: PasswordMap): Promise<boolean> {
   const details = ns.dnet.getServerDetails(host);
   if (!details.isConnectedToCurrentServer || !details.isOnline) return false;
   if (details.hasSession) return true;
@@ -83,6 +79,6 @@ async function deployToNeighbor(ns: NS, self: string, host: string) {
   const isFarming = procs.some((p) => FARM_FILES.includes(p.filename));
   if (!isFarming) {
     await ns.scp(FARM_FILES, host);
-    ns.exec("dnet-prep.ts", host, { preventDuplicates: true });
+    ns.exec('dnet-prep.ts', host, { preventDuplicates: true });
   }
 }

@@ -3,18 +3,13 @@ import { getAllServers } from './utils';
 
 export async function main(ns: NS) {
   // getNonBackdoored(ns)
-
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
   // getCodingContract(ns)
-
   // purchacse cloud
   // ns.alert(ns.cloud.getServerUpgradeCost("home-1", Math.pow(2, 15)).toLocaleString())
-
   // ns.cloud.upgradeServer("home-1", Math.pow(2, 15))
   // ns.cloud.purchaseServer('home-1', 128)
-
   // fastestHackTimeToMoney(ns)
-
   // Remove all .ts scripts
   // const files = ns.ls('home', '.ts');
   // for (const file of files) {

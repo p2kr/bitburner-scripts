@@ -1,4 +1,4 @@
-const PASS_FILE = "dnet-passwords.json";
+const PASS_FILE = 'dnet-passwords.json';
 
 type PasswordMap = Record<string, string>;
 
@@ -49,11 +49,7 @@ function loadPasswords(ns: NS): PasswordMap {
   }
 }
 
-async function unlockNeighbor(
-  ns: NS,
-  host: string,
-  passwords: PasswordMap
-): Promise<boolean> {
+async function unlockNeighbor(ns: NS, host: string, passwords: PasswordMap): Promise<boolean> {
   const details = ns.dnet.getServerDetails(host);
   if (!details.isConnectedToCurrentServer || !details.isOnline) return false;
   if (details.hasSession) return true;
@@ -65,8 +61,8 @@ async function unlockNeighbor(
     if (res.success) return true;
   }
 
-  if (details.modelId === "ZeroLogon") {
-    const res = await ns.dnet.authenticate(host, "");
+  if (details.modelId === 'ZeroLogon') {
+    const res = await ns.dnet.authenticate(host, '');
     return res.success;
   }
 

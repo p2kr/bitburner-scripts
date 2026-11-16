@@ -1,4 +1,6 @@
-const FARM_FILES = ["dnet-prep.ts", "dnet-phish.ts"];
+import { NS } from '@ns';
+
+// const FARM_FILES = ["dnet-prep.ts", "dnet-phish.ts"];
 
 export async function main(ns: NS) {
   const host = ns.getHostname();
@@ -7,7 +9,7 @@ export async function main(ns: NS) {
     await ns.dnet.phishingAttack();
 
     // phishingAttack() occasionally drops .cache files onto the local server
-    for (const file of ns.ls(host, ".cache")) {
+    for (const file of ns.ls(host, '.cache')) {
       ns.dnet.openCache(file, true);
     }
   }

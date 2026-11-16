@@ -1,4 +1,6 @@
-const PHISH_SCRIPT = "dnet-phish.ts";
+import { NS } from '@ns';
+
+const PHISH_SCRIPT = 'dnet-phish.ts';
 
 export async function main(ns: NS) {
   const host = ns.getHostname();
@@ -9,7 +11,7 @@ export async function main(ns: NS) {
   }
 
   // 2. Open any .cache files uncovered by memory reallocation or already on disk
-  for (const file of ns.ls(host, ".cache")) {
+  for (const file of ns.ls(host, '.cache')) {
     ns.dnet.openCache(file, true);
   }
 
