@@ -3,34 +3,45 @@ import { getAllServers } from './utils';
 
 export async function main(ns: NS) {
   // getNonBackdoored(ns)
+
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
   // getCodingContract(ns)
+
   // purchacse cloud
   // ns.alert(ns.cloud.getServerUpgradeCost("home-1", Math.pow(2, 15)).toLocaleString())
   // ns.cloud.upgradeServer("home-1", Math.pow(2, 15))
   // ns.cloud.purchaseServer('home-1', 128)
-  // fastestHackTimeToMoney(ns)
-  // Remove all .ts scripts
-  // const files = ns.ls('home', '.ts');
-  // for (const file of files) {
-  //   ns.tprint(`[${file}] ${ns.rm(file, 'home')}`);
-  // }
+
+  fastestHackTimeToMoney(ns);
 }
 
 function fastestHackTimeToMoney(ns: NS) {
   const servers = getAllServers(ns);
+  const player = ns.getPlayer();
   const res = [];
   for (const host of servers) {
     const details = ns.getServer(host);
-    if (details.maxRam <= 0) continue;
+    const canBeHacked = (details.requiredHackingSkill || 0) <= player.skills.hacking;
+    if ((details.moneyMax ?? 0) <= 0 || details.maxRam + details.ramUsed == 0 || !canBeHacked) continue;
     const hackTime = ns.formulas.hacking.hackTime(details, ns.getPlayer());
-    const score = (details.moneyMax || 0) / hackTime;
-    res.push([host, score]);
+    const hackChance = ns.formulas.hacking.hackChance(details, player);
+    const score = ((details.moneyMax || 0) / hackTime) * hackChance;
+    res.push({
+      hostName: details.hostname,
+      moneyMax: details.moneyMax?.toLocaleString(),
+      moneyAvail: details.moneyAvailable?.toLocaleString(),
+      hackTime: ns.format.time(hackTime),
+      hackChance: ns.format.percent(hackChance),
+      score: score,
+    });
   }
 
   // sort
   res.sort((a, b) => {
-    return (b[1] as number) - (a[1] as number);
+    const left = parseInt(a.moneyAvail?.replaceAll(',', '') || '0');
+    const right = parseInt(b.moneyAvail?.replaceAll(',', '') || '0');
+    return right - left;
+    // return b.score - a.score;
   });
 
   ns.alert(JSON.stringify(res, undefined, 2));
