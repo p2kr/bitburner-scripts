@@ -55,6 +55,7 @@ export async function php54(ns: NS, hostname: string, details: DarknetServerDeta
   const str = details.data;
   const arr = str.split('');
   const n = arr.length;
+  if (n > 6) return false; // Too heavy computation
   const result = new Set([str]);
   const c = new Array(n).fill(0);
   let i = 1;

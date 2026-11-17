@@ -30,7 +30,7 @@ export async function main(ns: NS) {
       }
     }
 
-    if (ns.self().server == 'home') {
+    if (ns.getHostname() == 'home') {
       // This loops makes sure latest code is being run
       await ns.sleep(5000);
       continue;
