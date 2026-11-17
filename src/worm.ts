@@ -9,7 +9,7 @@ import {
   syncPortToDisk,
 } from './dnet-store';
 
-const VERSION = 6; // Bump this when editing worm files to push updates across the network
+const VERSION = 1; // Bump this when editing worm files to push updates across the network
 const WORM_FILES = ['worm.js', 'dnet-solvers.js', 'dnet-store.js'];
 const FARM_FILES = ['dnet-prep.js', 'dnet-phish.js'];
 

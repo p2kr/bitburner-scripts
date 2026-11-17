@@ -1,9 +1,9 @@
 import { _ValueOf, CodingContractNameEnumType, NS } from '@ns';
-import * as util from './utils';
+import { getAllServers } from './utils';
 
 export async function main(ns: NS) {
   while (true) {
-    const servers = util.getAllServers(ns);
+    const servers = getAllServers(ns);
     // const servers = ["home"];
     const svr = new Set<string>();
     let count = 0;

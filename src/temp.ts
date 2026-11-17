@@ -1,22 +1,73 @@
-import { NS } from '@ns';
+import { _ValueOf, CrimeEnumType, NS } from '@ns';
 import { getAllServers } from './utils';
 
 export async function main(ns: NS) {
-  getNonBackdoored(ns)
+  getNonBackdoored(ns);
 
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
-  // getCodingContract(ns)s
+  getCodingContract(ns);
 
   // purchacse cloud
   // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)));
   // ns.alert(ns.cloud.getServerUpgradeCost('home-1', Math.pow(2, 15)).toLocaleString());
 
   // if (ns.cloud.upgradeServer('home-1', Math.pow(2, 15))) {
-  //   ns.alert('upgraded');
+  //   ns.toast('upgraded');
   // }
   // ns.cloud.purchaseServer('home-1', Math.pow(2, 15));
 
   fastestHackTimeToMoney(ns);
+
+  // bestWork(ns);
+}
+
+function bestWork(ns: NS) {
+  const player = ns.getPlayer();
+  const crimes: _ValueOf<CrimeEnumType>[] = [
+    'Shoplift',
+    'Rob Store',
+    'Mug',
+    'Larceny',
+    'Deal Drugs',
+    'Bond Forgery',
+    'Traffick Arms',
+    'Homicide',
+    'Grand Theft Auto',
+    'Kidnap',
+    'Assassination',
+    'Heist',
+  ];
+  const resp = [];
+  for (const crime of crimes) {
+    const gains = ns.formulas.work.crimeGains(player, crime);
+    const moneyGains = gains.money;
+    const successChance = ns.formulas.work.crimeSuccessChance(player, crime);
+
+    const score =
+      moneyGains *
+      successChance *
+      Math.log(
+        gains.agiExp +
+          gains.chaExp +
+          gains.defExp +
+          gains.dexExp +
+          gains.hackExp +
+          gains.intExp +
+          gains.strExp +
+          gains.reputation,
+      );
+
+    resp.push({
+      crime,
+      score,
+    });
+  }
+
+  resp.sort((a, b) => {
+    return b.score - a.score;
+  });
+
+  ns.alert(JSON.stringify(resp, undefined, 2));
 }
 
 function fastestHackTimeToMoney(ns: NS) {
@@ -42,10 +93,10 @@ function fastestHackTimeToMoney(ns: NS) {
 
   // sort
   res.sort((a, b) => {
-    const left = parseInt(a.moneyAvail?.replaceAll(',', '') || '0');
-    const right = parseInt(b.moneyAvail?.replaceAll(',', '') || '0');
-    return right - left;
-    // return b.score - a.score;
+    // const left = parseInt(a.moneyAvail?.replaceAll(',', '') || '0');
+    // const right = parseInt(b.moneyAvail?.replaceAll(',', '') || '0');
+    // return right - left;
+    return b.score - a.score;
   });
 
   ns.alert(JSON.stringify(res, undefined, 2));
