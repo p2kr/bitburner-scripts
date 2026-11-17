@@ -81,7 +81,7 @@ function bestWork(ns: NS) {
 }
 
 function fastestHackTimeToMoney(ns: NS) {
-  const flags = ns.flags([['B', true]]);
+  const flags = ns.flags([['B', false]]);
 
   const servers = getAllServers(ns);
   const player = ns.getPlayer();

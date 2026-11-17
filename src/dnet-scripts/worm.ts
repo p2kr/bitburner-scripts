@@ -1,84 +1,93 @@
 import { NS } from '@ns';
-import { solveByModel } from './dnet-solvers';
-import {
-  invalidatePassword,
-  loadPasswords,
-  PASS_FILE,
-  PasswordMap,
-  reportPassword,
-  syncPortToDisk,
-} from './dnet-store';
+import { cloudblare, deskMemo31, freshInstall10, octantVoxel, php54, zeroLogon } from './solvers';
 
-const VERSION = 1; // Bump this when editing worm files to push updates across the network
-const WORM_FILES = ['/dnet-scripts/worm.js', '/dnet-scripts/dnet-solvers.js', '/dnet-scripts/dnet-store.js'];
-const FARM_FILES = ['/dnet-scripts/dnet-prep.js', '/dnet-scripts/dnet-phish.js'];
+const files = {
+  worm: '/dnet-scripts/worm.js',
+  solvers: '/dnet-scripts/solvers.js',
+} as const;
 
 export async function main(ns: NS) {
-  const self = ns.getScriptName();
-  const isHome = ns.getHostname() === 'home';
-
+  ns.atExit(() => exit(ns));
   while (true) {
-    if (isHome) {
-      syncPortToDisk(ns);
+
+    // Get a list of all darknet hostnames directly connected to the current server
+    const nearbyServers = ns.dnet.probe();
+
+    // Attempt to authenticate with each of the nearby servers, and spread this script to them
+    for (const hostname of nearbyServers) {
+      const authenticationSuccessful = await serverSolver(ns, hostname);
+      if (!authenticationSuccessful) {
+        continue; // If we failed to auth, just move on to the next server
+      }
+
+      // If we have successfully authenticated, we can now copy and run this script on the target server
+      ns.scp([ns.getScriptName(), files.solvers], hostname, 'home');
+      const pid = ns.exec(ns.getScriptName(), hostname, {
+        preventDuplicates: true, // This prevents running multiple copies of this script
+      });
+      if(pid == 0) {
+        ns.print('WARN', `[${hostname}] `, 'Failed to run worm')
+      }
     }
 
-    const passwords = loadPasswords(ns);
-    for (const host of ns.dnet.probe()) {
-      const unlocked = await tryUnlock(ns, host, passwords);
-      if (!unlocked) continue;
-
-      await deployToNeighbor(ns, self, host);
+    if (ns.self().server == 'home') {
+      // This loops makes sure latest code is being run
+      await ns.sleep(5000);
+      continue;
     }
+
+    await ns.dnet.memoryReallocation();
+
+    // Look for .cache files on this server and open them
+    const caches = ns.ls(ns.getHostname(), '.cache');
+    for (const cache of caches) {
+      ns.dnet.openCache(cache, true);
+    }
+
+    ns.dnet.unleashStormSeed();
+
+    // TODO: take advantage of the extra ram on darknet servers to run ns.dnet.phishingAttack calls for money
+    await ns.dnet.phishingAttack();
+
 
     await ns.sleep(5000);
   }
 }
 
-async function tryUnlock(ns: NS, host: string, passwords: PasswordMap): Promise<boolean> {
-  const details = ns.dnet.getServerDetails(host);
-  if (!details.isConnectedToCurrentServer || !details.isOnline) return false;
-  if (details.hasSession) return true;
-
-  // 1. Check known passwords from dnet-passwords.json
-  if (host in passwords) {
-    const knownPass = passwords[host];
-    if (ns.dnet.connectToSession(host, knownPass)) return true;
-
-    const res = await ns.dnet.authenticate(host, knownPass);
-    if (res.success) return true;
-
-    // Server is online but rejected the saved password (it likely rebooted)
-    ns.print(`[STALE] ${host}: saved password failed, purging and re-cracking...`);
-    invalidatePassword(ns, host);
+export async function serverSolver(ns: NS, hostname: string): Promise<boolean> {
+  // Get key info about the server, so we know what kind it is and how to authenticate with it
+  const details = ns.dnet.getServerDetails(hostname);
+  if (!details.isConnectedToCurrentServer || !details.isOnline) {
+    // If the server isn't connected or is offline, we can't authenticate
+    return false;
   }
-
-  // 2. Try automated model solvers
-  const cracked = await solveByModel(ns, host, details);
-  if (cracked !== null) {
-    reportPassword(ns, host, cracked);
+  // If you are already authenticated to that server with this script, you don't need to do it again
+  if (details.hasSession) {
     return true;
   }
 
-  ns.print(`[LOCKED] ${host} (${details.modelId}) - Hint: ${details.passwordHint}`);
-  return false;
+  switch (details.modelId) {
+    case 'ZeroLogon':
+      return zeroLogon(ns, hostname, details);
+    case 'CloudBlare(tm)':
+      return cloudblare(ns, hostname, details);
+    case 'DeskMemo_3.1':
+      return deskMemo31(ns, hostname, details);
+    case 'FreshInstall_1.0':
+      return freshInstall10(ns, hostname, details);
+    case 'OctantVoxel':
+      return octantVoxel(ns, hostname, details);
+    case 'PHP 5.4':
+      return php54(ns, hostname, details);
+
+    // TODO: handle other models of darknet servers here
+    // TODO: get recent server logs with `await ns.dnet.heartbleed(hostname)` for more detailed logging on failed auth attempts
+    default:
+      ns.print(`Unrecognized modelId: ${details.modelId}`);
+      return false;
+  }
 }
 
-async function deployToNeighbor(ns: NS, self: string, host: string) {
-  const procs = ns.ps(host);
-  const runningWorm = procs.find((p) => p.filename === self);
-  const needsUpdate = !runningWorm || runningWorm.args[0] !== VERSION;
-
-  // Only copy files on first deploy or when VERSION changes
-  if (needsUpdate) {
-    if (runningWorm) ns.scriptKill(self, host);
-    await ns.scp([...WORM_FILES, PASS_FILE, ...FARM_FILES], host);
-    ns.exec(self, host, 1, VERSION);
-  }
-
-  // Start RAM unblocker + phishing farm if not already running
-  const isFarming = procs.some((p) => FARM_FILES.includes(p.filename));
-  if (!isFarming) {
-    await ns.scp(FARM_FILES, host);
-    ns.exec('dnet-prep.js', host, { preventDuplicates: true });
-  }
+function exit(ns: NS) {
+  // TODO: Stop all worms
 }
