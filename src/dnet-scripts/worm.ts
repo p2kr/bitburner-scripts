@@ -10,8 +10,8 @@ import {
 } from './dnet-store';
 
 const VERSION = 1; // Bump this when editing worm files to push updates across the network
-const WORM_FILES = ['worm.js', 'dnet-solvers.js', 'dnet-store.js'];
-const FARM_FILES = ['dnet-prep.js', 'dnet-phish.js'];
+const WORM_FILES = ['/dnet-scripts/worm.js', '/dnet-scripts/dnet-solvers.js', '/dnet-scripts/dnet-store.js'];
+const FARM_FILES = ['/dnet-scripts/dnet-prep.js', '/dnet-scripts/dnet-phish.js'];
 
 export async function main(ns: NS) {
   const self = ns.getScriptName();

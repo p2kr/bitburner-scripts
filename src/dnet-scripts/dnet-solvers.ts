@@ -27,7 +27,7 @@ const MODEL_SOLVERS: Record<string, ModelSolver> = {
 
   'FreshInstall_1.0': async (ns, host, details) => {
     if (details.passwordFormat == 'alphabetic') {
-      const password = 'password';
+      let password = details.passwordLength == 5 ? 'admin' : 'password';
       let res = await ns.dnet.authenticate(host, password);
       if (res.success) {
         return password;
@@ -35,7 +35,7 @@ const MODEL_SOLVERS: Record<string, ModelSolver> = {
       return password;
     }
 
-    const len = Number(details.data.match(/\d+/)?.[0] ?? 0);
+    const len = details.passwordLength;
     // try "00000..."
     let password = '0'.repeat(len);
     let res = await ns.dnet.authenticate(host, password);

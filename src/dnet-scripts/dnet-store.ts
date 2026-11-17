@@ -1,7 +1,7 @@
 import { NS } from '@ns';
 
 export const PASS_PORT = 1;
-export const PASS_FILE = 'dnet-passwords.json';
+export const PASS_FILE = '/dnet-scripts/dnet-passwords.json';
 
 export type PasswordMap = Record<string, string>;
 

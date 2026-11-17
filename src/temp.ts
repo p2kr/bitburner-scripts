@@ -1,11 +1,11 @@
 import { _ValueOf, CrimeEnumType, NS } from '@ns';
-import { getAllServers } from './utils';
+import { getAllServers } from './helpers';
 
 export async function main(ns: NS) {
-  getNonBackdoored(ns);
+  // getNonBackdoored(ns);
 
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
-  getCodingContract(ns);
+  // getCodingContract(ns);
 
   // purchacse cloud
   // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)));
@@ -71,6 +71,8 @@ function bestWork(ns: NS) {
 }
 
 function fastestHackTimeToMoney(ns: NS) {
+  const flags = ns.flags([['B', true]]);
+
   const servers = getAllServers(ns);
   const player = ns.getPlayer();
   const res = [];
@@ -78,14 +80,19 @@ function fastestHackTimeToMoney(ns: NS) {
     const details = ns.getServer(host);
     const canBeHacked = (details.requiredHackingSkill || 0) <= player.skills.hacking;
     if ((details.moneyMax ?? 0) <= 0 || details.maxRam + details.ramUsed == 0 || !canBeHacked) continue;
-    const hackTime = ns.getHackTime(host); // ns.formulas.hacking.hackTime(details, ns.getPlayer());
-    const hackChance = ns.hackAnalyzeChance(host); // ns.formulas.hacking.hackChance(details, player);
+    if (flags['B'] && (details.moneyMax || 0) < 1_000_000_000) continue;
+    const hackTime = ns.getHackTime(host);
+    const growTime = ns.getGrowTime(host);
+    const weakenTime = ns.getWeakenTime(host);
+    const hackChance = ns.hackAnalyzeChance(host);
     const score = ((details.moneyMax || 0) / hackTime) * hackChance;
     res.push({
       hostName: details.hostname,
       moneyMax: details.moneyMax?.toLocaleString(),
       moneyAvail: details.moneyAvailable?.toLocaleString(),
       hackTime: ns.format.time(hackTime),
+      growTime: ns.format.time(growTime),
+      weakenTime: ns.format.time(weakenTime),
       hackChance: ns.format.percent(hackChance),
       score: score,
     });

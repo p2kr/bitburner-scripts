@@ -1,5 +1,5 @@
 import { _ValueOf, CodingContractNameEnumType, NS } from '@ns';
-import { getAllServers } from './utils';
+import { getAllServers } from '../helpers';
 
 export async function main(ns: NS) {
   while (true) {

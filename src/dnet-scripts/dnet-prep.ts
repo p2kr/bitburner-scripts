@@ -1,6 +1,6 @@
 import { NS } from '@ns';
 
-const PHISH_SCRIPT = 'dnet-phish.js';
+const PHISH_SCRIPT = '/dnet-scripts/dnet-phish.js';
 
 export async function main(ns: NS) {
   const host = ns.getHostname();
