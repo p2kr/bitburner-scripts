@@ -17,8 +17,18 @@ export async function main(ns: NS) {
   // ns.cloud.purchaseServer('home-1', Math.pow(2, 15));
 
   fastestHackTimeToMoney(ns);
+  // buyHacknets(ns)
 
   // bestWork(ns);
+}
+
+function buyHacknets(ns: NS) {
+  const curr = ns.hacknet.numNodes();
+  for (let i = curr; i <= 30; i++) {
+   if(ns.hacknet.purchaseNode() == -1) {
+    ns.toast("cannot purchase, " + ns.hacknet.numNodes())
+   }
+  }
 }
 
 function bestWork(ns: NS) {
@@ -79,7 +89,7 @@ function fastestHackTimeToMoney(ns: NS) {
   for (const host of servers) {
     const details = ns.getServer(host);
     const canBeHacked = (details.requiredHackingSkill || 0) <= player.skills.hacking;
-    if ((details.moneyMax ?? 0) <= 0 || details.maxRam + details.ramUsed == 0 || !canBeHacked) continue;
+    if ((details.moneyMax ?? 0) <= 0 || !canBeHacked) continue;
     if (flags['B'] && (details.moneyMax || 0) < 1_000_000_000) continue;
     const hackTime = ns.getHackTime(host);
     const growTime = ns.getGrowTime(host);
