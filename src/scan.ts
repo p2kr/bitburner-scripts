@@ -32,6 +32,22 @@ export async function main(ns: NS) {
     cmd += `connect ${p}; `;
   }
   ns.tprint(cmd);
+
+  // Print server details
+  const details = ns.getServer(target);
+  const player = ns.getPlayer();
+  const res = {
+    ramMax: ns.format.ram(details.maxRam),
+    ramAvail: ns.format.ram(details.maxRam - details.ramUsed),
+    moneyMax: ns.format.number(details.moneyMax || 0),
+    moneyAvail: ns.format.number(details.moneyAvailable || 0),
+    hackTime: ns.format.time(ns.getHackTime(target)),
+    growTime: ns.format.time(ns.getGrowTime(target)),
+    weakenTime: ns.format.time(ns.getWeakenTime(target)),
+    hackExp: ns.format.number(ns.formulas.hacking.hackExp(details, player)),
+    // growExp: ns.grow
+  };
+  ns.tprint(JSON.stringify(res, undefined, 2));
 }
 
 export function autocomplete(data: AutocompleteData) {

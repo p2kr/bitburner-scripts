@@ -7,8 +7,8 @@ export async function main(ns: NS) {
     return;
   }
 
-  const securityThresh = ns.getServerMinSecurityLevel(target) + 5;
-  const moneyThresh = ns.getServerMaxMoney(target) * 0.75;
+  const securityThresh = ns.getServerMinSecurityLevel(target) + 1;
+  const moneyThresh = ns.getServerMaxMoney(target) * 0.95;
 
   ns.print(`Running on ${target} with ${ns.self().threads} threads`);
 

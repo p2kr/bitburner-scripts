@@ -4,23 +4,41 @@ import { getAllServers } from './helpers';
 export async function main(ns: NS) {
   // getNonBackdoored(ns);
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
-  // getCodingContract(ns);
+  // getCodingContracts(ns);
   // purchacse cloud
   // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)));
   // ns.cloud.purchaseServer('home-1', Math.pow(2, 15));
   // Upgrade cloud
-  // ns.alert(ns.cloud.getServerUpgradeCost('home-1', Math.pow(2, 15)).toLocaleString());
-  // if (ns.cloud.upgradeServer('home-1', Math.pow(2, 15))) {
-  //   ns.toast('upgraded');
-  // }
+  ns.alert(ns.cloud.getServerUpgradeCost('home-4', Math.pow(2, 15)).toLocaleString());
+  if (ns.cloud.upgradeServer('home-4', Math.pow(2, 15))) {
+    ns.toast('upgraded');
+  }
   // fastestHackTimeToMoney(ns);
   // buyHacknets(ns);
   // bestWork(ns);
-  // bestInfiltrationTarget(ns);
+  // bestInfiltrationTargets(ns);
   // ns.tprint(getAllServers(ns, true))
+
+  // cloudInfo(ns);
 }
 
-function bestInfiltrationTarget(ns: NS) {
+function cloudInfo(ns: NS) {
+  const servers = ns.cloud.getServerNames();
+  const res = [];
+  for (const server of servers) {
+    const size = ns.getServerMaxRam(server);
+    res.push({
+      name: server,
+      size: ns.format.ram(size),
+      upgradeCost: ns.format.number(ns.cloud.getServerUpgradeCost(server, size * 2)),
+      upgradeSize: ns.format.ram(size * 2),
+    });
+  }
+
+  ns.tprint(JSON.stringify(res, undefined, 2));
+}
+
+function bestInfiltrationTargets(ns: NS) {
   const locations = ns.infiltration.getPossibleLocations();
   const res = [];
   for (const loc of locations) {
@@ -144,7 +162,7 @@ function fastestHackTimeToMoney(ns: NS) {
   ns.alert(JSON.stringify(res, undefined, 2));
 }
 
-function getCodingContract(ns: NS) {
+function getCodingContracts(ns: NS) {
   const servers = getAllServers(ns);
   const svr: Record<any, any> = {};
 
@@ -158,7 +176,7 @@ function getCodingContract(ns: NS) {
     svr[server] = types;
   }
 
-  ns.alert(JSON.stringify(svr, null, 2));
+  ns.tprint(JSON.stringify(svr, null, 2));
 }
 
 function getNonBackdoored(ns: NS) {
@@ -179,5 +197,5 @@ function getNonBackdoored(ns: NS) {
     }
   }
 
-  ns.alert(JSON.stringify([...svr], null, 2));
+  ns.tprint(JSON.stringify([...svr], null, 2));
 }
