@@ -3,31 +3,56 @@ import { getAllServers } from './helpers';
 
 export async function main(ns: NS) {
   // getNonBackdoored(ns);
-
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
   // getCodingContract(ns);
-
   // purchacse cloud
   // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)));
+  // ns.cloud.purchaseServer('home-1', Math.pow(2, 15));
+  // Upgrade cloud
   // ns.alert(ns.cloud.getServerUpgradeCost('home-1', Math.pow(2, 15)).toLocaleString());
-
   // if (ns.cloud.upgradeServer('home-1', Math.pow(2, 15))) {
   //   ns.toast('upgraded');
   // }
-  // ns.cloud.purchaseServer('home-1', Math.pow(2, 15));
-
-  fastestHackTimeToMoney(ns);
-  // buyHacknets(ns)
-
+  // fastestHackTimeToMoney(ns);
+  // buyHacknets(ns);
   // bestWork(ns);
+  // bestInfiltrationTarget(ns);
+}
+/*
+function bestInfiltrationTarget(ns: NS) {
+  const locations = ns.infiltration.getPossibleLocations();
+  const res = [];
+  for (const loc of locations) {
+    const details = ns.infiltration.getInfiltration(loc.name);
+
+    if (details.difficulty >= 5) continue;
+
+    // Filter out impossible
+    let score = 0;
+
+    score += details.reward.tradeRep;
+
+    res.push({
+      score: score,
+      ...details,
+    });
+  }
+  // sort
+  res.sort((a, b) => {
+    return b.score - a.score;
+  });
+  
+  ns.alert(JSON.stringify(res, undefined, 2));
 }
 
+*/
 function buyHacknets(ns: NS) {
   const curr = ns.hacknet.numNodes();
   for (let i = curr; i <= 30; i++) {
-   if(ns.hacknet.purchaseNode() == -1) {
-    ns.toast("cannot purchase, " + ns.hacknet.numNodes())
-   }
+    if (ns.hacknet.purchaseNode() == -1) {
+      ns.toast('cannot purchase #, ' + ns.hacknet.numNodes(), 'warning');
+      break;
+    }
   }
 }
 
@@ -110,8 +135,8 @@ function fastestHackTimeToMoney(ns: NS) {
 
   // sort
   res.sort((a, b) => {
-    // const left = parseInt(a.moneyAvail?.replaceAll(',', '') || '0');
-    // const right = parseInt(b.moneyAvail?.replaceAll(',', '') || '0');
+    // const left = parseInt(a.moneyMax?.replaceAll(',', '') || '0');
+    // const right = parseInt(b.moneyMax?.replaceAll(',', '') || '0');
     // return right - left;
     return b.score - a.score;
   });

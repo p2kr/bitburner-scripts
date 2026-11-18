@@ -20,6 +20,7 @@ export async function deskMemo31(ns: NS, hostname: string, details: DarknetServe
   return res.success;
 }
 
+// FreshInstall_1.0
 export async function freshInstall10(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
   if (details.passwordFormat == 'alphabetic') {
     let password = details.passwordLength == 5 ? 'admin' : 'password';
@@ -30,7 +31,7 @@ export async function freshInstall10(ns: NS, hostname: string, details: DarknetS
   }
 
   if (details.passwordFormat != 'numeric') {
-    ns.toast('new format for fresh install 1.0 : ' + details.passwordFormat);
+    ns.toast(`[${hostname}] new format for fresh install 1.0 :  + ${details.passwordFormat}`);
   }
 
   const len = details.passwordLength;
@@ -44,6 +45,7 @@ export async function freshInstall10(ns: NS, hostname: string, details: DarknetS
   return res.success;
 }
 
+// OctantVoxel
 export async function octantVoxel(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
   const [baseStr, numStr] = details.data.split(',');
   const base = parseInt(baseStr);
@@ -51,6 +53,8 @@ export async function octantVoxel(ns: NS, hostname: string, details: DarknetServ
   const res = await ns.dnet.authenticate(hostname, password);
   return res.success;
 }
+
+// PHP 5.4
 export async function php54(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
   const str = details.data;
   const arr = str.split('');
@@ -80,4 +84,63 @@ export async function php54(ns: NS, hostname: string, details: DarknetServerDeta
     }
   }
   return false;
+}
+
+// Laika4
+export async function laika4(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
+  const guesses = {
+    3: ['max'],
+    4: ['fido', 'spot'],
+    5: ['rover'],
+  } as Record<number, string[]>;
+
+  const guess = guesses[details.passwordLength];
+  for (const password of guess) {
+    const res = await ns.dnet.authenticate(hostname, password);
+    if (res.success) {
+      ns.print(`[${hostname}] model=${details.modelId} , password=${password}`);
+      return true;
+    }
+  }
+  return false;
+}
+
+// AccountsManager_4.2
+export async function accountsManager42(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
+  // use binary search for number between 0 and 100
+  // heartbleed willl give lower/higher
+  return false; // TODO:
+}
+
+// BellaCuore - Roman to decimal
+export async function bellCuore(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
+  const roman = details.data;
+
+  const romanValues = {
+    I: 1,
+    V: 5,
+    X: 10,
+    L: 50,
+    C: 100,
+    D: 500,
+    M: 1000,
+  } as Record<string, number>;
+
+  let total = 0;
+
+  for (let i = 0; i < roman.length; i++) {
+    const current = romanValues[roman[i]];
+    const next = romanValues[roman[i + 1]];
+
+    // Subtract if current is smaller than the next (e.g., IV = 4)
+    if (next && current < next) {
+      total -= current;
+    } else {
+      total += current;
+    }
+  }
+
+  const password = String(total);
+  const res = await ns.dnet.authenticate(hostname, password);
+  return res.success;
 }

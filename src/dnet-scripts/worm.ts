@@ -1,15 +1,26 @@
 import { NS } from '@ns';
-import { cloudblare, deskMemo31, freshInstall10, octantVoxel, php54, zeroLogon } from './solvers';
+import {
+  accountsManager42,
+  bellCuore as bellaCuore,
+  cloudblare,
+  deskMemo31,
+  freshInstall10,
+  laika4,
+  octantVoxel,
+  php54,
+  zeroLogon,
+} from './solvers';
 
 const files = {
   worm: '/dnet-scripts/worm.js',
   solvers: '/dnet-scripts/solvers.js',
 } as const;
 
+const VERSION = 3;
+
 export async function main(ns: NS) {
   ns.atExit(() => exit(ns));
   while (true) {
-
     // Get a list of all darknet hostnames directly connected to the current server
     const nearbyServers = ns.dnet.probe();
 
@@ -22,11 +33,16 @@ export async function main(ns: NS) {
 
       // If we have successfully authenticated, we can now copy and run this script on the target server
       ns.scp([ns.getScriptName(), files.solvers], hostname, 'home');
-      const pid = ns.exec(ns.getScriptName(), hostname, {
-        preventDuplicates: true, // This prevents running multiple copies of this script
-      });
-      if(pid == 0) {
-        ns.print('WARN', `[${hostname}] `, 'Failed to run worm')
+      const pid = ns.exec(
+        ns.getScriptName(),
+        hostname,
+        {
+          preventDuplicates: true, // This prevents running multiple copies of this script
+        },
+        VERSION,
+      );
+      if (pid == 0) {
+        ns.print('WARN', `[${hostname}] `, 'Failed to run worm');
       }
     }
 
@@ -48,7 +64,7 @@ export async function main(ns: NS) {
 
     // TODO: take advantage of the extra ram on darknet servers to run ns.dnet.phishingAttack calls for money
     await ns.dnet.phishingAttack();
-
+    // await ns.dnet.promoteStock('MGCP')
 
     await ns.sleep(5000);
   }
@@ -79,6 +95,12 @@ export async function serverSolver(ns: NS, hostname: string): Promise<boolean> {
       return octantVoxel(ns, hostname, details);
     case 'PHP 5.4':
       return php54(ns, hostname, details);
+    case 'Laika4':
+      return laika4(ns, hostname, details);
+    case 'AccountsManager_4.2':
+      return accountsManager42(ns, hostname, details);
+    case 'BellaCuore':
+      return bellaCuore(ns, hostname, details);
 
     // TODO: handle other models of darknet servers here
     // TODO: get recent server logs with `await ns.dnet.heartbleed(hostname)` for more detailed logging on failed auth attempts

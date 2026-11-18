@@ -24,6 +24,7 @@ export function getAllServers(ns: NS, includePurchased = false): string[] {
   }
 
   visited.delete('home');
+  visited.delete('darkweb');
   if (!includePurchased) {
     const purchased = new Set(ns.cloud.getServerNames());
     for (const svr of visited) {
