@@ -17,20 +17,21 @@ export async function main(ns: NS) {
   // buyHacknets(ns);
   // bestWork(ns);
   // bestInfiltrationTarget(ns);
+  // ns.tprint(getAllServers(ns, true))
 }
-/*
+
 function bestInfiltrationTarget(ns: NS) {
   const locations = ns.infiltration.getPossibleLocations();
   const res = [];
   for (const loc of locations) {
     const details = ns.infiltration.getInfiltration(loc.name);
 
-    if (details.difficulty >= 5) continue;
+    if (details.difficulty >= 3) continue;
 
     // Filter out impossible
     let score = 0;
 
-    score += details.reward.tradeRep;
+    score += details.reward.sellCash;
 
     res.push({
       score: score,
@@ -41,11 +42,10 @@ function bestInfiltrationTarget(ns: NS) {
   res.sort((a, b) => {
     return b.score - a.score;
   });
-  
+
   ns.alert(JSON.stringify(res, undefined, 2));
 }
 
-*/
 function buyHacknets(ns: NS) {
   const curr = ns.hacknet.numNodes();
   for (let i = curr; i <= 30; i++) {
