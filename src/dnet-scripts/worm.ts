@@ -54,6 +54,9 @@ export async function main(ns: NS) {
 
     await ns.dnet.memoryReallocation();
 
+    // Take advantage of the extra ram on darknet servers to run ns.dnet.phishingAttack calls for money
+    await ns.dnet.phishingAttack();
+
     // Look for .cache files on this server and open them
     const caches = ns.ls(ns.getHostname(), '.cache');
     for (const cache of caches) {
@@ -61,12 +64,7 @@ export async function main(ns: NS) {
     }
 
     ns.dnet.unleashStormSeed();
-
-    // TODO: take advantage of the extra ram on darknet servers to run ns.dnet.phishingAttack calls for money
-    await ns.dnet.phishingAttack();
     // await ns.dnet.promoteStock('MGCP')
-
-    await ns.sleep(5000);
   }
 }
 

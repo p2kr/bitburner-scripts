@@ -5,6 +5,7 @@ const FLAGS = [
   ['home', false],
   ['script', 'temp.js'],
   ['purchased', false],
+  ['onlyPurchased', false],
   ['args', []],
   ['reserved', 50],
 ] as any;
@@ -15,7 +16,7 @@ export async function main(ns: NS) {
   const script = flags['script'] as string;
 
   // Run script with maximum threads on all servers
-  const servers = getAllServers(ns, flags['purchased'] as boolean);
+  const servers = flags['onlyPurchased'] ? ns.cloud.getServerNames() : getAllServers(ns, flags['purchased'] as boolean);
   if (flags['home']) {
     servers.push('home');
   }

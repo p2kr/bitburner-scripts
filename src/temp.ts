@@ -6,72 +6,19 @@ export async function main(ns: NS) {
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
   // getCodingContracts(ns);
   // purchacse cloud
-  // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)));
-  // ns.cloud.purchaseServer('home-1', Math.pow(2, 15));
+  // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)).toLocaleString());
+  // ns.cloud.purchaseServer('home', Math.pow(2, 15));
+  // ns.cloud.renameServer('home-6-0', 'home-7');
   // Upgrade cloud
-  ns.alert(ns.cloud.getServerUpgradeCost('home-4', Math.pow(2, 15)).toLocaleString());
-  if (ns.cloud.upgradeServer('home-4', Math.pow(2, 15))) {
-    ns.toast('upgraded');
-  }
+  // ns.alert(ns.cloud.getServerUpgradeCost('home-4', Math.pow(2, 15)).toLocaleString());
+  // if (ns.cloud.upgradeServer('home-4', Math.pow(2, 15))) {
+  //   ns.toast('upgraded');
+  // }
   // fastestHackTimeToMoney(ns);
   // buyHacknets(ns);
   // bestWork(ns);
   // bestInfiltrationTargets(ns);
   // ns.tprint(getAllServers(ns, true))
-
-  // cloudInfo(ns);
-}
-
-function cloudInfo(ns: NS) {
-  const servers = ns.cloud.getServerNames();
-  const res = [];
-  for (const server of servers) {
-    const size = ns.getServerMaxRam(server);
-    res.push({
-      name: server,
-      size: ns.format.ram(size),
-      upgradeCost: ns.format.number(ns.cloud.getServerUpgradeCost(server, size * 2)),
-      upgradeSize: ns.format.ram(size * 2),
-    });
-  }
-
-  ns.tprint(JSON.stringify(res, undefined, 2));
-}
-
-function bestInfiltrationTargets(ns: NS) {
-  const locations = ns.infiltration.getPossibleLocations();
-  const res = [];
-  for (const loc of locations) {
-    const details = ns.infiltration.getInfiltration(loc.name);
-
-    if (details.difficulty >= 3) continue;
-
-    // Filter out impossible
-    let score = 0;
-
-    score += details.reward.sellCash;
-
-    res.push({
-      score: score,
-      ...details,
-    });
-  }
-  // sort
-  res.sort((a, b) => {
-    return b.score - a.score;
-  });
-
-  ns.alert(JSON.stringify(res, undefined, 2));
-}
-
-function buyHacknets(ns: NS) {
-  const curr = ns.hacknet.numNodes();
-  for (let i = curr; i <= 30; i++) {
-    if (ns.hacknet.purchaseNode() == -1) {
-      ns.toast('cannot purchase #, ' + ns.hacknet.numNodes(), 'warning');
-      break;
-    }
-  }
 }
 
 function bestWork(ns: NS) {

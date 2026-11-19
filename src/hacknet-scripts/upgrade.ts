@@ -13,3 +13,13 @@ export async function main(ns: NS) {
     }
   }
 }
+
+function buyHacknets(ns: NS) {
+  const curr = ns.hacknet.numNodes();
+  for (let i = curr; i <= 30; i++) {
+    if (ns.hacknet.purchaseNode() == -1) {
+      ns.toast('cannot purchase #, ' + ns.hacknet.numNodes(), 'warning');
+      break;
+    }
+  }
+}

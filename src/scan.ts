@@ -33,6 +33,8 @@ export async function main(ns: NS) {
   }
   ns.tprint(cmd);
 
+  const hasFormulas = ns.fileExists('Formulas.exe', 'home');
+
   // Print server details
   const details = ns.getServer(target);
   const player = ns.getPlayer();
@@ -44,7 +46,7 @@ export async function main(ns: NS) {
     hackTime: ns.format.time(ns.getHackTime(target)),
     growTime: ns.format.time(ns.getGrowTime(target)),
     weakenTime: ns.format.time(ns.getWeakenTime(target)),
-    hackExp: ns.format.number(ns.formulas.hacking.hackExp(details, player)),
+    hackExp: hasFormulas ? ns.format.number(ns.formulas.hacking.hackExp(details, player)) : '?',
     // growExp: ns.grow
   };
   ns.tprint(JSON.stringify(res, undefined, 2));

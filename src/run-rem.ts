@@ -1,14 +1,19 @@
 import { NS } from '@ns';
 
+const FLAGS = [
+  ['script', 'temp.js'],
+  ['purchased', false],
+  ['host', 'home-0'],
+  ['args', []],
+  ['reserved', 50],
+] as any;
+
 export async function main(ns: NS) {
-  const host = (ns.args[0] as string) || 'home-1';
+  const flags = ns.flags(FLAGS);
 
-  const script = ns.args[1] as string;
-
-  if (String(script).trim().length <= 0) {
-    ns.toast('no script selected', 'error');
-    return;
-  }
+  const host = flags['host'] as string;
+  const script = flags['script'] as string;
+  const args = flags['args'] as string[];
 
   // copy script
   const r = ns.scp(script, host, 'home');
@@ -17,11 +22,14 @@ export async function main(ns: NS) {
     return;
   }
 
-  // Run script with maximum threads
+  // Run script with max available threads
+  const reservedRam = host == 'home' ? (flags['reserved'] as number) : 0;
   const scriptRam = ns.getScriptRam(script, host);
-  const availRam = ns.getServerMaxRam(host) - ns.getServerUsedRam(host);
+  const availRam = ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - reservedRam;
   const maxThreads = Math.floor(availRam / scriptRam);
-
-  const res = ns.exec(script, host, maxThreads, ...ns.args.slice(2));
+  if (maxThreads <= 0) {
+    ns.toast(`Insufficient ram ${availRam}`);
+  }
+  const res = ns.exec(script, host, maxThreads, ...args);
   ns.toast(`[${host}] [${script}] Running: ${res}`);
 }
