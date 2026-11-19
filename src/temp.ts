@@ -7,18 +7,54 @@ export async function main(ns: NS) {
   // getCodingContracts(ns);
   // purchacse cloud
   // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)).toLocaleString());
-  // ns.cloud.purchaseServer('home', Math.pow(2, 15));
-  // ns.cloud.renameServer('home-6-0', 'home-7');
+  // ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 14)) || 'No transaction');
+  // ns.cloud.renameServer('hoome-6', 'home-6');
   // Upgrade cloud
   // ns.alert(ns.cloud.getServerUpgradeCost('home-4', Math.pow(2, 15)).toLocaleString());
   // if (ns.cloud.upgradeServer('home-4', Math.pow(2, 15))) {
   //   ns.toast('upgraded');
   // }
-  // fastestHackTimeToMoney(ns);
+  fastestHackTimeToMoney(ns);
   // buyHacknets(ns);
   // bestWork(ns);
-  // bestInfiltrationTargets(ns);
   // ns.tprint(getAllServers(ns, true))
+
+  // await xpTime(ns);
+  // favorRequired(ns);
+}
+
+async function favorRequired(ns: NS) {
+  const currRep = (ns.args[0] as number) || 0;
+  const targetFavor = 150;
+  const totalRepNeeded = ns.formulas.reputation.calculateFavorToRep(targetFavor);
+  ns.tprint(`Total rep required for ${targetFavor} favor: ${Math.ceil(totalRepNeeded - currRep)}`);
+}
+
+async function xpTime(ns: NS) {
+  const target = 2500; // lvl
+
+  const player = ns.getPlayer();
+  const currentExp = player.exp.hacking;
+
+  // await ns.sleep(5000)
+  // const rate = (ns.getPlayer().exp.hacking - currentExp) / 5
+  const rate = 135e6;
+
+  const effectiveMult = player.mults.hacking;
+
+  const targetExp = ns.formulas.skills.calculateExp(2500, effectiveMult);
+  const remExp = targetExp - currentExp;
+  const secLeft = remExp / rate;
+
+  ns.tprint(`Time to ${target}: ${ns.format.time(secLeft * 1000)}`);
+}
+
+function bestHackExpTarget(ns: NS) {
+  // hack exp/sec
+  const servers = getAllServers(ns);
+  for (const server of servers) {
+    const hackExp = ns.formulas.hacking.hackExp;
+  }
 }
 
 function bestWork(ns: NS) {
@@ -40,12 +76,11 @@ function bestWork(ns: NS) {
   const resp = [];
   for (const crime of crimes) {
     const gains = ns.formulas.work.crimeGains(player, crime);
-    const moneyGains = gains.money;
+    const mainGain = gains.hackExp;
     const successChance = ns.formulas.work.crimeSuccessChance(player, crime);
 
     const score =
-      moneyGains *
-      successChance *
+      mainGain * successChance +
       Math.log(
         gains.agiExp +
           gains.chaExp +
@@ -86,10 +121,11 @@ function fastestHackTimeToMoney(ns: NS) {
     const weakenTime = ns.getWeakenTime(host);
     const hackChance = ns.hackAnalyzeChance(host);
     const score = ((details.moneyMax || 0) / hackTime) * hackChance;
+    // const score = details.moneyMax || 0;
     res.push({
       hostName: details.hostname,
-      moneyMax: details.moneyMax?.toLocaleString(),
-      moneyAvail: details.moneyAvailable?.toLocaleString(),
+      moneyMax: ns.format.number(details.moneyMax || 0),
+      moneyAvail: ns.format.number(details.moneyAvailable || 0),
       hackTime: ns.format.time(hackTime),
       growTime: ns.format.time(growTime),
       weakenTime: ns.format.time(weakenTime),
@@ -100,12 +136,10 @@ function fastestHackTimeToMoney(ns: NS) {
 
   // sort
   res.sort((a, b) => {
-    // const left = parseInt(a.moneyMax?.replaceAll(',', '') || '0');
-    // const right = parseInt(b.moneyMax?.replaceAll(',', '') || '0');
-    // return right - left;
     return b.score - a.score;
   });
 
+  ns.tprint(JSON.stringify(res[0], undefined, 2));
   ns.alert(JSON.stringify(res, undefined, 2));
 }
 

@@ -10,7 +10,7 @@ function bestInfiltrationTargets(ns: NS) {
   for (const loc of locations) {
     const details = ns.infiltration.getInfiltration(loc.name);
 
-    if (details.difficulty >= 3) continue;
+    if (details.difficulty > 3) continue;
 
     // Filter out impossible
     let score = 0;

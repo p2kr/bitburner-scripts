@@ -1,4 +1,5 @@
 import { NS } from '@ns';
+
 export async function main(ns: NS) {
   cloudInfo(ns);
   ns.args.forEach((v) => {
@@ -10,6 +11,7 @@ export async function main(ns: NS) {
 }
 function cloudInfo(ns: NS) {
   const servers = ns.cloud.getServerNames();
+  const maxServers = ns.cloud.getServerLimit();
   const res = [];
   for (const server of servers) {
     const size = ns.getServerMaxRam(server);
@@ -20,8 +22,8 @@ function cloudInfo(ns: NS) {
       upgradeSize: ns.format.ram(size * 2),
     });
   }
-
   ns.tprint(JSON.stringify(res, undefined, 2));
+  ns.tprint('pserv count = ', servers.length, '/', maxServers);
 }
 
 function upgrade(ns: NS, server: string) {

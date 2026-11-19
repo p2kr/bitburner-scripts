@@ -2,7 +2,6 @@ import { NS } from '@ns';
 
 const FLAGS = [
   ['script', 'temp.js'],
-  ['purchased', false],
   ['host', 'home-0'],
   ['args', []],
   ['reserved', 50],

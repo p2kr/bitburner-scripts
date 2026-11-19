@@ -47,6 +47,7 @@ export async function main(ns: NS) {
     growTime: ns.format.time(ns.getGrowTime(target)),
     weakenTime: ns.format.time(ns.getWeakenTime(target)),
     hackExp: hasFormulas ? ns.format.number(ns.formulas.hacking.hackExp(details, player)) : '?',
+    security: ns.getServerSecurityLevel(target) + '/' + ns.getServerMinSecurityLevel(target),
     // growExp: ns.grow
   };
   ns.tprint(JSON.stringify(res, undefined, 2));
