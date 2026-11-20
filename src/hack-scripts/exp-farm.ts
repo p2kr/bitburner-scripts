@@ -94,6 +94,6 @@ export async function main(ns: NS) {
     }
 
     // Sleep briefly so completed single-shot workers free RAM for the next wave
-    await ns.sleep(200);
+    await ns.sleep(1000);
   }
 }

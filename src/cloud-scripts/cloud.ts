@@ -62,6 +62,6 @@ export async function main(ns: NS) {
     await ns.sleep(1000);
     const boost = ((ns.getSharePower() - 1) * 100).toFixed(1);
     ns.print(`[SHARE] Running ${totalThreads} threads across ${servers.length} servers (+${boost}% faction rep)`);
-    await ns.sleep(4000);
+    await ns.sleep(2000);
   }
 }

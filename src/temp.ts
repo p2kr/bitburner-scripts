@@ -7,19 +7,36 @@ export async function main(ns: NS) {
   // getCodingContracts(ns);
   // purchacse cloud
   // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)).toLocaleString());
-  // ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 14)) || 'No transaction');
+  // ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 16)) || 'No transaction');
   // ns.cloud.renameServer('hoome-6', 'home-6');
+
   // Upgrade cloud
-  // ns.alert(ns.cloud.getServerUpgradeCost('home-4', Math.pow(2, 15)).toLocaleString());
-  // if (ns.cloud.upgradeServer('home-4', Math.pow(2, 15))) {
-  //   ns.toast('upgraded');
+  // let totalCost = 0;
+  // for (const server of ns.cloud.getServerNames()) {
+  //   const cost = ns.cloud.getServerUpgradeCost(server, Math.pow(2, 20));
+  //   if (cost != -1) totalCost += cost;
   // }
-  fastestHackTimeToMoney(ns);
+  // ns.tprint('Total cost = ', ns.format.number(totalCost));
+
+  // let budget = 0; //300e9;
+  // const upSize = Math.pow(2, 20);
+  // for (const server of ns.cloud.getServerNames()) {
+  //   const upCost = ns.cloud.getServerUpgradeCost(server, upSize);
+  //   if (budget < upCost) break;
+  //   if (ns.cloud.upgradeServer(server, upSize)) {
+  //     ns.toast(`upgraded ${server}`);
+  //     budget -= upCost;
+  //   } else {
+  //     ns.tprint(`failed to upgrade ${server}`);
+  //   }
+  // }
+
+  // fastestHackTimeToMoney(ns);
   // buyHacknets(ns);
   // bestWork(ns);
   // ns.tprint(getAllServers(ns, true))
 
-  // await xpTime(ns);
+  await xpTime(ns);
   // favorRequired(ns);
 }
 
@@ -36,9 +53,9 @@ async function xpTime(ns: NS) {
   const player = ns.getPlayer();
   const currentExp = player.exp.hacking;
 
-  // await ns.sleep(5000)
-  // const rate = (ns.getPlayer().exp.hacking - currentExp) / 5
-  const rate = 135e6;
+  await ns.sleep(5000);
+  let rate = (ns.getPlayer().exp.hacking - currentExp) / 5;
+  // rate = 45e6; // Bypass rate
 
   const effectiveMult = player.mults.hacking;
 
