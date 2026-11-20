@@ -2,23 +2,24 @@ import { _ValueOf, CrimeEnumType, NS } from '@ns';
 import { getAllServers } from './helpers';
 
 export async function main(ns: NS) {
-  // getNonBackdoored(ns);
+  getNonBackdoored(ns);
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
   // getCodingContracts(ns);
   // purchacse cloud
-  // ns.alert(ns.cloud.getServerCost(Math.pow(2, 15)).toLocaleString());
-  // ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 16)) || 'No transaction');
+  // ns.alert(ns.cloud.getServerCost(Math.pow(2, 20)).toLocaleString());
+  // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
+  //   ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 20)) || 'No transaction');
+  // }
   // ns.cloud.renameServer('hoome-6', 'home-6');
-
+  //
   // Upgrade cloud
   // let totalCost = 0;
   // for (const server of ns.cloud.getServerNames()) {
-  //   const cost = ns.cloud.getServerUpgradeCost(server, Math.pow(2, 20));
+  //   const cost = ns.cloud.getServerUpgradeCost(server, Math.pow(2, 15));
   //   if (cost != -1) totalCost += cost;
   // }
   // ns.tprint('Total cost = ', ns.format.number(totalCost));
-
-  // let budget = 0; //300e9;
+  // let budget = Number.POSITIVE_INFINITY; // 3e9;
   // const upSize = Math.pow(2, 20);
   // for (const server of ns.cloud.getServerNames()) {
   //   const upCost = ns.cloud.getServerUpgradeCost(server, upSize);
@@ -30,21 +31,29 @@ export async function main(ns: NS) {
   //     ns.tprint(`failed to upgrade ${server}`);
   //   }
   // }
-
+  //
   // fastestHackTimeToMoney(ns);
   // buyHacknets(ns);
   // bestWork(ns);
   // ns.tprint(getAllServers(ns, true))
-
-  await xpTime(ns);
+  //
+  // await xpTime(ns);
   // favorRequired(ns);
+  // donationRequired(ns);
 }
 
-async function favorRequired(ns: NS) {
-  const currRep = (ns.args[0] as number) || 0;
+function donationRequired(ns: NS) {
+  const reps = (ns.args[0] as number) || 2.5e6;
+  const donation = ns.formulas.reputation.donationForRep(reps, ns.getPlayer());
+  ns.tprint(ns.format.number(donation));
+}
+
+function favorRequired(ns: NS) {
+  const currFavor = (ns.args[0] as number) || 0;
   const targetFavor = 150;
-  const totalRepNeeded = ns.formulas.reputation.calculateFavorToRep(targetFavor);
-  ns.tprint(`Total rep required for ${targetFavor} favor: ${Math.ceil(totalRepNeeded - currRep)}`);
+  const totalRepNeeded =
+    ns.formulas.reputation.calculateFavorToRep(targetFavor) - ns.formulas.reputation.calculateFavorToRep(currFavor);
+  ns.tprint(`Total rep required for ${targetFavor} favor: ${ns.format.number(totalRepNeeded)}`);
 }
 
 async function xpTime(ns: NS) {
@@ -54,6 +63,7 @@ async function xpTime(ns: NS) {
   const currentExp = player.exp.hacking;
 
   await ns.sleep(5000);
+  // eslint-disable-next-line prefer-const
   let rate = (ns.getPlayer().exp.hacking - currentExp) / 5;
   // rate = 45e6; // Bypass rate
 
@@ -137,8 +147,8 @@ function fastestHackTimeToMoney(ns: NS) {
     const growTime = ns.getGrowTime(host);
     const weakenTime = ns.getWeakenTime(host);
     const hackChance = ns.hackAnalyzeChance(host);
-    const score = ((details.moneyMax || 0) / hackTime) * hackChance;
-    // const score = details.moneyMax || 0;
+    // const score = ((details.moneyMax || 0) / hackTime) * hackChance;
+    const score = details.moneyMax || 0;
     res.push({
       hostName: details.hostname,
       moneyMax: ns.format.number(details.moneyMax || 0),
