@@ -66,7 +66,7 @@ export async function main(ns: NS) {
     ns.dnet.unleashStormSeed();
     // await ns.dnet.promoteStock('MGCP')
 
-    ns.sleep(1000);
+    await ns.sleep(1000);
   }
 }
 
