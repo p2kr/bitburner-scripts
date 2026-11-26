@@ -1,10 +1,11 @@
 {
-  "name": "viteburner-template",
-  "version": "0.0.0",
+  "name": "bitburner-scripts",
+  "version": "0.0.1",
   "scripts": {
     "dev": "viteburner"
   },
-  "author": "Tanimodori",
+  "packageManager": "pnpm@12.23.0",
+  "author": "p2kr",
   "devDependencies": {
     "@types/node": "^18.15.3",
     "@typescript-eslint/eslint-plugin": "^5.55.0",

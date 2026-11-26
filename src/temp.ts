@@ -6,9 +6,9 @@ export async function main(ns: NS) {
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
   // getCodingContracts(ns);
   // purchacse cloud
-  // ns.alert(ns.cloud.getServerCost(Math.pow(2, 20)).toLocaleString());
+  // ns.tprint(ns.format.number(ns.cloud.getServerCost(Math.pow(2, 20))));
   // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-  //   ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 20)) || 'No transaction');
+  // ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 20)) || 'No transaction');
   // }
   // ns.cloud.renameServer('hoome-6', 'home-6');
   //
@@ -42,6 +42,45 @@ export async function main(ns: NS) {
   // donationRequired(ns);
 }
 
+function fastestHackTimeToMoney(ns: NS) {
+  const flags = ns.flags([['B', false]]);
+
+  const servers = getAllServers(ns);
+  const player = ns.getPlayer();
+  const res = [];
+  for (const host of servers) {
+    const details = ns.getServer(host);
+    const canBeHacked = (details.requiredHackingSkill || 0) <= player.skills.hacking;
+    if ((details.moneyMax ?? 0) <= 0 || !canBeHacked) continue;
+    if (flags['B'] && (details.moneyMax || 0) < 1_000_000_000) continue;
+    const hackTime = ns.getHackTime(host);
+    const growTime = ns.getGrowTime(host);
+    const weakenTime = ns.getWeakenTime(host);
+    const hackChance = ns.hackAnalyzeChance(host);
+    // const score = ((details.moneyMax || 0) / hackTime) * hackChance;
+    const score = ((details.moneyMax || 0) / weakenTime) * hackChance;
+    // const score = details.moneyMax || 0;
+    res.push({
+      hostName: details.hostname,
+      moneyMax: ns.format.number(details.moneyMax || 0),
+      moneyAvail: ns.format.number(details.moneyAvailable || 0),
+      hackTime: ns.format.time(hackTime),
+      growTime: ns.format.time(growTime),
+      weakenTime: ns.format.time(weakenTime),
+      hackChance: ns.format.percent(hackChance),
+      score: score,
+    });
+  }
+
+  // sort
+  res.sort((a, b) => {
+    return b.score - a.score;
+  });
+
+  ns.tprint(JSON.stringify(res[0], undefined, 2));
+  ns.alert(JSON.stringify(res, undefined, 2));
+}
+
 function donationRequired(ns: NS) {
   const reps = (ns.args[0] as number) || 2.5e6;
   const donation = ns.formulas.reputation.donationForRep(reps, ns.getPlayer());
@@ -49,10 +88,10 @@ function donationRequired(ns: NS) {
 }
 
 function favorRequired(ns: NS) {
-  const currFavor = (ns.args[0] as number) || 0;
+  const repRequired = (ns.args[0] as number) || 0;
   const targetFavor = 150;
   const totalRepNeeded =
-    ns.formulas.reputation.calculateFavorToRep(targetFavor) - ns.formulas.reputation.calculateFavorToRep(currFavor);
+    ns.formulas.reputation.calculateFavorToRep(targetFavor) - ns.formulas.reputation.calculateFavorToRep(repRequired);
   ns.tprint(`Total rep required for ${targetFavor} favor: ${ns.format.number(totalRepNeeded)}`);
 }
 
@@ -130,44 +169,6 @@ function bestWork(ns: NS) {
   });
 
   ns.alert(JSON.stringify(resp, undefined, 2));
-}
-
-function fastestHackTimeToMoney(ns: NS) {
-  const flags = ns.flags([['B', false]]);
-
-  const servers = getAllServers(ns);
-  const player = ns.getPlayer();
-  const res = [];
-  for (const host of servers) {
-    const details = ns.getServer(host);
-    const canBeHacked = (details.requiredHackingSkill || 0) <= player.skills.hacking;
-    if ((details.moneyMax ?? 0) <= 0 || !canBeHacked) continue;
-    if (flags['B'] && (details.moneyMax || 0) < 1_000_000_000) continue;
-    const hackTime = ns.getHackTime(host);
-    const growTime = ns.getGrowTime(host);
-    const weakenTime = ns.getWeakenTime(host);
-    const hackChance = ns.hackAnalyzeChance(host);
-    // const score = ((details.moneyMax || 0) / hackTime) * hackChance;
-    const score = details.moneyMax || 0;
-    res.push({
-      hostName: details.hostname,
-      moneyMax: ns.format.number(details.moneyMax || 0),
-      moneyAvail: ns.format.number(details.moneyAvailable || 0),
-      hackTime: ns.format.time(hackTime),
-      growTime: ns.format.time(growTime),
-      weakenTime: ns.format.time(weakenTime),
-      hackChance: ns.format.percent(hackChance),
-      score: score,
-    });
-  }
-
-  // sort
-  res.sort((a, b) => {
-    return b.score - a.score;
-  });
-
-  ns.tprint(JSON.stringify(res[0], undefined, 2));
-  ns.alert(JSON.stringify(res, undefined, 2));
 }
 
 function getCodingContracts(ns: NS) {

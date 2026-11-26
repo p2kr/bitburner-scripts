@@ -13,7 +13,7 @@ export async function main(ns: NS) {
   let path: string[] = [];
 
   while (queue.length > 0) {
-    path = queue.shift()!;
+    path = queue.shift() || [];
     const current = path[path.length - 1];
 
     if (current === target) {
@@ -38,17 +38,20 @@ export async function main(ns: NS) {
   // Print server details
   const details = ns.getServer(target);
   const player = ns.getPlayer();
+
+  const growTime = ns.getGrowTime(target);
+  const hackExpPerSec = hasFormulas ? ns.formulas.hacking.hackExp(details, player) / (growTime / 1000) : 0;
+
   const res = {
     ramMax: ns.format.ram(details.maxRam),
     ramAvail: ns.format.ram(details.maxRam - details.ramUsed),
     moneyMax: ns.format.number(details.moneyMax || 0),
     moneyAvail: ns.format.number(details.moneyAvailable || 0),
     hackTime: ns.format.time(ns.getHackTime(target)),
-    growTime: ns.format.time(ns.getGrowTime(target)),
+    growTime: ns.format.time(growTime),
     weakenTime: ns.format.time(ns.getWeakenTime(target)),
-    hackExp: hasFormulas ? ns.format.number(ns.formulas.hacking.hackExp(details, player)) : '?',
-    security: ns.getServerSecurityLevel(target) + '/' + ns.getServerMinSecurityLevel(target),
-    // growExp: ns.grow
+    hackExpPerSec: hackExpPerSec ? ns.format.number(hackExpPerSec) : '?',
+    security: ns.getServerSecurityLevel(target) + '/' + (details.minDifficulty ?? 0),
   };
   ns.tprint(JSON.stringify(res, undefined, 2));
 }

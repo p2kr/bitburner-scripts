@@ -60,7 +60,10 @@ export async function main(ns: NS) {
     // Look for .cache files on this server and open them
     const caches = ns.ls(ns.getHostname(), '.cache');
     for (const cache of caches) {
-      ns.dnet.openCache(cache, true);
+      const resp = ns.dnet.openCache(cache, true);
+      if (resp.success && resp.message.indexOf('exe') != -1) {
+        ns.tprint(`SUCCESS: [${ns.getHostname()}] DARKNET: `, resp.message);
+      }
     }
 
     ns.dnet.unleashStormSeed();
