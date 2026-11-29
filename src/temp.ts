@@ -2,13 +2,20 @@ import { _ValueOf, CrimeEnumType, NS } from '@ns';
 import { getAllServers } from './helpers';
 
 export async function main(ns: NS) {
-  getNonBackdoored(ns);
+  // const myGang = ns.gang.getGangInformation();
+  // const otherGangs = ns.gang.getAllGangInformation();
+  // delete otherGangs[myGang.faction];
+  // ns.tprint(JSON.stringify(otherGangs, undefined, 2));
+  //
+  // getNonBackdoored(ns);
+  //
   // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
   // getCodingContracts(ns);
+  //
   // purchacse cloud
-  // ns.tprint(ns.format.number(ns.cloud.getServerCost(Math.pow(2, 20))));
+  // ns.tprint(ns.format.number(ns.cloud.getServerCost(Math.pow(2, 10))));
   // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-  // ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 20)) || 'No transaction');
+  //   ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 20)) || 'No transaction #' + i);
   // }
   // ns.cloud.renameServer('hoome-6', 'home-6');
   //
@@ -38,7 +45,7 @@ export async function main(ns: NS) {
   // ns.tprint(getAllServers(ns, true))
   //
   // await xpTime(ns);
-  // favorRequired(ns);
+  // repRequired(ns);
   // donationRequired(ns);
 }
 
@@ -87,7 +94,7 @@ function donationRequired(ns: NS) {
   ns.tprint(ns.format.number(donation));
 }
 
-function favorRequired(ns: NS) {
+function repRequired(ns: NS) {
   const repRequired = (ns.args[0] as number) || 0;
   const targetFavor = 150;
   const totalRepNeeded =
@@ -101,10 +108,10 @@ async function xpTime(ns: NS) {
   const player = ns.getPlayer();
   const currentExp = player.exp.hacking;
 
-  await ns.sleep(5000);
+  // await ns.sleep(5000);
   // eslint-disable-next-line prefer-const
   let rate = (ns.getPlayer().exp.hacking - currentExp) / 5;
-  // rate = 45e6; // Bypass rate
+  rate = 21e3; // Bypass rate
 
   const effectiveMult = player.mults.hacking;
 

@@ -65,3 +65,12 @@ export function canHack(ns: NS, server: string): boolean {
     ns.getServerRequiredHackingLevel(server) <= ns.getHackingLevel()
   );
 }
+
+export function killDuplicates(ns: NS) {
+  // Kill duplicates
+  for (const proc of ns.ps()) {
+    if (proc.filename === ns.getScriptName() && proc.pid !== ns.pid) {
+      ns.kill(proc.pid);
+    }
+  }
+}
