@@ -7,15 +7,16 @@ export async function main(ns: NS) {
   // delete otherGangs[myGang.faction];
   // ns.tprint(JSON.stringify(otherGangs, undefined, 2));
   //
-  // getNonBackdoored(ns);
+  getNonBackdoored(ns);
   //
-  // ns.codingcontract.createDummyContract("Encryption I: Caesar Cipher")
+  // ns.codingcontract.createDummyContract('Square Root');
   // getCodingContracts(ns);
   //
   // purchacse cloud
-  // ns.tprint(ns.format.number(ns.cloud.getServerCost(Math.pow(2, 10))));
+  // const purchaseSize = Math.pow(2, 13);
+  // ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
   // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-  //   ns.tprint(ns.cloud.purchaseServer('home', Math.pow(2, 20)) || 'No transaction #' + i);
+  //   ns.tprint(ns.cloud.purchaseServer('home', purchaseSize) || 'No transaction #' + i);
   // }
   // ns.cloud.renameServer('hoome-6', 'home-6');
   //
@@ -178,21 +179,32 @@ function bestWork(ns: NS) {
   ns.alert(JSON.stringify(resp, undefined, 2));
 }
 
-function getCodingContracts(ns: NS) {
+function getCodingContracts(ns: NS): void {
   const servers = getAllServers(ns);
-  const svr: Record<any, any> = {};
+  const byType: Record<string, [number, string[]]> = {};
 
   for (const server of servers) {
     const contracts = ns.ls(server, '.cct');
-    if (!contracts || contracts.length == 0) continue;
-    const types = [];
+    if (contracts.length === 0) continue;
+
     for (const cct of contracts) {
-      types.push(ns.codingcontract.getContractType(cct, server));
+      const type = ns.codingcontract.getContractType(cct, server);
+
+      if (!byType[type]) {
+        byType[type] = [0, []];
+      }
+
+      byType[type][0]++;
+      if (!byType[type][1].includes(server)) {
+        byType[type][1].push(server);
+      }
     }
-    svr[server] = types;
   }
 
-  ns.tprint(JSON.stringify(svr, null, 2));
+  // Sort by total count descending
+  const sorted = Object.fromEntries(Object.entries(byType).sort(([, a], [, b]) => b[0] - a[0]));
+
+  ns.tprint(JSON.stringify(sorted, null, 2));
 }
 
 function getNonBackdoored(ns: NS) {
