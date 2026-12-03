@@ -1,7 +1,4 @@
 import { AutocompleteData, NS } from '@ns';
-import { getAllServers } from './helpers';
-
-const WORKER = 'share.js';
 
 export async function main(ns: NS) {
   const target = ns.args[0] as string;
@@ -41,16 +38,17 @@ export async function main(ns: NS) {
 
   const growTime = ns.getGrowTime(target);
   const hackExpPerSec = hasFormulas ? ns.formulas.hacking.hackExp(details, player) / (growTime / 1000) : 0;
-
+  const perHackMoney = ns.hackAnalyze(target) * (details.moneyAvailable || 0);
   const res = {
     ramMax: ns.format.ram(details.maxRam),
     ramAvail: ns.format.ram(details.maxRam - details.ramUsed),
-    moneyMax: ns.format.number(details.moneyMax || 0),
-    moneyAvail: ns.format.number(details.moneyAvailable || 0),
+    moneyMax: ns.format.money(details.moneyMax || 0),
+    moneyAvail: ns.format.money(details.moneyAvailable || 0),
     hackTime: ns.format.time(ns.getHackTime(target)),
     growTime: ns.format.time(growTime),
     weakenTime: ns.format.time(ns.getWeakenTime(target)),
     hackExpPerSec: hackExpPerSec ? ns.format.number(hackExpPerSec) : '?',
+    perHackMoney: ns.format.money(perHackMoney),
     security: ns.getServerSecurityLevel(target) + '/' + (details.minDifficulty ?? 0),
   };
   ns.tprint(JSON.stringify(res, undefined, 2));

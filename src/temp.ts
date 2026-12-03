@@ -13,12 +13,11 @@ export async function main(ns: NS) {
   // getCodingContracts(ns);
   //
   // purchacse cloud
-  // const purchaseSize = Math.pow(2, 13);
+  // const purchaseSize = Math.pow(2, 15);
   // ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
   // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
   //   ns.tprint(ns.cloud.purchaseServer('home', purchaseSize) || 'No transaction #' + i);
   // }
-  // ns.cloud.renameServer('hoome-6', 'home-6');
   //
   // Upgrade cloud
   // let totalCost = 0;
@@ -28,7 +27,7 @@ export async function main(ns: NS) {
   // }
   // ns.tprint('Total cost = ', ns.format.number(totalCost));
   // let budget = Number.POSITIVE_INFINITY; // 3e9;
-  // const upSize = Math.pow(2, 20);
+  // const upSize = Math.pow(2, 15);
   // for (const server of ns.cloud.getServerNames()) {
   //   const upCost = ns.cloud.getServerUpgradeCost(server, upSize);
   //   if (budget < upCost) break;
@@ -45,7 +44,7 @@ export async function main(ns: NS) {
   // bestWork(ns);
   // ns.tprint(getAllServers(ns, true))
   //
-  // await xpTime(ns);
+  await xpTime(ns);
   // repRequired(ns);
   // donationRequired(ns);
 }
@@ -104,19 +103,18 @@ function repRequired(ns: NS) {
 }
 
 async function xpTime(ns: NS) {
-  const target = 2500; // lvl
+  const target = (ns.args[0] as number) || 2500; // lvl
 
   const player = ns.getPlayer();
   const currentExp = player.exp.hacking;
 
-  // await ns.sleep(5000);
-  // eslint-disable-next-line prefer-const
-  let rate = (ns.getPlayer().exp.hacking - currentExp) / 5;
-  rate = 21e3; // Bypass rate
+  await ns.sleep(5000);
+  const rate = (ns.getPlayer().exp.hacking - currentExp) / 5;
+  // const rate = 17e6; // Bypass rate
 
   const effectiveMult = player.mults.hacking;
 
-  const targetExp = ns.formulas.skills.calculateExp(2500, effectiveMult);
+  const targetExp = ns.formulas.skills.calculateExp(target, effectiveMult);
   const remExp = targetExp - currentExp;
   const secLeft = remExp / rate;
 
