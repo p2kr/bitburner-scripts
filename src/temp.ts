@@ -1,5 +1,5 @@
 import { _ValueOf, CrimeEnumType, NS } from '@ns';
-import { getAllServers } from './helpers';
+import { getAllServers, getNonBackdoored } from './helpers';
 
 export async function main(ns: NS) {
   // const myGang = ns.gang.getGangInformation();
@@ -7,7 +7,9 @@ export async function main(ns: NS) {
   // delete otherGangs[myGang.faction];
   // ns.tprint(JSON.stringify(otherGangs, undefined, 2));
   //
-  getNonBackdoored(ns);
+  const svr = getNonBackdoored(ns);
+  ns.tprint(JSON.stringify([...svr], null, 2));
+
   //
   // ns.codingcontract.createDummyContract('Square Root');
   // getCodingContracts(ns);
@@ -44,7 +46,7 @@ export async function main(ns: NS) {
   // bestWork(ns);
   // ns.tprint(getAllServers(ns, true))
   //
-  await xpTime(ns);
+  // await xpTime(ns);
   // repRequired(ns);
   // donationRequired(ns);
 }
@@ -203,25 +205,4 @@ function getCodingContracts(ns: NS): void {
   const sorted = Object.fromEntries(Object.entries(byType).sort(([, a], [, b]) => b[0] - a[0]));
 
   ns.tprint(JSON.stringify(sorted, null, 2));
-}
-
-function getNonBackdoored(ns: NS) {
-  const servers = getAllServers(ns);
-  const svr = new Set<string>();
-  const playerHackSkill = ns.getPlayer().skills.hacking;
-
-  for (const server of servers) {
-    const details = ns.getServer(server);
-    if (
-      !details.purchasedByPlayer &&
-      server !== 'darkweb' &&
-      !details.backdoorInstalled &&
-      (details.moneyMax ?? 0) === 0 &&
-      (details.requiredHackingSkill ?? 0) <= playerHackSkill
-    ) {
-      svr.add(server);
-    }
-  }
-
-  ns.tprint(JSON.stringify([...svr], null, 2));
 }
