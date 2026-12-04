@@ -13,7 +13,7 @@ export async function main(ns: NS) {
   // getCodingContracts(ns);
   //
   // purchacse cloud
-  // const purchaseSize = Math.pow(2, 15);
+  // const purchaseSize = Math.pow(2, 20);
   // ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
   // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
   //   ns.tprint(ns.cloud.purchaseServer('home', purchaseSize) || 'No transaction #' + i);
