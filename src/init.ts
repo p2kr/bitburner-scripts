@@ -4,37 +4,37 @@ import { getNonBackdoored, killDuplicates } from './helpers';
 export async function main(ns: NS) {
   killDuplicates(ns);
 
-  while (true) {
+  // Abort if not home
+  if (ns.getHostname() != 'home') {
+    return ns.tprint('ERROR: Running outside home');
+  }
+
+  do {
     handleWork(ns);
     buyPrograms(ns);
     upgradeHomeServer(ns);
     launchScripts(ns);
     await backdoorFactions(ns);
-
-    await ns.sleep(5000);
-  }
+  } while (await ns.sleep(5000));
 }
 
 function handleWork(ns: NS) {
   const currWork = ns.singularity.getCurrentWork();
-  const homicideChance = ns.singularity.getCrimeChance('Homicide');
+  if (currWork !== null && currWork.type !== 'CRIME') return;
 
-  if (currWork == null || currWork.type == 'CRIME') {
-    const crimeType = currWork!.crimeType;
-    if (homicideChance >= 1 && crimeType != 'Homicide') {
-      ns.singularity.commitCrime('Homicide', false);
-      return;
-    }
-    if (crimeType != 'Mug') {
-      ns.singularity.commitCrime('Mug', false);
-      return;
-    }
+  const crimeType = currWork?.crimeType;
+  const targetCrime = ns.singularity.getCrimeChance('Homicide') >= 1 ? 'Homicide' : 'Mug';
+
+  if (crimeType !== targetCrime) {
+    ns.singularity.commitCrime(targetCrime, false);
   }
 }
 
 function buyPrograms(ns: NS) {
   // Buy dark web programs
-  ns.singularity.purchaseTor();
+  if (!ns.hasTorRouter()) {
+    ns.singularity.purchaseTor();
+  }
   const usefulPrograms: ProgramName[] = [
     'BruteSSH.exe',
     'FTPCrack.exe',
@@ -43,8 +43,10 @@ function buyPrograms(ns: NS) {
     'DarkscapeNavigator.exe',
     'SQLInject.exe',
   ];
-  for (const programs of usefulPrograms) {
-    ns.singularity.purchaseProgram(programs);
+  for (const prog of usefulPrograms) {
+    if (!ns.fileExists(prog)) {
+      ns.singularity.purchaseProgram(prog);
+    }
   }
 
   // Buy stock api accesses
@@ -62,39 +64,36 @@ function buyPrograms(ns: NS) {
 }
 
 function upgradeHomeServer(ns: NS) {
-  // Buy ram/core whenever money >= 50%
-  const availMoney = ns.getPlayer().money + 1;
-  const upRamCost = ns.singularity.getUpgradeHomeRamCost();
-  if (upRamCost / availMoney >= 0.5) {
+  const ratio = 0.5;
+  if (ns.singularity.getUpgradeHomeRamCost() <= ns.getServerMoneyAvailable('home') * ratio) {
     ns.singularity.upgradeHomeRam();
   }
-  const upCoreCost = ns.singularity.getUpgradeHomeCoresCost();
-  if (upCoreCost / availMoney >= 0.5) {
+  if (ns.singularity.getUpgradeHomeCoresCost() <= ns.getServerMoneyAvailable('home') * ratio) {
     ns.singularity.upgradeHomeCores();
   }
 }
 
 function launchScripts(ns: NS) {
   // Run each script (once only)
-  const hasFormulas = ns.ls('home', 'Formulas.exe')[0] == 'Formulas.exe';
+  const hasFormulas = ns.fileExists('Formulas.exe');
 
   // const programs: ProgramName[] = ['BruteSSH.exe', 'FTPCrack.exe', 'relaySMTP.exe', 'HTTPWorm.exe', 'SQLInject.exe'];
 
   // let isAllProgramsUnlocked = true;
 
   // for (const prog of programs) {
-  //   if (ns.ls('home', prog)[0] != prog) {
+  //   if (ns.fileExists(prog)) {
   //     isAllProgramsUnlocked = false;
   //     break;
   //   }
   // }
 
-  const isDarknetUnlocked = ns.ls('home', 'DarkscapeNavigator.exe')[0] == 'DarkscapeNavigator.exe';
+  const isDarknetUnlocked = ns.fileExists('DarkscapeNavigator.exe');
 
   const midExploitScript = '/hack-scripts/mid-exploit.js';
   const earlyExploitScript = '/hack-scripts/early-exploit.js';
   const wormScript = '/dnet-scripts/worm.js';
-  const cctScript = '/cct-scripts/cct.ts';
+  const cctScript = '/cct-scripts/cct.js';
   const stocksScript = '/stocks-scripts/stock-trader.js';
 
   const isEarlyExploitRunning = ns.scriptRunning(earlyExploitScript);
@@ -124,10 +123,10 @@ function launchScripts(ns: NS) {
 
   // Stocks scripts.
   // If forex api is unlocked and avail balance >= $50b
-  const hasSuffBalance = ns.getPlayer().money >= 50e9;
-  const hastocksApiAccess =
+  const hasSuffBalance = ns.getServerMoneyAvailable('home') >= 50e9;
+  const hasStocksApiAccess =
     ns.stock.hasWseAccount() && ns.stock.hasTixApiAccess() && ns.stock.has4SData() && ns.stock.has4SDataTixApi();
-  if (hastocksApiAccess && !isStockRunning && hasSuffBalance) {
+  if (hasStocksApiAccess && !isStockRunning && hasSuffBalance) {
     ns.run(stocksScript);
   }
 }
@@ -157,6 +156,7 @@ async function backdoorFactions(ns: NS) {
         }
       }
     }
+    if (path[path.length - 1] !== host) continue;
     for (const p of path) {
       ns.singularity.connect(p);
     }
