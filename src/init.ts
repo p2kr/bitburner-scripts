@@ -1,7 +1,16 @@
-import { NS, ProgramName } from '@ns';
+import { FactionName, NS, ProgramName } from '@ns';
 import { getNonBackdoored, killDuplicates } from './helpers';
 
+const FLAGS = [['once', false]] as any;
+
 export async function main(ns: NS) {
+  ns.disableLog('scan');
+  ns.disableLog('getServerMoneyAvailable');
+
+  const flags = ns.flags(FLAGS);
+
+  const once = flags.once as boolean;
+
   killDuplicates(ns);
 
   // Abort if not home
@@ -15,7 +24,8 @@ export async function main(ns: NS) {
     upgradeHomeServer(ns);
     launchScripts(ns);
     await backdoorFactions(ns);
-  } while (await ns.sleep(5000));
+    joinFactions(ns);
+  } while (!once && (await ns.sleep(5000)));
 }
 
 function handleWork(ns: NS) {
@@ -102,15 +112,6 @@ function launchScripts(ns: NS) {
   const isCctRunning = ns.scriptRunning(cctScript);
   const isStockRunning = ns.scriptRunning(stocksScript);
 
-  // Hacking scripts
-  if (hasFormulas && !isMidExploitRunning) {
-    // Stop early exploit first.
-    ns.scriptKill(earlyExploitScript, 'home');
-    ns.run(midExploitScript, 1, '--home');
-  } else if (!isEarlyExploitRunning && !isMidExploitRunning) {
-    ns.run(earlyExploitScript, 1, '--home');
-  }
-
   // Darknet scripts.
   if (!isWormRunning && isDarknetUnlocked) {
     ns.run(wormScript);
@@ -123,11 +124,20 @@ function launchScripts(ns: NS) {
 
   // Stocks scripts.
   // If forex api is unlocked and avail balance >= $50b
-  const hasSuffBalance = ns.getServerMoneyAvailable('home') >= 50e9;
+  const hasSuffBalance = ns.getServerMoneyAvailable('home') >= 1e9;
   const hasStocksApiAccess =
     ns.stock.hasWseAccount() && ns.stock.hasTixApiAccess() && ns.stock.has4SData() && ns.stock.has4SDataTixApi();
   if (hasStocksApiAccess && !isStockRunning && hasSuffBalance) {
     ns.run(stocksScript);
+  }
+
+  // Hacking scripts (run at last, because it occupies  remaining ram)
+  if (hasFormulas && !isMidExploitRunning) {
+    // Stop early exploit first.
+    ns.scriptKill(earlyExploitScript, 'home');
+    ns.run(midExploitScript, 1, '--home', '--reserved', '15');
+  } else if (!isEarlyExploitRunning && !isMidExploitRunning) {
+    ns.run(earlyExploitScript, 1, '--home', '--reserved', '15');
   }
 }
 
@@ -162,5 +172,20 @@ async function backdoorFactions(ns: NS) {
     }
     await ns.singularity.installBackdoor();
     ns.singularity.connect('home'); // Return home
+  }
+}
+
+function joinFactions(ns: NS) {
+  const CITY_FACTIONS: Set<FactionName> = new Set([
+    'Sector-12',
+    'Aevum',
+    'Volhaven',
+    'Chongqing',
+    'New Tokyo',
+    'Ishima',
+  ]);
+  for (const faction of ns.singularity.checkFactionInvitations()) {
+    if (CITY_FACTIONS.has(faction)) continue;
+    ns.singularity.joinFaction(faction);
   }
 }

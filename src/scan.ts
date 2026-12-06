@@ -38,19 +38,30 @@ export async function main(ns: NS) {
 
   const growTime = ns.getGrowTime(target);
   const hackExpPerSec = hasFormulas ? ns.formulas.hacking.hackExp(details, player) / (growTime / 1000) : 0;
-  const perHackMoney = ns.hackAnalyze(target) * (details.moneyAvailable || 0);
+  const perHackMoney = ns.formulas.hacking.hackPercent(details, player) * (details.moneyAvailable || 0);
   const res = {
     ramMax: ns.format.ram(details.maxRam),
     ramAvail: ns.format.ram(details.maxRam - details.ramUsed),
     moneyMax: ns.format.money(details.moneyMax || 0),
     moneyAvail: ns.format.money(details.moneyAvailable || 0),
-    hackTime: ns.format.time(ns.getHackTime(target)),
+    hackTime: ns.format.time(ns.formulas.hacking.hackTime(details, player)),
     growTime: ns.format.time(growTime),
-    weakenTime: ns.format.time(ns.getWeakenTime(target)),
+    weakenTime: ns.format.time(ns.formulas.hacking.weakenTime(details, player)),
     hackExpPerSec: hackExpPerSec ? ns.format.number(hackExpPerSec) : '?',
     perHackMoney: ns.format.money(perHackMoney),
-    security: ns.getServerSecurityLevel(target) + '/' + (details.minDifficulty ?? 0),
-  };
+    security: (details.hackDifficulty || 0) + '/' + (details.minDifficulty ?? 0),
+  } as Record<string, unknown>;
+
+  if (!details.hasAdminRights) {
+    res.hasAdminRights = false;
+  }
+  if ((details.requiredHackingSkill || 0) > player.skills.hacking) {
+    res.requiredHackingSkill = details.requiredHackingSkill;
+  }
+  if ((details.numOpenPortsRequired || 0) > (details.openPortCount || 0)) {
+    res.ports = `${details.openPortCount || 0}/${details.numOpenPortsRequired || 0}`;
+  }
+
   ns.tprint(JSON.stringify(res, undefined, 2));
 }
 

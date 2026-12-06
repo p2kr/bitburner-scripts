@@ -1,4 +1,4 @@
-import { _ValueOf, CrimeEnumType, NS } from '@ns';
+import { _ValueOf, CrimeEnumType, NS, CrimeType } from '@ns';
 import { getAllServers, getNonBackdoored } from './helpers';
 
 export async function main(ns: NS) {
@@ -11,7 +11,7 @@ export async function main(ns: NS) {
   ns.tprint(JSON.stringify([...svr], null, 2));
 
   //
-  // ns.codingcontract.createDummyContract('Square Root');
+  // ns.codingcontract.createDummyContract('Algorithmic Stock Trader IV');
   // getCodingContracts(ns);
   //
   // purchacse cloud
@@ -43,12 +43,13 @@ export async function main(ns: NS) {
   //
   // fastestHackTimeToMoney(ns);
   // buyHacknets(ns);
-  // bestWork(ns);
+  // bestCrime(ns);
   // ns.tprint(getAllServers(ns, true))
   //
   // await xpTime(ns);
   // repRequired(ns);
   // donationRequired(ns);
+  await gangFormRemTime(ns);
 }
 
 function fastestHackTimeToMoney(ns: NS) {
@@ -131,7 +132,7 @@ function bestHackExpTarget(ns: NS) {
   }
 }
 
-function bestWork(ns: NS) {
+function bestCrime(ns: NS) {
   const player = ns.getPlayer();
   const crimes: _ValueOf<CrimeEnumType>[] = [
     'Shoplift',
@@ -150,7 +151,7 @@ function bestWork(ns: NS) {
   const resp = [];
   for (const crime of crimes) {
     const gains = ns.formulas.work.crimeGains(player, crime);
-    const mainGain = gains.hackExp;
+    const mainGain = gains.money; //hackExp;
     const successChance = ns.formulas.work.crimeSuccessChance(player, crime);
 
     const score =
@@ -176,9 +177,14 @@ function bestWork(ns: NS) {
     return b.score - a.score;
   });
 
+  for (const k of resp) {
+    k.score = ns.format.number(k.score) as any;
+  }
+
+  ns.tprint(JSON.stringify(resp[0], undefined, 2));
   ns.alert(JSON.stringify(resp, undefined, 2));
 }
-
+/*
 function getCodingContracts(ns: NS): void {
   const servers = getAllServers(ns);
   const byType: Record<string, [number, string[]]> = {};
@@ -205,4 +211,30 @@ function getCodingContracts(ns: NS): void {
   const sorted = Object.fromEntries(Object.entries(byType).sort(([, a], [, b]) => b[0] - a[0]));
 
   ns.tprint(JSON.stringify(sorted, null, 2));
+}
+*/
+
+async function gangFormRemTime(ns: NS) {
+  const sampleMs = 6_000; // Multiple of 3s (Homicide duration) for accurate sampling
+  const oldKarma = ns.heart.break();
+  if (oldKarma <= -54_000) {
+    ns.tprint('Already at -54k karma!');
+    return;
+  }
+
+  ns.tprint(`Waiting ${sampleMs / 1000}s...`);
+  await ns.sleep(sampleMs);
+
+  const newKarma = ns.heart.break();
+  const karmaRate = (oldKarma - newKarma) / sampleMs;
+
+  if (karmaRate <= 0) {
+    ns.tprint('No karma gained during sample window.');
+    return;
+  }
+
+  const reqKarma = 54_000 + newKarma;
+  const timeTo54k = reqKarma / karmaRate;
+
+  ns.tprint(`Time to -54k karma: ${ns.format.time(timeTo54k)}`);
 }
