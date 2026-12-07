@@ -23,8 +23,8 @@ export async function deskMemo31(ns: NS, hostname: string, details: DarknetServe
 // FreshInstall_1.0
 export async function freshInstall10(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
   if (details.passwordFormat == 'alphabetic') {
-    let password = details.passwordLength == 5 ? 'admin' : 'password';
-    let res = await ns.dnet.authenticate(hostname, password);
+    const password = details.passwordLength == 5 ? 'admin' : 'password';
+    const res = await ns.dnet.authenticate(hostname, password);
     if (res.success) {
       return true;
     }

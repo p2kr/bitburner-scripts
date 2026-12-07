@@ -1,5 +1,5 @@
 import { NS } from '@ns';
-import { getAllServers } from './helpers';
+import { getAllServers } from './utils/getAllServers';
 
 const FLAGS = [
   ['home', false],

@@ -1,5 +1,6 @@
 import { FactionName, NS, ProgramName } from '@ns';
-import { getNonBackdoored, killDuplicates } from './helpers';
+import { getNonBackdoored } from './utils/getNonBackdoored';
+import { killDuplicates } from './utils/killDuplicates';
 
 const FLAGS = [['once', false]] as any;
 

@@ -1,5 +1,6 @@
 import { _ValueOf, CrimeEnumType, NS, CrimeType } from '@ns';
-import { getAllServers, getNonBackdoored } from './helpers';
+import { getAllServers } from './utils/getAllServers';
+import { getNonBackdoored } from './utils/getNonBackdoored';
 
 export async function main(ns: NS) {
   // const myGang = ns.gang.getGangInformation();
@@ -215,14 +216,16 @@ function getCodingContracts(ns: NS): void {
 */
 
 async function gangFormRemTime(ns: NS) {
-  const sampleMs = 6_000; // Multiple of 3s (Homicide duration) for accurate sampling
+  // Multiple of 3s (Homicide duration) for accurate sampling
+  const sampleMs = ((ns.args[0] as number) || 6) * 1000;
+
   const oldKarma = ns.heart.break();
   if (oldKarma <= -54_000) {
     ns.tprint('Already at -54k karma!');
     return;
   }
 
-  ns.tprint(`Waiting ${sampleMs / 1000}s...`);
+  ns.tprint(`Waiting ${ns.format.time(sampleMs)}...`);
   await ns.sleep(sampleMs);
 
   const newKarma = ns.heart.break();

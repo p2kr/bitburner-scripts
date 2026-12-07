@@ -1,6 +1,6 @@
+import { getAllServers } from '@/utils/getAllServers';
 import { NS } from '@ns';
 import { files } from './utils';
-import { getAllServers } from '@/helpers';
 
 const FLAGS: [string, string | number | boolean | string[]][] = [
   ['home', false],

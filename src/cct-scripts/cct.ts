@@ -1,5 +1,6 @@
+import { getAllServers } from '@/utils/getAllServers';
+import { killDuplicates } from '@/utils/killDuplicates';
 import { NS } from '@ns';
-import { getAllServers, killDuplicates } from '../helpers';
 import { SOLVERS } from './solvers';
 
 const FLAGS = [['test', false]] as any;

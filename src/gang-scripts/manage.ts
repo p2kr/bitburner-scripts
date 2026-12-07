@@ -1,8 +1,7 @@
-import { GangMemberInfo, NS } from '@ns';
+import { GangMemberInfo, GangMemberUpgradeName, GangTaskName, NS } from '@ns';
 
 export const RECRUIT_PREFIX = 'recruit-';
 export const ASCEND_MULT_CUTOFF = 1.25;
-const TERRORISM_MULT_THRESHOLD = 2.0;
 
 const FLAGS = [
   ['task', false],
@@ -17,7 +16,7 @@ export async function main(ns: NS) {
     ? ((await ns.prompt('Choose task', {
         type: 'select',
         choices: ns.gang.getTaskNames(),
-      })) as string)
+      })) as GangTaskName)
     : undefined;
 
   const ascend = flags['ascend'] as boolean;
@@ -62,7 +61,7 @@ export async function main(ns: NS) {
     // Manage weapons
     if (equipment) {
       if (equipment != 'ALL') {
-        ns.gang.purchaseEquipment(member, equipment.split(' - ')[1].trim());
+        ns.gang.purchaseEquipment(member, equipment.split(' - ')[1].trim() as GangMemberUpgradeName);
       } else {
         ns.gang.getEquipmentNames().forEach((eq) => {
           ns.gang.purchaseEquipment(member, eq);
@@ -99,21 +98,4 @@ export function recruitNewMember(ns: NS) {
 
   ns.tprint(`Recruited ${newMemberName}`);
   ns.gang.setMemberTask(newMemberName, 'Train Combat');
-}
-
-export function pickTask(details: GangMemberInfo, assignVigilante: boolean): string {
-  if (assignVigilante) return 'Vigilante Justice';
-
-  const minCombatStat = Math.min(details.str, details.def, details.dex, details.agi);
-  const avgCombatMult = (details.str_asc_mult + details.def_asc_mult + details.dex_asc_mult + details.agi_asc_mult) / 4;
-
-  if (minCombatStat < 75) {
-    return 'Train Combat';
-  }
-
-  if (avgCombatMult >= TERRORISM_MULT_THRESHOLD && minCombatStat >= 150) {
-    return 'Terrorism';
-  }
-
-  return 'Mug People';
 }
