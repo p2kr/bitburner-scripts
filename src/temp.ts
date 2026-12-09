@@ -10,17 +10,17 @@ export async function main(ns: NS) {
   //
   const svr = getNonBackdoored(ns);
   ns.tprint(JSON.stringify([...svr], null, 2));
-  ns.gang.renameMember('Thug-10', 'recruit-10');
+  // ns.gang.renameMember('Thug-10', 'recruit-10');
   //
   // ns.codingcontract.createDummyContract('Algorithmic Stock Trader IV');
   // getCodingContracts(ns);
   //
   // purchacse cloud
-  // const purchaseSize = Math.pow(2, 20);
-  // ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
-  // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-  //   ns.tprint(ns.cloud.purchaseServer('home', purchaseSize) || 'No transaction #' + i);
-  // }
+  const purchaseSize = Math.pow(2, 15);
+  ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
+  for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
+    ns.tprint(ns.cloud.purchaseServer('home', purchaseSize) || 'No transaction #' + i);
+  }
   //
   // Upgrade cloud
   // let totalCost = 0;
@@ -48,7 +48,7 @@ export async function main(ns: NS) {
   // ns.tprint(getAllServers(ns, true))
   //
   // await xpTime(ns);
-  repRequired(ns);
+  // repRequired(ns);
   // donationRequired(ns);
   // await gangFormRemTime(ns);
 }

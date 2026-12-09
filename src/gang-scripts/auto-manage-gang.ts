@@ -177,7 +177,8 @@ function taskValue(ns: NS, gangInfo: GangGenInfo, member: string, task: GangTask
     moneyGain *= 0.75;
   }
 
-  if (ns.getServerMoneyAvailable('home') > 10e12) {
+  const moneyLimit = (ns.args[0] as number) || 10e12; // 10t
+  if (ns.getServerMoneyAvailable('home') > moneyLimit) {
     // if we got all augmentations, money from gangs is probably not relevant anymore; so focus on respect
     // set money gain at least to respect gain in case of low money gain tasks like terrorism
     moneyGain /= 100; // compare money to respect gain value; give respect more priority

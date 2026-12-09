@@ -1,7 +1,7 @@
 import { GangMemberInfo, GangMemberUpgradeName, GangTaskName, NS } from '@ns';
 
 export const RECRUIT_PREFIX = 'recruit-';
-export const ASCEND_MULT_CUTOFF = 1.25;
+export const ASCEND_MULT_CUTOFF = 1.3;
 
 const FLAGS = [
   ['task', false],
