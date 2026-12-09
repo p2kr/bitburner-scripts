@@ -3,12 +3,16 @@ import { killDuplicates } from '@/utils/killDuplicates';
 import { NS } from '@ns';
 import { SOLVERS } from './solvers';
 
-const FLAGS = [['test', false]] as any;
+const FLAGS = [
+  ['test', false],
+  ['once', false],
+] as any;
 
 export async function main(ns: NS) {
   const flags = ns.flags(FLAGS);
 
   const isTest = flags.test as boolean;
+  const runOnce = flags.once as boolean;
 
   if (isTest) {
     testSolver(ns);
@@ -17,7 +21,7 @@ export async function main(ns: NS) {
 
   killDuplicates(ns);
 
-  while (true) {
+  do {
     const servers = getAllServers(ns);
     let count = 0;
 
@@ -32,7 +36,7 @@ export async function main(ns: NS) {
     }
     ns.print('Checked ', count, ' contracts');
     await ns.sleep(1000 * 60 * 10); // 10 min
-  }
+  } while (!runOnce && true);
 }
 
 function testSolver(ns: NS) {

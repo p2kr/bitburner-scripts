@@ -21,26 +21,12 @@ export async function main(ns: NS) {
 
   const ascend = flags['ascend'] as boolean;
 
-  const equipment = flags['equipment']
-    ? ((await ns.prompt('Choose equipment', {
-        type: 'select',
-        choices: [
-          'ALL',
-          ...ns.gang.getEquipmentNames().map((v) => {
-            const eqType = ns.gang.getEquipmentType(v);
-            const singleEqCost = ns.gang.getEquipmentCost(v);
-            const totalEqCost = singleEqCost * ns.gang.getMemberNames().length;
-            return [eqType, v, `${ns.format.number(totalEqCost)} (${ns.format.number(singleEqCost)}/u)`].join(' - ');
-          }),
-        ],
-      })) as string)
-    : undefined;
-
-  const members = ns.gang.getMemberNames();
-
   while (ns.gang.canRecruitMember()) {
     recruitNewMember(ns);
   }
+
+  const members = ns.gang.getMemberNames();
+  const equipmentToBuy = flags['equipment'] ? await promptEquipment(ns, members.length) : [];
 
   for (let i = 0; i <= members.length - 1; i++) {
     const member = RECRUIT_PREFIX + i;
@@ -58,15 +44,9 @@ export async function main(ns: NS) {
       details = ns.gang.getMemberInformation(member);
     }
 
-    // Manage weapons
-    if (equipment) {
-      if (equipment != 'ALL') {
-        ns.gang.purchaseEquipment(member, equipment.split(' - ')[1].trim() as GangMemberUpgradeName);
-      } else {
-        ns.gang.getEquipmentNames().forEach((eq) => {
-          ns.gang.purchaseEquipment(member, eq);
-        });
-      }
+    // Manage equipment
+    for (const eq of equipmentToBuy) {
+      ns.gang.purchaseEquipment(member, eq);
     }
   }
 }
@@ -98,4 +78,44 @@ export function recruitNewMember(ns: NS) {
 
   ns.tprint(`Recruited ${newMemberName}`);
   ns.gang.setMemberTask(newMemberName, 'Train Combat');
+}
+
+async function promptEquipment(ns: NS, memberCount: number): Promise<GangMemberUpgradeName[]> {
+  const allEquipment = ns.gang.getEquipmentNames();
+  const byType = new Map<string, GangMemberUpgradeName[]>();
+
+  for (const eq of allEquipment) {
+    const type = ns.gang.getEquipmentType(eq);
+    const list = byType.get(type) ?? [];
+    list.push(eq);
+    byType.set(type, list);
+  }
+
+  const labelToItems = new Map<string, GangMemberUpgradeName[]>();
+  const formatCost = (items: GangMemberUpgradeName[]) => {
+    const unit = items.reduce((sum, eq) => sum + ns.gang.getEquipmentCost(eq), 0);
+    return `${ns.format.number(unit * memberCount)} (${ns.format.number(unit)}/u)`;
+  };
+
+  // 1. All equipment
+  labelToItems.set(`ALL - ${formatCost(allEquipment)}`, allEquipment);
+
+  // 2. All per category
+  for (const [type, items] of byType) {
+    labelToItems.set(`ALL ${type} - ${formatCost(items)}`, items);
+  }
+
+  // 3. Individual items
+  for (const [type, items] of byType) {
+    for (const eq of items) {
+      labelToItems.set(`${type} - ${eq} - ${formatCost([eq])}`, [eq]);
+    }
+  }
+
+  const selected = (await ns.prompt('Choose equipment', {
+    type: 'select',
+    choices: [...labelToItems.keys()],
+  })) as string;
+
+  return labelToItems.get(selected) ?? [];
 }

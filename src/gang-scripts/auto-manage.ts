@@ -41,8 +41,8 @@ function assignOptimalTasks(ns: NS, myGang: GangGenInfo, members: string[], buil
       ns.print(`Ascended ${name}`);
       details = ns.gang.getMemberInformation(name);
     }
-
-    const task = pickTask(ns, myGang, details, buildPower);
+    const farmMoney = members.length === 12 && myGang.territory >= 0.9999;
+    const task = pickTask(ns, myGang, details, buildPower, farmMoney);
     const wantedGain = ns.formulas.gang.wantedLevelGain(myGang, details, ns.gang.getTaskStats(task));
     const vigGain = ns.formulas.gang.wantedLevelGain(myGang, details, vigStats);
     totalWantedGain += wantedGain;
@@ -50,12 +50,18 @@ function assignOptimalTasks(ns: NS, myGang: GangGenInfo, members: string[], buil
     return { name, details, task, reduction: wantedGain - vigGain };
   });
 
-  if (totalWantedGain > 0 || (myGang.wantedLevel > 1 && totalWantedGain >= 0)) {
+  const maxVigilantes = Math.max(1, Math.floor(members.length / 4));
+  let vigilantesAssigned = 0;
+
+  if (myGang.wantedLevel > 2 && myGang.wantedPenalty < 0.95 && totalWantedGain > 0) {
     plans.sort((a, b) => b.reduction - a.reduction);
     for (const plan of plans) {
-      if (totalWantedGain < 0 || plan.reduction <= 0) break;
+      if (totalWantedGain < 0 || vigilantesAssigned >= maxVigilantes) break;
+      if (plan.task === 'Train Combat' || plan.reduction <= 0) continue;
+
       plan.task = 'Vigilante Justice';
       totalWantedGain -= plan.reduction;
+      vigilantesAssigned++;
     }
   }
 
@@ -65,19 +71,31 @@ function assignOptimalTasks(ns: NS, myGang: GangGenInfo, members: string[], buil
 }
 
 const RESPECT_TASKS: GangTaskName[] = ['Mug People', 'Strongarm Civilians', 'Traffick Illegal Arms', 'Terrorism'];
+const MONEY_TASKS: GangTaskName[] = ['Mug People', 'Traffick Illegal Arms', 'Human Trafficking'];
 
-function pickTask(ns: NS, myGang: GangGenInfo, details: GangMemberInfo, buildPower: boolean): GangTaskName {
+function pickTask(
+  ns: NS,
+  myGang: GangGenInfo,
+  details: GangMemberInfo,
+  buildPower: boolean,
+  farmMoney: boolean,
+): GangTaskName {
   const minStat = Math.min(details.str, details.def, details.dex, details.agi);
   if (minStat < 75) return 'Train Combat';
   if (buildPower && minStat >= 150) return 'Territory Warfare';
 
+  const tasks = farmMoney ? MONEY_TASKS : RESPECT_TASKS;
   let bestTask: GangTaskName = 'Mug People';
-  let bestRespect = -1;
+  let bestScore = -1;
 
-  for (const task of RESPECT_TASKS) {
-    const respect = ns.formulas.gang.respectGain(myGang, details, ns.gang.getTaskStats(task));
-    if (respect > bestRespect) {
-      bestRespect = respect;
+  for (const task of tasks) {
+    const stats = ns.gang.getTaskStats(task);
+    const score = farmMoney
+      ? ns.formulas.gang.moneyGain(myGang, details, stats)
+      : ns.formulas.gang.respectGain(myGang, details, stats);
+
+    if (score > bestScore) {
+      bestScore = score;
       bestTask = task;
     }
   }

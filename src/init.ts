@@ -2,7 +2,10 @@ import { FactionName, NS, ProgramName } from '@ns';
 import { getNonBackdoored } from './utils/getNonBackdoored';
 import { killDuplicates } from './utils/killDuplicates';
 
-const FLAGS = [['once', false]] as any;
+const FLAGS = [
+  ['once', false],
+  ['reserved', 15],
+] as any;
 
 export async function main(ns: NS) {
   ns.disableLog('scan');
@@ -11,6 +14,7 @@ export async function main(ns: NS) {
   const flags = ns.flags(FLAGS);
 
   const once = flags.once as boolean;
+  const reserved = flags.reserved as number;
 
   killDuplicates(ns);
 
@@ -23,7 +27,7 @@ export async function main(ns: NS) {
     handleWork(ns);
     buyPrograms(ns);
     upgradeHomeServer(ns);
-    launchScripts(ns);
+    launchScripts(ns, reserved);
     await backdoorFactions(ns);
     joinFactions(ns);
   } while (!once && (await ns.sleep(5000)));
@@ -84,7 +88,7 @@ function upgradeHomeServer(ns: NS) {
   }
 }
 
-function launchScripts(ns: NS) {
+function launchScripts(ns: NS, reserved: number) {
   // Run each script (once only)
   const hasFormulas = ns.fileExists('Formulas.exe');
 
@@ -136,9 +140,9 @@ function launchScripts(ns: NS) {
   if (hasFormulas && !isMidExploitRunning) {
     // Stop early exploit first.
     ns.scriptKill(earlyExploitScript, 'home');
-    ns.run(midExploitScript, 1, '--home', '--reserved', '15');
+    ns.run(midExploitScript, 1, '--home', '--reserved', reserved);
   } else if (!isEarlyExploitRunning && !isMidExploitRunning) {
-    ns.run(earlyExploitScript, 1, '--home', '--reserved', '15');
+    ns.run(earlyExploitScript, 1, '--home', '--reserved', reserved);
   }
 }
 
