@@ -35,8 +35,9 @@ export async function main(ns: NS) {
       }
     }
     ns.print('Checked ', count, ' contracts');
-    await ns.sleep(1000 * 60 * 10); // 10 min
-  } while (!runOnce && true);
+
+    if (runOnce) break;
+  } while (await ns.sleep(1000 * 60 * 10)); // 10 min
 }
 
 function testSolver(ns: NS) {

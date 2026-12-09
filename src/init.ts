@@ -4,6 +4,7 @@ import { killDuplicates } from './utils/killDuplicates';
 
 const FLAGS = [
   ['once', false],
+  ['auto', false], // shutdown when all programs are unlocked.
   ['reserved', 15],
 ] as any;
 
@@ -15,6 +16,7 @@ export async function main(ns: NS) {
 
   const once = flags.once as boolean;
   const reserved = flags.reserved as number;
+  const autoKill = flags.auto as boolean;
 
   killDuplicates(ns);
 
@@ -30,6 +32,11 @@ export async function main(ns: NS) {
     launchScripts(ns, reserved);
     await backdoorFactions(ns);
     joinFactions(ns);
+
+    // If has all usefulPrograms and auto; kill.
+    if (autoKill && usefulPrograms.every((v) => ns.fileExists(v))) {
+      break;
+    }
   } while (!once && (await ns.sleep(5000)));
 }
 
@@ -45,19 +52,22 @@ function handleWork(ns: NS) {
   }
 }
 
+const usefulPrograms: ProgramName[] = [
+  'BruteSSH.exe',
+  'FTPCrack.exe',
+  'relaySMTP.exe',
+  'HTTPWorm.exe',
+  'DarkscapeNavigator.exe',
+  'SQLInject.exe',
+  'Formulas.exe',
+];
+
 function buyPrograms(ns: NS) {
   // Buy dark web programs
   if (!ns.hasTorRouter()) {
     ns.singularity.purchaseTor();
   }
-  const usefulPrograms: ProgramName[] = [
-    'BruteSSH.exe',
-    'FTPCrack.exe',
-    'relaySMTP.exe',
-    'HTTPWorm.exe',
-    'DarkscapeNavigator.exe',
-    'SQLInject.exe',
-  ];
+
   for (const prog of usefulPrograms) {
     if (!ns.fileExists(prog)) {
       ns.singularity.purchaseProgram(prog);
@@ -89,60 +99,64 @@ function upgradeHomeServer(ns: NS) {
 }
 
 function launchScripts(ns: NS, reserved: number) {
-  // Run each script (once only)
   const hasFormulas = ns.fileExists('Formulas.exe');
-
-  // const programs: ProgramName[] = ['BruteSSH.exe', 'FTPCrack.exe', 'relaySMTP.exe', 'HTTPWorm.exe', 'SQLInject.exe'];
-
-  // let isAllProgramsUnlocked = true;
-
-  // for (const prog of programs) {
-  //   if (ns.fileExists(prog)) {
-  //     isAllProgramsUnlocked = false;
-  //     break;
-  //   }
-  // }
-
   const isDarknetUnlocked = ns.fileExists('DarkscapeNavigator.exe');
 
-  const midExploitScript = '/hack-scripts/mid-exploit.js';
+  const programs: ProgramName[] = ['BruteSSH.exe', 'FTPCrack.exe', 'relaySMTP.exe', 'HTTPWorm.exe', 'SQLInject.exe'];
+  const hasAllPortPrograms = programs.every((prog) => ns.fileExists(prog));
+
   const earlyExploitScript = '/hack-scripts/early-exploit.js';
+  const midExploitScript = '/hack-scripts/mid-exploit.js';
+  const lateExploitScript = '/hack-scripts/late-exploit.js';
   const wormScript = '/dnet-scripts/worm.js';
   const cctScript = '/cct-scripts/cct.js';
   const stocksScript = '/stocks-scripts/stock-trader.js';
 
-  const isEarlyExploitRunning = ns.scriptRunning(earlyExploitScript);
-  const isMidExploitRunning = ns.scriptRunning(midExploitScript);
-  const isWormRunning = ns.scriptRunning(wormScript);
-  const isCctRunning = ns.scriptRunning(cctScript);
-  const isStockRunning = ns.scriptRunning(stocksScript);
-
-  // Darknet scripts.
-  if (!isWormRunning && isDarknetUnlocked) {
+  // 1. Background daemons (launch before hacking scripts consume remaining RAM)
+  if (isDarknetUnlocked && !ns.scriptRunning(wormScript, 'home')) {
     ns.run(wormScript);
   }
 
-  // Coding Contract scripts.
-  if (!isCctRunning) {
+  if (!ns.scriptRunning(cctScript, 'home')) {
     ns.run(cctScript);
   }
 
-  // Stocks scripts.
-  // If forex api is unlocked and avail balance >= $50b
-  const hasSuffBalance = ns.getServerMoneyAvailable('home') >= 1e9;
+  const hasSuffBalance = ns.getServerMoneyAvailable('home') >= 50e9;
   const hasStocksApiAccess =
     ns.stock.hasWseAccount() && ns.stock.hasTixApiAccess() && ns.stock.has4SData() && ns.stock.has4SDataTixApi();
-  if (hasStocksApiAccess && !isStockRunning && hasSuffBalance) {
+
+  if (hasStocksApiAccess && hasSuffBalance && !ns.scriptRunning(stocksScript, 'home')) {
     ns.run(stocksScript);
   }
 
-  // Hacking scripts (run at last, because it occupies  remaining ram)
-  if (hasFormulas && !isMidExploitRunning) {
-    // Stop early exploit first.
-    ns.scriptKill(earlyExploitScript, 'home');
-    ns.run(midExploitScript, 1, '--home', '--reserved', reserved);
-  } else if (!isEarlyExploitRunning && !isMidExploitRunning) {
-    ns.run(earlyExploitScript, 1, '--home', '--reserved', reserved);
+  // 2. Select single active exploit tier
+  const homeMaxRam = ns.getServerMaxRam('home');
+  const canRunLate = hasFormulas && hasAllPortPrograms && homeMaxRam >= 1024; // adjust RAM gate to match late-exploit's minimum
+
+  let targetExploit = earlyExploitScript;
+  let targetArgs: (string | number)[] = ['--home', '--reserved', reserved];
+
+  if (canRunLate) {
+    targetExploit = lateExploitScript;
+    targetArgs = [];
+  } else if (hasFormulas) {
+    targetExploit = midExploitScript;
+  }
+
+  if (!ns.scriptRunning(targetExploit, 'home')) {
+    const otherExploits = [earlyExploitScript, midExploitScript, lateExploitScript].filter((s) => s !== targetExploit);
+    const freedRam = otherExploits.reduce(
+      (sum, s) => sum + (ns.scriptRunning(s, 'home') ? ns.getScriptRam(s, 'home') : 0),
+      0,
+    );
+    const freeRam = homeMaxRam - ns.getServerUsedRam('home') + freedRam;
+
+    if (freeRam >= ns.getScriptRam(targetExploit, 'home')) {
+      for (const oldScript of otherExploits) {
+        ns.scriptKill(oldScript, 'home');
+      }
+      ns.run(targetExploit, 1, ...targetArgs);
+    }
   }
 }
 
