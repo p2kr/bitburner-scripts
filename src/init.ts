@@ -5,7 +5,7 @@ import { killDuplicates } from "./utils/killDuplicates";
 const FLAGS = [
   ["once", false],
   ["auto", false], // shutdown when all programs are unlocked.
-  ["reserved", 15],
+  ["reserved", 50],
 ] as any;
 
 export async function main(ns: NS) {
@@ -15,8 +15,12 @@ export async function main(ns: NS) {
   const flags = ns.flags(FLAGS);
 
   const once = flags.once as boolean;
-  const reserved = flags.reserved as number;
+  let reserved = flags.reserved as number;
   const autoKill = flags.auto as boolean;
+
+  if (ns.getServerMaxRam("home") <= 100) {
+    reserved = 15;
+  }
 
   killDuplicates(ns);
 
