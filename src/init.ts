@@ -75,17 +75,10 @@ function buyPrograms(ns: NS) {
   }
 
   // Buy stock api accesses
-  if (!ns.stock.hasWseAccount()) {
-    ns.stock.purchaseWseAccount();
-  }
-  if (!ns.stock.hasTixApiAccess()) {
-    ns.stock.purchaseTixApi();
-  }
-  if (!ns.stock.has4SData()) {
-    ns.stock.purchase4SMarketData();
-  } else if (!ns.stock.has4SDataTixApi()) {
-    ns.stock.purchase4SMarketDataTixApi();
-  }
+  if (!ns.stock.hasWseAccount()) ns.stock.purchaseWseAccount();
+  if (!ns.stock.hasTixApiAccess()) ns.stock.purchaseTixApi();
+  if (!ns.stock.has4SData()) ns.stock.purchase4SMarketData();
+  if (ns.stock.has4SData() && !ns.stock.has4SDataTixApi()) ns.stock.purchase4SMarketDataTixApi();
 }
 
 function upgradeHomeServer(ns: NS) {
@@ -111,6 +104,7 @@ function launchScripts(ns: NS, reserved: number) {
   const wormScript = '/dnet-scripts/worm.js';
   const cctScript = '/cct-scripts/cct.js';
   const stocksScript = '/stocks-scripts/stock-trader.js';
+  const gangScript = '/gang-scripts/auto-manage-gang.js';
 
   // 1. Background daemons (launch before hacking scripts consume remaining RAM)
   if (isDarknetUnlocked && !ns.scriptRunning(wormScript, 'home')) {
@@ -129,10 +123,14 @@ function launchScripts(ns: NS, reserved: number) {
     ns.run(stocksScript);
   }
 
+  if (ns.gang.inGang() && !ns.scriptRunning(gangScript)) {
+    ns.run(gangScript);
+  }
+
   // 2. Select single active exploit tier
   const homeMaxRam = ns.getServerMaxRam('home');
-  const canRunLate = hasFormulas && hasAllPortPrograms && homeMaxRam >= 1024; // adjust RAM gate to match late-exploit's minimum
-
+  // const canRunLate = hasFormulas && hasAllPortPrograms && homeMaxRam >= 1024; // adjust RAM gate to match late-exploit's minimum
+  const canRunLate = false;
   let targetExploit = earlyExploitScript;
   let targetArgs: (string | number)[] = ['--home', '--reserved', reserved];
 

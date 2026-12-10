@@ -1,78 +1,38 @@
-/** stock-trader-advanced.js
+/** stock-trader-advanced.ts
  * Advanced automated stock trading with portfolio management.
- *
- * Features:
- * - Long positions with dynamic sizing
- * - Short positions (if available in your game version)
- * - Dynamic position sizing based on forecast confidence
- * - Commission-aware profit targets and stop-loss protection
- * - Portfolio rebalancing
- * - Performance tracking
  *
  * Usage: run stocks/stock-trader-advanced.js [max-stocks] [total-capital] [profit-target] [stop-loss] [refresh-rate-ms]
  * Example: run stocks/stock-trader-advanced.js 10 50000000000 0.25 0.15 6000
- *
- * Parameters:
- * - max-stocks: Maximum number of different stocks to buy (e.g., 10)
- * - total-capital: Total money to invest across ALL stocks (e.g., 50000000000 = $50b)
- * - profit-target: NET profit % after commissions (e.g., 0.25 = 25%, 0.30 = 30%)
- * - stop-loss: NET loss % after commissions (e.g., 0.15 = 15%, 0.20 = 20%)
- * - refresh-rate-ms: How often to check market in milliseconds (default: 6000 = 6s)
- *
- * ⚠️ CRITICAL: COMMISSION WARNING ⚠️
- * Each trade costs $100k commission (buy) + $100k commission (sell) = $200k total!
- * Profit targets and stop-loss are calculated AFTER commissions.
- *
- * MINIMUM SAFE CAPITAL REQUIREMENTS:
- * - Per Stock Position: $2,000,000+ (commission = 10% of position)
- * - Recommended: $5,000,000+ per stock (commission = 4% of position)
- * - Total Capital: $20,000,000+ for 10 stocks (minimum)
- * - Optimal: $50,000,000+ for 10 stocks (recommended)
- *
- * COMMISSION IMPACT ON PROFIT TARGETS:
- * With $1m per stock and 15% profit target:
- *   Raw gain: $150k, Commission: $200k → NET LOSS: $50k ❌
- *
- * With $5m per stock and 25% profit target:
- *   Raw gain: $1.25m, Commission: $200k → NET PROFIT: $1.05m ✓
- *
- * RECOMMENDED SETTINGS BY CAPITAL:
- * - $20m total → run stocks/stock-trader-advanced.js 10 20000000 0.30 0.20 6000
- * - $50m total → run stocks/stock-trader-advanced.js 10 50000000 0.25 0.15 6000
- * - $100m+ total → run stocks/stock-trader-advanced.js 10 100000000 0.20 0.10 6000
- *
- * Requirements:
- * - TIX API Access ($5 billion)
- * - 4S Market Data TIX API ($1 billion)
- * - Minimum $20 million trading capital (higher recommended)
- *
- * Note: Short positions may not be available in all Bitburner versions.
- *       Script will work with long positions only if shorts unavailable.
  */
+import { killDuplicates } from '@/utils/killDuplicates';
+import { NS } from '@ns';
 
 const LONG_THRESHOLD = 0.55; // Go long if forecast > 55%
 const SHORT_THRESHOLD = 0.45; // Go short if forecast < 45%
-function formatMoney(ns, v, f) {
-  try {
-    return ns.nFormat(v, f);
-  } catch (e) {
-    const u = ['', 'k', 'm', 'b', 't', 'q', 'Q', 's', 'S', 'o', 'n'];
-    let i = 0,
-      n = Math.abs(v);
-    while (n >= 1000 && i < u.length - 1) {
-      n /= 1000;
-      i++;
-    }
-    return (v < 0 ? '-$' : '$') + n.toFixed(f.includes('.00') ? 2 : f.includes('.000') ? 3 : 0) + u[i];
-  }
-}
-
 const EXIT_THRESHOLD = 0.02; // Exit if forecast moves within 2% of neutral
 const COMMISSION = 100000; // Transaction commission
 const MAX_POSITION_SIZE = 0.1; // Max 10% of portfolio per stock
 
-/** @param {import("@ns").NS} ns */
-export async function main(ns) {
+function formatMoney(ns: NS, value: number, format: string): string {
+  try {
+    return ns.format.number(value, 2);
+  } catch {
+    const units = ['', 'k', 'm', 'b', 't', 'q', 'Q', 's', 'S', 'o', 'n'];
+    let i = 0;
+    let n = Math.abs(value);
+    while (n >= 1000 && i < units.length - 1) {
+      n /= 1000;
+      i++;
+    }
+    const decimals = format.includes('.00') ? 2 : format.includes('.000') ? 3 : 0;
+    const prefix = format.startsWith('$') ? (value < 0 ? '-$' : '$') : value < 0 ? '-' : '';
+    return `${prefix}${n.toFixed(decimals)}${units[i]}`;
+  }
+}
+
+export async function main(ns: NS): Promise<void> {
+  killDuplicates(ns);
+
   // Validate API access
   if (!ns.stock.hasWseAccount() || !ns.stock.hasTixApiAccess()) {
     ns.tprint('ERROR: You need TIX API Access! ($5 billion from WSE)');
@@ -84,37 +44,51 @@ export async function main(ns) {
     return;
   }
 
-  // Parse parameters
-  const maxStocks = ns.args[0] || 10; // Default: Buy up to 10 different stocks
-  const totalCapital = ns.args[1] || 50e9; // Default: $50 billion total investment
-  const profitTarget = ns.args[2] || 0.15; // Default: 15% profit target
-  const stopLoss = ns.args[3] || 0.1; // Default: 10% stop loss
-  const refreshRate = ns.args[4] || 6000; // Default: 6 seconds
+  // Parse parameters safely from ScriptArg
+  const maxStocks = Number(ns.args[0] ?? 10); // Default: Buy up to 10 different stocks
+  const initialCapitalArg = Number(ns.args[1] ?? 50e9); // Default: $50 billion total investment
+  const profitTarget = Number(ns.args[2] ?? 0.15); // Default: 15% profit target
+  const stopLoss = Number(ns.args[3] ?? 0.1); // Default: 10% stop loss
+  const refreshRate = Number(ns.args[4] ?? 6000); // Default: 6 seconds
+
+  if (Number.isNaN(maxStocks) || maxStocks <= 0) {
+    ns.tprint('ERROR: max-stocks must be a positive number');
+    return;
+  }
+
+  if (Number.isNaN(initialCapitalArg) || initialCapitalArg <= 0) {
+    ns.tprint('ERROR: total-capital must be a positive number');
+    return;
+  }
 
   // Validate profit target
-  if (profitTarget <= 0 || profitTarget > 1) {
+  if (Number.isNaN(profitTarget) || profitTarget <= 0 || profitTarget > 1) {
     ns.tprint('ERROR: Profit target must be between 0 and 1 (e.g., 0.15 for 15%)');
     return;
   }
 
   // Validate stop loss
-  if (stopLoss <= 0 || stopLoss > 1) {
+  if (Number.isNaN(stopLoss) || stopLoss <= 0 || stopLoss > 1) {
     ns.tprint('ERROR: Stop loss must be between 0 and 1 (e.g., 0.10 for 10%)');
     return;
   }
 
+  if (Number.isNaN(refreshRate) || refreshRate <= 0) {
+    ns.tprint('ERROR: refresh-rate-ms must be a positive number');
+    return;
+  }
+
   // Check if short functions exist (requires BitNode-8 or Source-File 8 Level 2)
-  // Note: Function existence doesn't guarantee permission - we'll handle errors when calling
   let canShort = typeof ns.stock.buyShort === 'function' && typeof ns.stock.sellShort === 'function';
 
   // Calculate per-stock investment accounting for commissions
   const totalCommissionReserve = maxStocks * COMMISSION;
-  const investableCapital = totalCapital - totalCommissionReserve;
+  const investableCapital = initialCapitalArg - totalCommissionReserve;
   const investmentPerStock = Math.floor(investableCapital / maxStocks);
 
   if (investmentPerStock <= 0) {
     ns.tprint('ERROR: Total capital too low for the number of stocks!');
-    ns.tprint(`Need at least $${formatMoney(ns, maxStocks * COMMISSION * 2, '0.00a')} for ${maxStocks} stocks`);
+    ns.tprint(`Need at least ${formatMoney(ns, maxStocks * COMMISSION * 2, '$0.00a')} for ${maxStocks} stocks`);
     return;
   }
 
@@ -122,11 +96,11 @@ export async function main(ns) {
   ns.clearLog();
   ns.ui.openTail();
 
-  ns.print(`${'═'.repeat(70)}`);
-  ns.print(`ADVANCED STOCK TRADER - STARTING`);
-  ns.print(`${'═'.repeat(70)}`);
+  ns.print('═'.repeat(70));
+  ns.print('ADVANCED STOCK TRADER - STARTING');
+  ns.print('═'.repeat(70));
   ns.print(`Max Different Stocks: ${maxStocks}`);
-  ns.print(`Total Capital: ${formatMoney(ns, totalCapital, '$0.00a')}`);
+  ns.print(`Total Capital: ${formatMoney(ns, initialCapitalArg, '$0.00a')}`);
   ns.print(
     `Investment per Stock: ${formatMoney(ns, investmentPerStock, '$0.00a')} (after ${formatMoney(
       ns,
@@ -136,7 +110,7 @@ export async function main(ns) {
   );
   ns.print(`Short Positions: ${canShort ? 'ENABLED' : 'DISABLED (not available in this version)'}`);
   if (!canShort) {
-    ns.print(`  Note: Trading long positions only`);
+    ns.print('  Note: Trading long positions only');
   }
   ns.print(`Refresh Rate: ${refreshRate}ms`);
   ns.print(`Long Threshold: ${(LONG_THRESHOLD * 100).toFixed(0)}%`);
@@ -157,7 +131,7 @@ export async function main(ns) {
     cycleCount++;
     ns.print(`\n${'─'.repeat(70)}`);
     ns.print(`Cycle ${cycleCount} - ${new Date().toLocaleTimeString()}`);
-    ns.print(`${'─'.repeat(70)}`);
+    ns.print('─'.repeat(70));
 
     const symbols = ns.stock.getSymbols();
     let actionsThisCycle = 0;
@@ -165,14 +139,12 @@ export async function main(ns) {
     // First pass: Check existing positions for exits
     for (const symbol of symbols) {
       const forecast = ns.stock.getForecast(symbol);
-      const position = ns.stock.getPosition(symbol);
-      const [longShares, longPrice, shortShares, shortPrice] = position;
+      const [longShares, longPrice, shortShares, shortPrice] = ns.stock.getPosition(symbol);
       const askPrice = ns.stock.getAskPrice(symbol);
       const bidPrice = ns.stock.getBidPrice(symbol);
 
       // Check long positions
       if (longShares > 0) {
-        // Calculate actual profit including commissions
         const grossProfit = (bidPrice - longPrice) * longShares;
         const netProfit = grossProfit - 2 * COMMISSION; // Buy + sell commission
         const netReturnPct = netProfit / (longShares * longPrice);
@@ -210,7 +182,6 @@ export async function main(ns) {
 
       // Check short positions
       if (shortShares > 0 && canShort) {
-        // Calculate actual profit including commissions
         const grossProfit = (shortPrice - askPrice) * shortShares;
         const netProfit = grossProfit - 2 * COMMISSION; // Buy short + sell short commission
         const netReturnPct = netProfit / (shortShares * shortPrice);
@@ -248,10 +219,10 @@ export async function main(ns) {
                 )}`,
               );
             }
-          } catch (e) {
+          } catch {
             // Short access not available - disable shorts
             canShort = false;
-            ns.print(`⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)`);
+            ns.print('⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)');
           }
         }
       }
@@ -259,26 +230,24 @@ export async function main(ns) {
 
     // Second pass: Look for new entry opportunities
     const portfolioValue = calculatePortfolioValue(ns);
-    const availableCash = ns.getServerMoneyAvailable('home');
-    const totalCapital = portfolioValue + availableCash;
-    const maxPositionValue = totalCapital * MAX_POSITION_SIZE;
+    let availableCash = ns.getServerMoneyAvailable('home');
+    const currentTotalCapital = portfolioValue + availableCash;
+    const maxPositionValue = currentTotalCapital * MAX_POSITION_SIZE;
 
-    // Count current positions
-    const currentPositions = symbols.filter((s) => {
+    // Track current positions dynamically within the loop
+    let currentPositions = symbols.filter((s) => {
       const [longShares, , shortShares] = ns.stock.getPosition(s);
       return longShares > 0 || shortShares > 0;
     }).length;
 
     for (const symbol of symbols) {
+      if (currentPositions >= maxStocks) break;
+
       const forecast = ns.stock.getForecast(symbol);
-      const position = ns.stock.getPosition(symbol);
-      const [longShares, , shortShares] = position;
+      const [longShares, , shortShares] = ns.stock.getPosition(symbol);
 
       // Skip if we already have a position
       if (longShares > 0 || shortShares > 0) continue;
-
-      // Skip if we've reached max stocks limit
-      if (currentPositions >= maxStocks) continue;
 
       const askPrice = ns.stock.getAskPrice(symbol);
       const bidPrice = ns.stock.getBidPrice(symbol);
@@ -286,7 +255,7 @@ export async function main(ns) {
 
       // Check for long opportunity
       if (forecast > LONG_THRESHOLD) {
-        const confidence = forecast - 0.5; // How far above neutral
+        const confidence = forecast - 0.5;
         const positionSize = Math.min(maxPositionValue * (confidence * 4), maxPositionValue);
         const sharesToBuy = Math.min(
           Math.floor(positionSize / askPrice),
@@ -298,6 +267,8 @@ export async function main(ns) {
           const purchasePrice = ns.stock.buyStock(symbol, sharesToBuy);
           if (purchasePrice > 0) {
             const totalCost = sharesToBuy * purchasePrice + COMMISSION;
+            availableCash -= totalCost;
+            currentPositions++;
             tradesExecuted++;
             actionsThisCycle++;
 
@@ -313,17 +284,17 @@ export async function main(ns) {
                 1,
               )}% | Cost: ${formatMoney(ns, totalCost, '$0.00a')}`,
             );
-            ns.print(`  Positions: ${currentPositions + 1}/${maxStocks}`);
+            ns.print(`  Positions: ${currentPositions}/${maxStocks}`);
           }
         }
       }
-      // Check for short opportunity
+      // Check for short opportunity (shorts open at bidPrice in Bitburner)
       else if (forecast < SHORT_THRESHOLD && canShort) {
-        const confidence = 0.5 - forecast; // How far below neutral
+        const confidence = 0.5 - forecast;
         const positionSize = Math.min(maxPositionValue * (confidence * 4), maxPositionValue);
         const sharesToShort = Math.min(
-          Math.floor(positionSize / askPrice),
-          Math.floor((availableCash - COMMISSION) / askPrice),
+          Math.floor(positionSize / bidPrice),
+          Math.floor((availableCash - COMMISSION) / bidPrice),
           maxShares,
         );
 
@@ -332,6 +303,8 @@ export async function main(ns) {
             const purchasePrice = ns.stock.buyShort(symbol, sharesToShort);
             if (purchasePrice > 0) {
               const totalCost = sharesToShort * purchasePrice + COMMISSION;
+              availableCash -= totalCost;
+              currentPositions++;
               tradesExecuted++;
               actionsThisCycle++;
 
@@ -347,13 +320,13 @@ export async function main(ns) {
                   1,
                 )}% | Cost: ${formatMoney(ns, totalCost, '$0.00a')}`,
               );
-              ns.print(`  Positions: ${currentPositions + 1}/${maxStocks}`);
+              ns.print(`  Positions: ${currentPositions}/${maxStocks}`);
             }
-          } catch (e) {
+          } catch {
             // Short access not available - disable shorts and continue with longs only
             canShort = false;
-            ns.print(`⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)`);
-            ns.print(`  Continuing with long positions only...`);
+            ns.print('⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)');
+            ns.print('  Continuing with long positions only...');
           }
         }
       }
@@ -370,14 +343,12 @@ export async function main(ns) {
   }
 }
 
-/** @param {NS} ns */
-function calculatePortfolioValue(ns) {
+function calculatePortfolioValue(ns: NS): number {
   const symbols = ns.stock.getSymbols();
   let totalValue = 0;
 
   for (const symbol of symbols) {
-    const position = ns.stock.getPosition(symbol);
-    const [longShares, , shortShares] = position;
+    const [longShares, , shortShares] = ns.stock.getPosition(symbol);
     const askPrice = ns.stock.getAskPrice(symbol);
     const bidPrice = ns.stock.getBidPrice(symbol);
 
@@ -392,8 +363,13 @@ function calculatePortfolioValue(ns) {
   return totalValue;
 }
 
-/** @param {NS} ns */
-function displayAdvancedSummary(ns, totalProfit, tradesExecuted, biggestWin, biggestLoss) {
+function displayAdvancedSummary(
+  ns: NS,
+  totalProfit: number,
+  tradesExecuted: number,
+  biggestWin: number,
+  biggestLoss: number,
+): void {
   const symbols = ns.stock.getSymbols();
   let portfolioValue = 0;
   let invested = 0;
@@ -401,8 +377,7 @@ function displayAdvancedSummary(ns, totalProfit, tradesExecuted, biggestWin, big
   let shortPositions = 0;
 
   for (const symbol of symbols) {
-    const position = ns.stock.getPosition(symbol);
-    const [longShares, longPrice, shortShares, shortPrice] = position;
+    const [longShares, longPrice, shortShares, shortPrice] = ns.stock.getPosition(symbol);
     const askPrice = ns.stock.getAskPrice(symbol);
     const bidPrice = ns.stock.getBidPrice(symbol);
 
@@ -421,16 +396,15 @@ function displayAdvancedSummary(ns, totalProfit, tradesExecuted, biggestWin, big
   const cash = ns.getServerMoneyAvailable('home');
   const totalCapital = portfolioValue + cash;
   const unrealizedProfit = portfolioValue - invested;
-  const winRate = tradesExecuted > 0 ? ((tradesExecuted - (totalProfit < 0 ? 1 : 0)) / tradesExecuted) * 100 : 0;
 
   ns.print(`\n${'═'.repeat(70)}`);
-  ns.print(`PORTFOLIO SUMMARY`);
-  ns.print(`${'─'.repeat(70)}`);
+  ns.print('PORTFOLIO SUMMARY');
+  ns.print('─'.repeat(70));
   ns.print(`Positions: ${longPositions} long / ${shortPositions} short`);
   ns.print(`Portfolio Value: ${formatMoney(ns, portfolioValue, '$0.00a')}`);
   ns.print(`Available Cash: ${formatMoney(ns, cash, '$0.00a')}`);
   ns.print(`Total Capital: ${formatMoney(ns, totalCapital, '$0.00a')}`);
-  ns.print(`${'─'.repeat(70)}`);
+  ns.print('─'.repeat(70));
   ns.print(
     `Unrealized P/L: ${formatMoney(ns, unrealizedProfit, '$0.00a')} (${
       invested > 0 ? ((unrealizedProfit / invested) * 100).toFixed(2) : '0.00'
@@ -444,5 +418,5 @@ function displayAdvancedSummary(ns, totalProfit, tradesExecuted, biggestWin, big
     );
     ns.print(`Worst Trade: ${formatMoney(ns, biggestLoss, '$0.00a')}`);
   }
-  ns.print(`${'═'.repeat(70)}`);
+  ns.print('═'.repeat(70));
 }
