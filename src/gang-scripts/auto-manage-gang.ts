@@ -16,7 +16,7 @@ export async function main(ns: NS) {
     ascend(ns);
     territoryWinChance = territoryWar(ns);
     assignMembers(ns, territoryWinChance);
-    await ns.sleep(2000);
+    await ns.gang.nextUpdate();
   }
 }
 

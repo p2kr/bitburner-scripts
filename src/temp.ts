@@ -15,33 +15,7 @@ export async function main(ns: NS) {
   // ns.codingcontract.createDummyContract('Algorithmic Stock Trader IV');
   // getCodingContracts(ns);
   //
-  // purchacse cloud
-  // const purchaseSize = Math.pow(2, 15);
-  // ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
-  // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-  //   ns.tprint(ns.cloud.purchaseServer("home", purchaseSize) || "No transaction #" + i);
-  // }
-  //
-  // Upgrade cloud
-  // let totalCost = 0;
-  // for (const server of ns.cloud.getServerNames()) {
-  //   const cost = ns.cloud.getServerUpgradeCost(server, Math.pow(2, 15));
-  //   if (cost != -1) totalCost += cost;
-  // }
-  // ns.tprint('Total cost = ', ns.format.number(totalCost));
-  // let budget = Number.POSITIVE_INFINITY; // 3e9;
-  // const upSize = Math.pow(2, 15);
-  // for (const server of ns.cloud.getServerNames()) {
-  //   const upCost = ns.cloud.getServerUpgradeCost(server, upSize);
-  //   if (budget < upCost) break;
-  //   if (ns.cloud.upgradeServer(server, upSize)) {
-  //     ns.toast(`upgraded ${server}`);
-  //     budget -= upCost;
-  //   } else {
-  //     ns.tprint(`failed to upgrade ${server}`);
-  //   }
-  // }
-  //
+
   // fastestHackTimeToMoney(ns);
   // buyHacknets(ns);
   // bestCrime(ns);
@@ -51,7 +25,7 @@ export async function main(ns: NS) {
   // repRequired(ns);
   // donationRequired(ns);
   // await gangFormRemTime(ns);
-  // findBestExpTarget(ns);
+  findBestExpTarget(ns);
 }
 
 function fastestHackTimeToMoney(ns: NS) {
