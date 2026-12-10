@@ -1,18 +1,13 @@
-import { _ValueOf, CrimeEnumType, NS, CrimeType } from "@ns";
+import { _ValueOf, CrimeEnumType, NS } from "@ns";
 import { getAllServers } from "./utils/getAllServers";
 import { getNonBackdoored } from "./utils/getNonBackdoored";
 
 export async function main(ns: NS) {
-  // const myGang = ns.gang.getGangInformation();
-  // const otherGangs = ns.gang.getAllGangInformation();
-  // delete otherGangs[myGang.faction];
-  // ns.tprint(JSON.stringify(otherGangs, undefined, 2));
-  //
   const svr = getNonBackdoored(ns);
   ns.tprint(JSON.stringify([...svr], null, 2));
   // ns.gang.renameMember('Thug-10', 'recruit-10');
   //
-  // ns.codingcontract.createDummyContract('Algorithmic Stock Trader IV');
+  // ns.codingcontract.createDummyContract("HammingCodes: Encoded Binary to Integer");
   // getCodingContracts(ns);
   //
 
@@ -25,7 +20,7 @@ export async function main(ns: NS) {
   // repRequired(ns);
   // donationRequired(ns);
   // await gangFormRemTime(ns);
-  findBestExpTarget(ns);
+  // findBestExpTarget(ns);
 }
 
 function fastestHackTimeToMoney(ns: NS) {

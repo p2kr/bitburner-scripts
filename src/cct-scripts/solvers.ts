@@ -558,4 +558,36 @@ export const SOLVERS: ContractSolver = {
 
     return sell[k];
   },
+  "HammingCodes: Encoded Binary to Integer": function (encoded: string): number {
+    const bits: number[] = encoded.split("").map(Number);
+
+    // Calculate syndrome across all power-of-2 parity groups
+    let errorPos = 0;
+    for (let p = 1; p < bits.length; p <<= 1) {
+      let parity = 0;
+      for (let i = p; i < bits.length; i++) {
+        if ((i & p) !== 0) {
+          parity ^= bits[i];
+        }
+      }
+      if (parity !== 0) {
+        errorPos |= p;
+      }
+    }
+
+    // Flip the corrupted bit if syndrome points to a non-zero index
+    if (errorPos > 0 && errorPos < bits.length) {
+      bits[errorPos] ^= 1;
+    }
+
+    // Extract non-power-of-2 data bits (MSB first)
+    let value = 0;
+    for (let i = 1; i < bits.length; i++) {
+      if ((i & (i - 1)) !== 0) {
+        value = value * 2 + bits[i];
+      }
+    }
+
+    return value;
+  },
 };
