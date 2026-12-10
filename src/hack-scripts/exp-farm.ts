@@ -1,25 +1,25 @@
-import { getAllServers } from '@/utils/getAllServers';
-import { NS } from '@ns';
-import { files } from './utils';
+import { getAllServers } from "@/utils/getAllServers";
+import { NS } from "@ns";
+import { files } from "./utils";
 
 const FLAGS: [string, string | number | boolean | string[]][] = [
-  ['home', false],
-  ['purchased', false],
-  ['all', false],
-  ['reserved', 50], // Always reserve RAM on 'home' server
+  ["home", false],
+  ["purchased", false],
+  ["all", false],
+  ["reserved", 50], // Always reserve RAM on 'home' server
 ];
 
 export async function main(ns: NS) {
-  ns.disableLog('ALL');
+  ns.disableLog("ALL");
   const flags = ns.flags(FLAGS);
 
-  const includeHome = flags['home'] as boolean;
-  const includePurchased = flags['purchased'] as boolean;
-  const includeAllHosts = flags['all'] as boolean;
-  const reservedHomeRam = flags['reserved'] as number;
+  const includeHome = flags["home"] as boolean;
+  const includePurchased = flags["purchased"] as boolean;
+  const includeAllHosts = flags["all"] as boolean;
+  const reservedHomeRam = flags["reserved"] as number;
 
   // Exploit joesguns for max hacking XP
-  const target = 'joesguns';
+  const target = "joesguns";
 
   const weakenRam = ns.getScriptRam(files.weaken);
   const growRam = ns.getScriptRam(files.grow);
@@ -31,11 +31,11 @@ export async function main(ns: NS) {
       hosts = hosts.concat(ns.cloud.getServerNames());
     }
     if (includeHome) {
-      hosts.push('home');
+      hosts.push("home");
     }
 
     if (hosts.length == 0) {
-      ns.tprint('ERROR: No host selected');
+      ns.tprint("ERROR: No host selected");
       return;
     }
 
@@ -47,16 +47,16 @@ export async function main(ns: NS) {
     let totalLaunched = 0;
 
     for (const host of hosts) {
-      if (host !== 'home') {
-        ns.scp([files.weaken, files.grow], host, 'home');
+      if (host !== "home") {
+        ns.scp([files.weaken, files.grow], host, "home");
       }
 
-      const resRam = host === 'home' ? reservedHomeRam : 0;
+      const resRam = host === "home" ? reservedHomeRam : 0;
       const freeRam = Math.max(0, ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - resRam);
 
       // 1. Min out security first so grow/weaken run at maximum speed
       if (currSec > minSec) {
-        ns.print('Reducing security');
+        ns.print("Reducing security");
         const thW = Math.floor(freeRam / weakenRam);
         if (thW > 0) {
           ns.exec(files.weaken, host, thW, target);
@@ -67,7 +67,7 @@ export async function main(ns: NS) {
 
       // 2. Max out money with a 12:1 grow-to-weaken ratio so security never drifts up
       if (availMoney < maxMoney) {
-        ns.print('Maximizing money');
+        ns.print("Maximizing money");
         const maxScriptRam = Math.max(weakenRam, growRam);
         const totalThreads = Math.floor(freeRam / maxScriptRam);
         if (totalThreads > 0) {

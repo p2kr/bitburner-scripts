@@ -4,8 +4,8 @@
  * Usage: run stocks/stock-trader-advanced.js [max-stocks] [total-capital] [profit-target] [stop-loss] [refresh-rate-ms]
  * Example: run stocks/stock-trader-advanced.js 10 50000000000 0.25 0.15 6000
  */
-import { killDuplicates } from '@/utils/killDuplicates';
-import { NS } from '@ns';
+import { killDuplicates } from "@/utils/killDuplicates";
+import { NS } from "@ns";
 
 const LONG_THRESHOLD = 0.55; // Go long if forecast > 55%
 const SHORT_THRESHOLD = 0.45; // Go short if forecast < 45%
@@ -17,15 +17,15 @@ function formatMoney(ns: NS, value: number, format: string): string {
   try {
     return ns.format.number(value, 2);
   } catch {
-    const units = ['', 'k', 'm', 'b', 't', 'q', 'Q', 's', 'S', 'o', 'n'];
+    const units = ["", "k", "m", "b", "t", "q", "Q", "s", "S", "o", "n"];
     let i = 0;
     let n = Math.abs(value);
     while (n >= 1000 && i < units.length - 1) {
       n /= 1000;
       i++;
     }
-    const decimals = format.includes('.00') ? 2 : format.includes('.000') ? 3 : 0;
-    const prefix = format.startsWith('$') ? (value < 0 ? '-$' : '$') : value < 0 ? '-' : '';
+    const decimals = format.includes(".00") ? 2 : format.includes(".000") ? 3 : 0;
+    const prefix = format.startsWith("$") ? (value < 0 ? "-$" : "$") : value < 0 ? "-" : "";
     return `${prefix}${n.toFixed(decimals)}${units[i]}`;
   }
 }
@@ -35,12 +35,12 @@ export async function main(ns: NS): Promise<void> {
 
   // Validate API access
   if (!ns.stock.hasWseAccount() || !ns.stock.hasTixApiAccess()) {
-    ns.tprint('ERROR: You need TIX API Access! ($5 billion from WSE)');
+    ns.tprint("ERROR: You need TIX API Access! ($5 billion from WSE)");
     return;
   }
 
   if (!ns.stock.has4SDataTixApi()) {
-    ns.tprint('ERROR: You need 4S Market Data TIX API! ($1 billion)');
+    ns.tprint("ERROR: You need 4S Market Data TIX API! ($1 billion)");
     return;
   }
 
@@ -52,34 +52,34 @@ export async function main(ns: NS): Promise<void> {
   const refreshRate = Number(ns.args[4] ?? 6000); // Default: 6 seconds
 
   if (Number.isNaN(maxStocks) || maxStocks <= 0) {
-    ns.tprint('ERROR: max-stocks must be a positive number');
+    ns.tprint("ERROR: max-stocks must be a positive number");
     return;
   }
 
   if (Number.isNaN(initialCapitalArg) || initialCapitalArg <= 0) {
-    ns.tprint('ERROR: total-capital must be a positive number');
+    ns.tprint("ERROR: total-capital must be a positive number");
     return;
   }
 
   // Validate profit target
   if (Number.isNaN(profitTarget) || profitTarget <= 0 || profitTarget > 1) {
-    ns.tprint('ERROR: Profit target must be between 0 and 1 (e.g., 0.15 for 15%)');
+    ns.tprint("ERROR: Profit target must be between 0 and 1 (e.g., 0.15 for 15%)");
     return;
   }
 
   // Validate stop loss
   if (Number.isNaN(stopLoss) || stopLoss <= 0 || stopLoss > 1) {
-    ns.tprint('ERROR: Stop loss must be between 0 and 1 (e.g., 0.10 for 10%)');
+    ns.tprint("ERROR: Stop loss must be between 0 and 1 (e.g., 0.10 for 10%)");
     return;
   }
 
   if (Number.isNaN(refreshRate) || refreshRate <= 0) {
-    ns.tprint('ERROR: refresh-rate-ms must be a positive number');
+    ns.tprint("ERROR: refresh-rate-ms must be a positive number");
     return;
   }
 
   // Check if short functions exist (requires BitNode-8 or Source-File 8 Level 2)
-  let canShort = typeof ns.stock.buyShort === 'function' && typeof ns.stock.sellShort === 'function';
+  let canShort = typeof ns.stock.buyShort === "function" && typeof ns.stock.sellShort === "function";
 
   // Calculate per-stock investment accounting for commissions
   const totalCommissionReserve = maxStocks * COMMISSION;
@@ -87,30 +87,30 @@ export async function main(ns: NS): Promise<void> {
   const investmentPerStock = Math.floor(investableCapital / maxStocks);
 
   if (investmentPerStock <= 0) {
-    ns.tprint('ERROR: Total capital too low for the number of stocks!');
-    ns.tprint(`Need at least ${formatMoney(ns, maxStocks * COMMISSION * 2, '$0.00a')} for ${maxStocks} stocks`);
+    ns.tprint("ERROR: Total capital too low for the number of stocks!");
+    ns.tprint(`Need at least ${formatMoney(ns, maxStocks * COMMISSION * 2, "$0.00a")} for ${maxStocks} stocks`);
     return;
   }
 
-  ns.disableLog('ALL');
+  ns.disableLog("ALL");
   ns.clearLog();
   ns.ui.openTail();
 
-  ns.print('═'.repeat(70));
-  ns.print('ADVANCED STOCK TRADER - STARTING');
-  ns.print('═'.repeat(70));
+  ns.print("═".repeat(70));
+  ns.print("ADVANCED STOCK TRADER - STARTING");
+  ns.print("═".repeat(70));
   ns.print(`Max Different Stocks: ${maxStocks}`);
-  ns.print(`Total Capital: ${formatMoney(ns, initialCapitalArg, '$0.00a')}`);
+  ns.print(`Total Capital: ${formatMoney(ns, initialCapitalArg, "$0.00a")}`);
   ns.print(
-    `Investment per Stock: ${formatMoney(ns, investmentPerStock, '$0.00a')} (after ${formatMoney(
+    `Investment per Stock: ${formatMoney(ns, investmentPerStock, "$0.00a")} (after ${formatMoney(
       ns,
       COMMISSION,
-      '$0.00a',
+      "$0.00a",
     )} commission)`,
   );
-  ns.print(`Short Positions: ${canShort ? 'ENABLED' : 'DISABLED (not available in this version)'}`);
+  ns.print(`Short Positions: ${canShort ? "ENABLED" : "DISABLED (not available in this version)"}`);
   if (!canShort) {
-    ns.print('  Note: Trading long positions only');
+    ns.print("  Note: Trading long positions only");
   }
   ns.print(`Refresh Rate: ${refreshRate}ms`);
   ns.print(`Long Threshold: ${(LONG_THRESHOLD * 100).toFixed(0)}%`);
@@ -119,7 +119,7 @@ export async function main(ns: NS): Promise<void> {
   }
   ns.print(`Profit Target: +${(profitTarget * 100).toFixed(1)}% (take profit)`);
   ns.print(`Stop Loss: -${(stopLoss * 100).toFixed(1)}% (limit losses)`);
-  ns.print(`${'═'.repeat(70)}\n`);
+  ns.print(`${"═".repeat(70)}\n`);
 
   let cycleCount = 0;
   let totalProfit = 0;
@@ -129,9 +129,9 @@ export async function main(ns: NS): Promise<void> {
 
   while (true) {
     cycleCount++;
-    ns.print(`\n${'─'.repeat(70)}`);
+    ns.print(`\n${"─".repeat(70)}`);
     ns.print(`Cycle ${cycleCount} - ${new Date().toLocaleTimeString()}`);
-    ns.print('─'.repeat(70));
+    ns.print("─".repeat(70));
 
     const symbols = ns.stock.getSymbols();
     let actionsThisCycle = 0;
@@ -165,15 +165,15 @@ export async function main(ns: NS): Promise<void> {
             if (profit > biggestWin) biggestWin = profit;
             if (profit < biggestLoss) biggestLoss = profit;
 
-            const reason = hitProfitTarget ? 'PROFIT TARGET' : hitStopLoss ? 'STOP LOSS' : 'FORECAST';
+            const reason = hitProfitTarget ? "PROFIT TARGET" : hitStopLoss ? "STOP LOSS" : "FORECAST";
             ns.print(
-              `✓ SELL LONG ${symbol}: ${formatMoney(ns, longShares, '0.0a')} @ ${formatMoney(ns, salePrice, '$0.00a')}`,
+              `✓ SELL LONG ${symbol}: ${formatMoney(ns, longShares, "0.0a")} @ ${formatMoney(ns, salePrice, "$0.00a")}`,
             );
             ns.print(
               `  Reason: ${reason} | Net Return: ${(netReturnPct * 100).toFixed(2)}% | Profit: ${formatMoney(
                 ns,
                 profit,
-                '$0.00a',
+                "$0.00a",
               )}`,
             );
           }
@@ -203,26 +203,26 @@ export async function main(ns: NS): Promise<void> {
               if (profit > biggestWin) biggestWin = profit;
               if (profit < biggestLoss) biggestLoss = profit;
 
-              const reason = hitProfitTarget ? 'PROFIT TARGET' : hitStopLoss ? 'STOP LOSS' : 'FORECAST';
+              const reason = hitProfitTarget ? "PROFIT TARGET" : hitStopLoss ? "STOP LOSS" : "FORECAST";
               ns.print(
-                `✓ CLOSE SHORT ${symbol}: ${formatMoney(ns, shortShares, '0.0a')} @ ${formatMoney(
+                `✓ CLOSE SHORT ${symbol}: ${formatMoney(ns, shortShares, "0.0a")} @ ${formatMoney(
                   ns,
                   salePrice,
-                  '$0.00a',
+                  "$0.00a",
                 )}`,
               );
               ns.print(
                 `  Reason: ${reason} | Net Return: ${(netReturnPct * 100).toFixed(2)}% | Profit: ${formatMoney(
                   ns,
                   profit,
-                  '$0.00a',
+                  "$0.00a",
                 )}`,
               );
             }
           } catch {
             // Short access not available - disable shorts
             canShort = false;
-            ns.print('⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)');
+            ns.print("⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)");
           }
         }
       }
@@ -230,7 +230,7 @@ export async function main(ns: NS): Promise<void> {
 
     // Second pass: Look for new entry opportunities
     const portfolioValue = calculatePortfolioValue(ns);
-    let availableCash = ns.getServerMoneyAvailable('home');
+    let availableCash = ns.getServerMoneyAvailable("home");
     const currentTotalCapital = portfolioValue + availableCash;
     const maxPositionValue = currentTotalCapital * MAX_POSITION_SIZE;
 
@@ -273,16 +273,16 @@ export async function main(ns: NS): Promise<void> {
             actionsThisCycle++;
 
             ns.print(
-              `✓ BUY LONG ${symbol}: ${formatMoney(ns, sharesToBuy, '0.0a')} @ ${formatMoney(
+              `✓ BUY LONG ${symbol}: ${formatMoney(ns, sharesToBuy, "0.0a")} @ ${formatMoney(
                 ns,
                 purchasePrice,
-                '$0.00a',
+                "$0.00a",
               )}`,
             );
             ns.print(
               `  Forecast: ${(forecast * 100).toFixed(1)}% | Confidence: ${(confidence * 100).toFixed(
                 1,
-              )}% | Cost: ${formatMoney(ns, totalCost, '$0.00a')}`,
+              )}% | Cost: ${formatMoney(ns, totalCost, "$0.00a")}`,
             );
             ns.print(`  Positions: ${currentPositions}/${maxStocks}`);
           }
@@ -309,31 +309,31 @@ export async function main(ns: NS): Promise<void> {
               actionsThisCycle++;
 
               ns.print(
-                `✓ SHORT ${symbol}: ${formatMoney(ns, sharesToShort, '0.0a')} @ ${formatMoney(
+                `✓ SHORT ${symbol}: ${formatMoney(ns, sharesToShort, "0.0a")} @ ${formatMoney(
                   ns,
                   purchasePrice,
-                  '$0.00a',
+                  "$0.00a",
                 )}`,
               );
               ns.print(
                 `  Forecast: ${(forecast * 100).toFixed(1)}% | Confidence: ${(confidence * 100).toFixed(
                   1,
-                )}% | Cost: ${formatMoney(ns, totalCost, '$0.00a')}`,
+                )}% | Cost: ${formatMoney(ns, totalCost, "$0.00a")}`,
               );
               ns.print(`  Positions: ${currentPositions}/${maxStocks}`);
             }
           } catch {
             // Short access not available - disable shorts and continue with longs only
             canShort = false;
-            ns.print('⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)');
-            ns.print('  Continuing with long positions only...');
+            ns.print("⚠ Short positions not available (requires BitNode-8 or Source-File 8 Level 2)");
+            ns.print("  Continuing with long positions only...");
           }
         }
       }
     }
 
     if (actionsThisCycle === 0) {
-      ns.print('No trading opportunities this cycle.');
+      ns.print("No trading opportunities this cycle.");
     }
 
     // Display comprehensive portfolio summary
@@ -393,30 +393,30 @@ function displayAdvancedSummary(
     }
   }
 
-  const cash = ns.getServerMoneyAvailable('home');
+  const cash = ns.getServerMoneyAvailable("home");
   const totalCapital = portfolioValue + cash;
   const unrealizedProfit = portfolioValue - invested;
 
-  ns.print(`\n${'═'.repeat(70)}`);
-  ns.print('PORTFOLIO SUMMARY');
-  ns.print('─'.repeat(70));
+  ns.print(`\n${"═".repeat(70)}`);
+  ns.print("PORTFOLIO SUMMARY");
+  ns.print("─".repeat(70));
   ns.print(`Positions: ${longPositions} long / ${shortPositions} short`);
-  ns.print(`Portfolio Value: ${formatMoney(ns, portfolioValue, '$0.00a')}`);
-  ns.print(`Available Cash: ${formatMoney(ns, cash, '$0.00a')}`);
-  ns.print(`Total Capital: ${formatMoney(ns, totalCapital, '$0.00a')}`);
-  ns.print('─'.repeat(70));
+  ns.print(`Portfolio Value: ${formatMoney(ns, portfolioValue, "$0.00a")}`);
+  ns.print(`Available Cash: ${formatMoney(ns, cash, "$0.00a")}`);
+  ns.print(`Total Capital: ${formatMoney(ns, totalCapital, "$0.00a")}`);
+  ns.print("─".repeat(70));
   ns.print(
-    `Unrealized P/L: ${formatMoney(ns, unrealizedProfit, '$0.00a')} (${
-      invested > 0 ? ((unrealizedProfit / invested) * 100).toFixed(2) : '0.00'
+    `Unrealized P/L: ${formatMoney(ns, unrealizedProfit, "$0.00a")} (${
+      invested > 0 ? ((unrealizedProfit / invested) * 100).toFixed(2) : "0.00"
     }%)`,
   );
-  ns.print(`Realized P/L: ${formatMoney(ns, totalProfit, '$0.00a')}`);
+  ns.print(`Realized P/L: ${formatMoney(ns, totalProfit, "$0.00a")}`);
   ns.print(`Total Trades: ${tradesExecuted}`);
   if (tradesExecuted > 0) {
     ns.print(
-      `Best Trade: ${biggestWin > 0 ? formatMoney(ns, biggestWin, '$0.00a') : '$0.00 (no profitable trades yet)'}`,
+      `Best Trade: ${biggestWin > 0 ? formatMoney(ns, biggestWin, "$0.00a") : "$0.00 (no profitable trades yet)"}`,
     );
-    ns.print(`Worst Trade: ${formatMoney(ns, biggestLoss, '$0.00a')}`);
+    ns.print(`Worst Trade: ${formatMoney(ns, biggestLoss, "$0.00a")}`);
   }
-  ns.print('═'.repeat(70));
+  ns.print("═".repeat(70));
 }

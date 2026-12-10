@@ -1,9 +1,9 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 
 export async function main(ns: NS) {
   const target = ns.args[0] as string;
   if (!target) {
-    ns.toast('no server selected', 'warning');
+    ns.toast("no server selected", "warning");
     return;
   }
 

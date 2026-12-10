@@ -1,9 +1,9 @@
-import { CodingContractNameEnumType, _ValueOf } from '@ns';
+import { CodingContractNameEnumType, _ValueOf } from "@ns";
 
 type ContractSolver = Partial<Record<_ValueOf<CodingContractNameEnumType>, (data: any) => any>>;
 
 export const SOLVERS: ContractSolver = {
-  'Total Ways to Sum': (n: number): number => {
+  "Total Ways to Sum": (n: number): number => {
     const ways = new Array<number>(n + 1).fill(0);
     ways[0] = 1;
 
@@ -15,7 +15,7 @@ export const SOLVERS: ContractSolver = {
 
     return ways[n];
   },
-  'Total Ways to Sum II': function ([target, coins]: [number, number[]]): number {
+  "Total Ways to Sum II": function ([target, coins]: [number, number[]]): number {
     const dp: number[] = new Array<number>(target + 1).fill(0);
     dp[0] = 1;
 
@@ -27,7 +27,7 @@ export const SOLVERS: ContractSolver = {
 
     return dp[target];
   },
-  'Subarray with Maximum Sum': function (nums: number[]): number {
+  "Subarray with Maximum Sum": function (nums: number[]): number {
     let best = nums[0];
     let curr = nums[0];
 
@@ -38,7 +38,7 @@ export const SOLVERS: ContractSolver = {
 
     return best;
   },
-  'Find Largest Prime Factor': function (n: number): number {
+  "Find Largest Prime Factor": function (n: number): number {
     let factor = 2;
     let lastFactor = 1;
 
@@ -57,7 +57,7 @@ export const SOLVERS: ContractSolver = {
 
     return lastFactor;
   },
-  'Algorithmic Stock Trader I': function (prices: number[]): number {
+  "Algorithmic Stock Trader I": function (prices: number[]): number {
     let minPrice = Infinity;
     let maxProfit = 0;
 
@@ -68,17 +68,17 @@ export const SOLVERS: ContractSolver = {
 
     return maxProfit;
   },
-  'Encryption I: Caesar Cipher': function ([text, shift]: [string, number]): string {
+  "Encryption I: Caesar Cipher": function ([text, shift]: [string, number]): string {
     const s = ((shift % 26) + 26) % 26;
     return [...text]
       .map((ch) => {
-        if (ch === ' ') return ' ';
+        if (ch === " ") return " ";
         const code = ch.charCodeAt(0) - 65;
         return String.fromCharCode(((code - s + 26) % 26) + 65);
       })
-      .join('');
+      .join("");
   },
-  'Proper 2-Coloring of a Graph': function ([n, edges]: [number, [number, number][]]): number[] {
+  "Proper 2-Coloring of a Graph": function ([n, edges]: [number, [number, number][]]): number[] {
     const adj: number[][] = Array.from({ length: n }, () => []);
 
     // Build undirected adjacency list
@@ -115,7 +115,7 @@ export const SOLVERS: ContractSolver = {
 
     return colors;
   },
-  'Algorithmic Stock Trader III': function (prices: number[]): number {
+  "Algorithmic Stock Trader III": function (prices: number[]): number {
     let buy1 = -Infinity;
     let sell1 = 0;
     let buy2 = -Infinity;
@@ -130,8 +130,8 @@ export const SOLVERS: ContractSolver = {
 
     return sell2;
   },
-  'HammingCodes: Integer to Encoded Binary': function (value: number): string {
-    const dataBits = value.toString(2).split('').map(Number);
+  "HammingCodes: Integer to Encoded Binary": function (value: number): string {
+    const dataBits = value.toString(2).split("").map(Number);
     const encoded: number[] = [0]; // Index 0 reserved for overall parity bit
 
     let dataIdx = 0;
@@ -162,15 +162,15 @@ export const SOLVERS: ContractSolver = {
     }
     encoded[0] = overallParity;
 
-    return encoded.join('');
+    return encoded.join("");
   },
-  'Generate IP Addresses': function (data: string): string[] {
+  "Generate IP Addresses": function (data: string): string[] {
     const res: string[] = [];
 
     function backtrack(start: number, parts: string[]): void {
       if (parts.length === 4) {
         if (start === data.length) {
-          res.push(parts.join('.'));
+          res.push(parts.join("."));
         }
         return;
       }
@@ -184,7 +184,7 @@ export const SOLVERS: ContractSolver = {
 
       for (let len = 1; len <= 3 && start + len <= data.length; len++) {
         const segment = data.slice(start, start + len);
-        if (segment.length > 1 && segment[0] === '0') break; // No leading zeros
+        if (segment.length > 1 && segment[0] === "0") break; // No leading zeros
         if (Number(segment) > 255) break;
 
         parts.push(segment);
@@ -196,7 +196,7 @@ export const SOLVERS: ContractSolver = {
     backtrack(0, []);
     return res;
   },
-  'Spiralize Matrix': function (matrix: number[][]): number[] {
+  "Spiralize Matrix": function (matrix: number[][]): number[] {
     if (matrix.length === 0 || matrix[0].length === 0) return [];
 
     const res: number[] = [];
@@ -237,7 +237,7 @@ export const SOLVERS: ContractSolver = {
 
     return res;
   },
-  'Array Jumping Game': function (data: number[]): 0 | 1 {
+  "Array Jumping Game": function (data: number[]): 0 | 1 {
     let maxReach = 0;
 
     for (let i = 0; i < data.length; i++) {
@@ -249,7 +249,7 @@ export const SOLVERS: ContractSolver = {
     return 1;
   },
 
-  'Array Jumping Game II': function (data: number[]): number {
+  "Array Jumping Game II": function (data: number[]): number {
     if (data.length <= 1) return 0;
 
     let jumps = 0;
@@ -269,7 +269,7 @@ export const SOLVERS: ContractSolver = {
 
     return currentEnd >= data.length - 1 ? jumps : 0;
   },
-  'Compression II: LZ Decompression': function (data: string): string {
+  "Compression II: LZ Decompression": function (data: string): string {
     const out: string[] = [];
     let i = 0;
     let isLiteral = true;
@@ -296,11 +296,11 @@ export const SOLVERS: ContractSolver = {
       isLiteral = !isLiteral;
     }
 
-    return out.join('');
+    return out.join("");
   },
-  'Encryption II: Vigenère Cipher': function ([plaintext, keyword]: [string, string]): string {
+  "Encryption II: Vigenère Cipher": function ([plaintext, keyword]: [string, string]): string {
     const A = 65; // 'A'.charCodeAt(0)
-    let out = '';
+    let out = "";
 
     for (let i = 0; i < plaintext.length; i++) {
       const p = plaintext.charCodeAt(i) - A;
@@ -310,7 +310,7 @@ export const SOLVERS: ContractSolver = {
 
     return out;
   },
-  'Largest Rectangle in a Matrix': function (matrix: (0 | 1)[][]): [[number, number], [number, number]] {
+  "Largest Rectangle in a Matrix": function (matrix: (0 | 1)[][]): [[number, number], [number, number]] {
     const rows = matrix.length;
     const cols = matrix[0].length;
     const heights: number[] = new Array<number>(cols).fill(0);
@@ -353,7 +353,7 @@ export const SOLVERS: ContractSolver = {
 
     return best;
   },
-  'Unique Paths in a Grid I': function ([rows, cols]: [number, number]): number {
+  "Unique Paths in a Grid I": function ([rows, cols]: [number, number]): number {
     const dp: number[] = new Array<number>(cols).fill(1);
 
     for (let r = 1; r < rows; r++) {
@@ -364,7 +364,7 @@ export const SOLVERS: ContractSolver = {
 
     return dp[cols - 1];
   },
-  'Merge Overlapping Intervals': function (intervals: [number, number][]): [number, number][] {
+  "Merge Overlapping Intervals": function (intervals: [number, number][]): [number, number][] {
     if (intervals.length === 0) return [];
 
     const sorted: [number, number][] = intervals
@@ -386,7 +386,7 @@ export const SOLVERS: ContractSolver = {
 
     return merged;
   },
-  'Algorithmic Stock Trader II': function (prices: number[]): number {
+  "Algorithmic Stock Trader II": function (prices: number[]): number {
     let profit = 0;
 
     for (let i = 1; i < prices.length; i++) {
@@ -397,7 +397,7 @@ export const SOLVERS: ContractSolver = {
 
     return profit;
   },
-  'Minimum Path Sum in a Triangle': function (triangle: number[][]): number {
+  "Minimum Path Sum in a Triangle": function (triangle: number[][]): number {
     const dp: number[] = [...triangle[triangle.length - 1]];
 
     for (let row = triangle.length - 2; row >= 0; row--) {
@@ -408,8 +408,8 @@ export const SOLVERS: ContractSolver = {
 
     return dp[0];
   },
-  'Compression I: RLE Compression': function (data: string): string {
-    if (data.length === 0) return '';
+  "Compression I: RLE Compression": function (data: string): string {
+    if (data.length === 0) return "";
 
     const out: string[] = [];
     let count = 1;
@@ -423,9 +423,9 @@ export const SOLVERS: ContractSolver = {
       }
     }
 
-    return out.join('');
+    return out.join("");
   },
-  'Unique Paths in a Grid II': function (grid: (0 | 1)[][]): number {
+  "Unique Paths in a Grid II": function (grid: (0 | 1)[][]): number {
     const rows = grid.length;
     const cols = grid[0].length;
     if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) return 0;
@@ -445,22 +445,22 @@ export const SOLVERS: ContractSolver = {
 
     return dp[cols - 1];
   },
-  'Shortest Path in a Grid': function (grid: (0 | 1)[][]): string {
+  "Shortest Path in a Grid": function (grid: (0 | 1)[][]): string {
     const rows = grid.length;
     const cols = grid[0].length;
-    if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) return '';
+    if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) return "";
 
     const visited: boolean[][] = Array.from({ length: rows }, () => new Array<boolean>(cols).fill(false));
     visited[0][0] = true;
 
     const dirs: [number, number, string][] = [
-      [-1, 0, 'U'],
-      [1, 0, 'D'],
-      [0, -1, 'L'],
-      [0, 1, 'R'],
+      [-1, 0, "U"],
+      [1, 0, "D"],
+      [0, -1, "L"],
+      [0, 1, "R"],
     ];
 
-    const queue: [number, number, string][] = [[0, 0, '']];
+    const queue: [number, number, string][] = [[0, 0, ""]];
     let head = 0;
 
     while (head < queue.length) {
@@ -477,9 +477,9 @@ export const SOLVERS: ContractSolver = {
       }
     }
 
-    return '';
+    return "";
   },
-  'Total Number of Primes': function ([low, high]: [number, number]): number {
+  "Total Number of Primes": function ([low, high]: [number, number]): number {
     if (high < 2 || low > high) return 0;
 
     const start = Math.max(2, low);
@@ -513,7 +513,7 @@ export const SOLVERS: ContractSolver = {
 
     return count;
   },
-  'Square Root': function (n: bigint): string {
+  "Square Root": function (n: bigint): string {
     if (n < 2n) return n.toString();
 
     let x0 = 1n << (BigInt(n.toString(2).length + 1) >> 1n);
@@ -531,7 +531,7 @@ export const SOLVERS: ContractSolver = {
 
     return x0.toString();
   },
-  'Algorithmic Stock Trader IV': function ([k, prices]: [number, number[]]): number {
+  "Algorithmic Stock Trader IV": function ([k, prices]: [number, number[]]): number {
     const n = prices.length;
     if (n < 2 || k <= 0) return 0;
 

@@ -1,4 +1,4 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 import {
   accountsManager42,
   bellCuore as bellaCuore,
@@ -9,11 +9,11 @@ import {
   octantVoxel,
   php54,
   zeroLogon,
-} from './solvers';
+} from "./solvers";
 
 const files = {
-  worm: '/dnet-scripts/worm.js',
-  solvers: '/dnet-scripts/solvers.js',
+  worm: "/dnet-scripts/worm.js",
+  solvers: "/dnet-scripts/solvers.js",
 } as const;
 
 const VERSION = 3;
@@ -32,7 +32,7 @@ export async function main(ns: NS) {
       }
 
       // If we have successfully authenticated, we can now copy and run this script on the target server
-      ns.scp([ns.getScriptName(), files.solvers], hostname, 'home');
+      ns.scp([ns.getScriptName(), files.solvers], hostname, "home");
       const pid = ns.exec(
         ns.getScriptName(),
         hostname,
@@ -42,11 +42,11 @@ export async function main(ns: NS) {
         VERSION,
       );
       if (pid == 0) {
-        ns.print('WARN', `[${hostname}] `, 'Failed to run worm');
+        ns.print("WARN", `[${hostname}] `, "Failed to run worm");
       }
     }
 
-    if (ns.getHostname() == 'home') {
+    if (ns.getHostname() == "home") {
       // This loops makes sure latest code is being run
       await ns.sleep(5000);
       continue;
@@ -58,10 +58,10 @@ export async function main(ns: NS) {
     await ns.dnet.phishingAttack();
 
     // Look for .cache files on this server and open them
-    const caches = ns.ls(ns.getHostname(), '.cache');
+    const caches = ns.ls(ns.getHostname(), ".cache");
     for (const cache of caches) {
       const resp = ns.dnet.openCache(cache, true);
-      if (resp.success && resp.message.indexOf('exe') != -1) {
+      if (resp.success && resp.message.indexOf("exe") != -1) {
         ns.tprint(`SUCCESS: [${ns.getHostname()}] DARKNET: `, resp.message);
       }
     }
@@ -86,23 +86,23 @@ export async function serverSolver(ns: NS, hostname: string): Promise<boolean> {
   }
 
   switch (details.modelId) {
-    case 'ZeroLogon':
+    case "ZeroLogon":
       return zeroLogon(ns, hostname, details);
-    case 'CloudBlare(tm)':
+    case "CloudBlare(tm)":
       return cloudblare(ns, hostname, details);
-    case 'DeskMemo_3.1':
+    case "DeskMemo_3.1":
       return deskMemo31(ns, hostname, details);
-    case 'FreshInstall_1.0':
+    case "FreshInstall_1.0":
       return freshInstall10(ns, hostname, details);
-    case 'OctantVoxel':
+    case "OctantVoxel":
       return octantVoxel(ns, hostname, details);
-    case 'PHP 5.4':
+    case "PHP 5.4":
       return php54(ns, hostname, details);
-    case 'Laika4':
+    case "Laika4":
       return laika4(ns, hostname, details);
-    case 'AccountsManager_4.2':
+    case "AccountsManager_4.2":
       return accountsManager42(ns, hostname, details);
-    case 'BellaCuore':
+    case "BellaCuore":
       return bellaCuore(ns, hostname, details);
 
     // TODO: handle other models of darknet servers here

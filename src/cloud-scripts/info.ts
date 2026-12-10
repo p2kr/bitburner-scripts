@@ -1,4 +1,4 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 
 export async function main(ns: NS) {
   cloudInfo(ns);
@@ -23,7 +23,7 @@ function cloudInfo(ns: NS) {
     });
   }
   ns.tprint(JSON.stringify(res, undefined, 2));
-  ns.tprint('pserv count = ', servers.length, '/', maxServers);
+  ns.tprint("pserv count = ", servers.length, "/", maxServers);
 }
 
 function upgrade(ns: NS, server: string) {

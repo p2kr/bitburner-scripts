@@ -1,11 +1,11 @@
-import { AutocompleteData, NS } from '@ns';
+import { AutocompleteData, NS } from "@ns";
 
 export async function main(ns: NS) {
   const target = ns.args[0] as string;
-  if (!target) throw 'no target selected';
+  if (!target) throw "no target selected";
 
-  const queue: string[][] = [['home']];
-  const visited = new Set<string>(['home']);
+  const queue: string[][] = [["home"]];
+  const visited = new Set<string>(["home"]);
 
   let path: string[] = [];
 
@@ -24,13 +24,13 @@ export async function main(ns: NS) {
       }
     }
   }
-  let cmd = '';
+  let cmd = "";
   for (const p of path) {
     cmd += `connect ${p}; `;
   }
   ns.tprint(cmd);
 
-  const hasFormulas = ns.fileExists('Formulas.exe', 'home');
+  const hasFormulas = ns.fileExists("Formulas.exe", "home");
 
   // Print server details
   const details = ns.getServer(target);
@@ -47,9 +47,9 @@ export async function main(ns: NS) {
     hackTime: ns.format.time(ns.formulas.hacking.hackTime(details, player)),
     growTime: ns.format.time(growTime),
     weakenTime: ns.format.time(ns.formulas.hacking.weakenTime(details, player)),
-    hackExpPerSec: hackExpPerSec ? ns.format.number(hackExpPerSec) : '?',
+    hackExpPerSec: hackExpPerSec ? ns.format.number(hackExpPerSec) : "?",
     perHackMoney: ns.format.money(perHackMoney),
-    security: (details.hackDifficulty || 0) + '/' + (details.minDifficulty ?? 0),
+    security: (details.hackDifficulty || 0) + "/" + (details.minDifficulty ?? 0),
   } as Record<string, unknown>;
 
   if (!details.hasAdminRights) {

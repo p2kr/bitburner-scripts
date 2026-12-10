@@ -1,6 +1,6 @@
-import { _ValueOf, CrimeEnumType, NS, CrimeType } from '@ns';
-import { getAllServers } from './utils/getAllServers';
-import { getNonBackdoored } from './utils/getNonBackdoored';
+import { _ValueOf, CrimeEnumType, NS, CrimeType } from "@ns";
+import { getAllServers } from "./utils/getAllServers";
+import { getNonBackdoored } from "./utils/getNonBackdoored";
 
 export async function main(ns: NS) {
   // const myGang = ns.gang.getGangInformation();
@@ -19,7 +19,7 @@ export async function main(ns: NS) {
   const purchaseSize = Math.pow(2, 15);
   ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
   for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-    ns.tprint(ns.cloud.purchaseServer('home', purchaseSize) || 'No transaction #' + i);
+    ns.tprint(ns.cloud.purchaseServer("home", purchaseSize) || "No transaction #" + i);
   }
   //
   // Upgrade cloud
@@ -54,7 +54,7 @@ export async function main(ns: NS) {
 }
 
 function fastestHackTimeToMoney(ns: NS) {
-  const flags = ns.flags([['B', false]]);
+  const flags = ns.flags([["B", false]]);
 
   const servers = getAllServers(ns);
   const player = ns.getPlayer();
@@ -63,7 +63,7 @@ function fastestHackTimeToMoney(ns: NS) {
     const details = ns.getServer(host);
     const canBeHacked = (details.requiredHackingSkill || 0) <= player.skills.hacking;
     if ((details.moneyMax ?? 0) <= 0 || !canBeHacked) continue;
-    if (flags['B'] && (details.moneyMax || 0) < 1_000_000_000) continue;
+    if (flags["B"] && (details.moneyMax || 0) < 1_000_000_000) continue;
     const hackTime = ns.getHackTime(host);
     const growTime = ns.getGrowTime(host);
     const weakenTime = ns.getWeakenTime(host);
@@ -136,18 +136,18 @@ function bestHackExpTarget(ns: NS) {
 function bestCrime(ns: NS) {
   const player = ns.getPlayer();
   const crimes: _ValueOf<CrimeEnumType>[] = [
-    'Shoplift',
-    'Rob Store',
-    'Mug',
-    'Larceny',
-    'Deal Drugs',
-    'Bond Forgery',
-    'Traffick Arms',
-    'Homicide',
-    'Grand Theft Auto',
-    'Kidnap',
-    'Assassination',
-    'Heist',
+    "Shoplift",
+    "Rob Store",
+    "Mug",
+    "Larceny",
+    "Deal Drugs",
+    "Bond Forgery",
+    "Traffick Arms",
+    "Homicide",
+    "Grand Theft Auto",
+    "Kidnap",
+    "Assassination",
+    "Heist",
   ];
   const resp = [];
   for (const crime of crimes) {
@@ -221,7 +221,7 @@ async function gangFormRemTime(ns: NS) {
 
   const oldKarma = ns.heart.break();
   if (oldKarma <= -54_000) {
-    ns.tprint('Already at -54k karma!');
+    ns.tprint("Already at -54k karma!");
     return;
   }
 
@@ -232,7 +232,7 @@ async function gangFormRemTime(ns: NS) {
   const karmaRate = (oldKarma - newKarma) / sampleMs;
 
   if (karmaRate <= 0) {
-    ns.tprint('No karma gained during sample window.');
+    ns.tprint("No karma gained during sample window.");
     return;
   }
 

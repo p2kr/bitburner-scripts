@@ -1,11 +1,11 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 
 export async function main(ns: NS): Promise<void> {
   if (ns.args.length === 1) {
     const target = String(ns.args[0]);
     ns.print(`Searching network path to ${target}`);
 
-    const networkPath = scanAll(ns, 'home', target, ['home']);
+    const networkPath = scanAll(ns, "home", target, ["home"]);
     if (networkPath === null) {
       ns.tprint(`Could not find path to ${target}`);
       return;
@@ -16,12 +16,12 @@ export async function main(ns: NS): Promise<void> {
       if (server === target) {
         await ns.singularity.installBackdoor();
         ns.tprint(`Installed backdoor on ${server}`);
-        ns.singularity.connect('home');
+        ns.singularity.connect("home");
         return;
       }
     }
   } else {
-    ns.tprint('Usage: specify target server like: run backdoor.js CSEC');
+    ns.tprint("Usage: specify target server like: run backdoor.js CSEC");
   }
 }
 
@@ -31,7 +31,7 @@ function scanAll(ns: NS, start: string, target: string, path: string[]): string[
     if (!path.includes(host)) {
       path.push(host);
       if (host === target) {
-        ns.print(`Found path: ${path.join(' -> ')}`);
+        ns.print(`Found path: ${path.join(" -> ")}`);
         return path;
       }
       const finalPath = scanAll(ns, host, target, path);

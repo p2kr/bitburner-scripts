@@ -1,10 +1,10 @@
-import { killDuplicates } from '@/utils/killDuplicates';
-import { FactionName, GangGenInfo, GangMemberUpgradeName, GangTaskName, NS } from '@ns';
+import { killDuplicates } from "@/utils/killDuplicates";
+import { FactionName, GangGenInfo, GangMemberUpgradeName, GangTaskName, NS } from "@ns";
 
 export async function main(ns: NS) {
   killDuplicates(ns);
 
-  ns.disableLog('ALL');
+  ns.disableLog("ALL");
   if (!ns.gang.inGang()) {
     joinGang(ns);
   }
@@ -45,18 +45,18 @@ function territoryWar(ns: NS): number {
     }
     if (lowestWinChance > minWinChanceToStartWar) {
       if (!gangInfo.territoryWarfareEngaged) {
-        ns.print('WARN start territory warfate');
-        ns.toast('Start territory warfare');
+        ns.print("WARN start territory warfate");
+        ns.toast("Start territory warfare");
         ns.gang.setTerritoryWarfare(true);
       }
-      ns.print('Territory win chance: ' + lowestWinChance);
+      ns.print("Territory win chance: " + lowestWinChance);
     }
     return lowestWinChance;
   }
 
   if (gangInfo.territoryWarfareEngaged) {
-    ns.print('WARN stop territory warfate');
-    ns.toast('Stop territory warfare');
+    ns.print("WARN stop territory warfate");
+    ns.toast("Stop territory warfare");
     ns.gang.setTerritoryWarfare(false);
   }
   return 1;
@@ -75,7 +75,7 @@ function ascend(ns: NS): void {
         4;
       //ns.print("Member ascension result: " + memberNewAscensionMultiplier);
       if (memberAscensionResultMultiplier > 1.3) {
-        ns.print('Ascent gang member ' + member);
+        ns.print("Ascent gang member " + member);
         ns.gang.ascendMember(member);
       }
     }
@@ -88,8 +88,8 @@ function equipMembers(ns: NS): void {
     const memberInfo = ns.gang.getMemberInformation(member);
     if (memberInfo.augmentations.length < augmentationNames.length) {
       for (const augmentation of augmentationNames) {
-        if (ns.gang.getEquipmentCost(augmentation) < 0.01 * ns.getServerMoneyAvailable('home')) {
-          ns.print('Purchase augmentation for ' + member + ': ' + augmentation);
+        if (ns.gang.getEquipmentCost(augmentation) < 0.01 * ns.getServerMoneyAvailable("home")) {
+          ns.print("Purchase augmentation for " + member + ": " + augmentation);
           ns.gang.purchaseEquipment(member, augmentation);
         }
       }
@@ -105,18 +105,18 @@ function assignMembers(ns: NS, territoryWinChance: number): void {
   let wantedLevelIncrease = 0;
   for (const member of members) {
     let highestTaskValue = 0;
-    let highestValueTask: GangTaskName = 'Train Combat';
+    let highestValueTask: GangTaskName = "Train Combat";
     const memberInfo = ns.gang.getMemberInformation(member);
 
     if (workJobs > 0 && gangInfo.territory < 1 && members.length >= 12 && territoryWinChance < 0.95) {
       // support territory warfare if max team size, not at max territory yet and win chance not high enough yet
       workJobs--;
-      highestValueTask = 'Territory Warfare';
+      highestValueTask = "Territory Warfare";
     } else if (memberCombatStats(ns, member) < 50) {
-      highestValueTask = 'Train Combat';
+      highestValueTask = "Train Combat";
     } else if (workJobs >= 0 && wantedLevelIncrease > 0) {
       workJobs--;
-      highestValueTask = 'Vigilante Justice';
+      highestValueTask = "Vigilante Justice";
       //ns.print("Wanted Level for Vigilante: " + ns.formulas.gang.wantedLevelGain(gangInfo, ns.gang.getMemberInformation(member), ns.gang.getTaskStats(highestValueTask)))
       wantedLevelIncrease += ns.formulas.gang.wantedLevelGain(
         gangInfo,
@@ -140,7 +140,7 @@ function assignMembers(ns: NS, territoryWinChance: number): void {
     }
 
     if (memberInfo.task !== highestValueTask) {
-      ns.print('Assign ' + member + ' to ' + highestValueTask);
+      ns.print("Assign " + member + " to " + highestValueTask);
       ns.gang.setMemberTask(member, highestValueTask);
     }
   }
@@ -166,7 +166,7 @@ function taskValue(ns: NS, gangInfo: GangGenInfo, member: string, task: GangTask
   const vigilanteWantedDecrease = ns.formulas.gang.wantedLevelGain(
     gangInfo,
     ns.gang.getMemberInformation(member),
-    ns.gang.getTaskStats('Vigilante Justice'),
+    ns.gang.getTaskStats("Vigilante Justice"),
   );
   if (wantedLevelIncrease + vigilanteWantedDecrease > 0) {
     // avoid tasks where more than one vigilante justice is needed to compensate
@@ -178,7 +178,7 @@ function taskValue(ns: NS, gangInfo: GangGenInfo, member: string, task: GangTask
   }
 
   const moneyLimit = (ns.args[0] as number) || 10e12; // 10t
-  if (ns.getServerMoneyAvailable('home') > moneyLimit) {
+  if (ns.getServerMoneyAvailable("home") > moneyLimit) {
     // if we got all augmentations, money from gangs is probably not relevant anymore; so focus on respect
     // set money gain at least to respect gain in case of low money gain tasks like terrorism
     moneyGain /= 100; // compare money to respect gain value; give respect more priority
@@ -197,8 +197,8 @@ function memberCombatStats(ns: NS, member: string): number {
 function recruit(ns: NS): void {
   if (ns.gang.canRecruitMember()) {
     const members = ns.gang.getMemberNames();
-    const memberName = 'recruit-' + members.length;
-    ns.print('Recruit new gang member ' + memberName);
+    const memberName = "recruit-" + members.length;
+    ns.print("Recruit new gang member " + memberName);
     ns.gang.recruitMember(memberName);
   }
 }
@@ -212,37 +212,37 @@ function joinGang(ns: NS): void {
 }
 
 const tasks: GangTaskName[] = [
-  'Mug People',
-  'Deal Drugs',
-  'Strongarm Civilians',
-  'Run a Con',
-  'Armed Robbery',
-  'Traffick Illegal Arms',
-  'Threaten & Blackmail',
-  'Human Trafficking',
-  'Terrorism',
+  "Mug People",
+  "Deal Drugs",
+  "Strongarm Civilians",
+  "Run a Con",
+  "Armed Robbery",
+  "Traffick Illegal Arms",
+  "Threaten & Blackmail",
+  "Human Trafficking",
+  "Terrorism",
 ];
 
 const augmentationNames: GangMemberUpgradeName[] = [
-  'Bionic Arms',
-  'Bionic Legs',
-  'Bionic Spine',
-  'BrachiBlades',
-  'Nanofiber Weave',
-  'Synthetic Heart',
-  'Synfibril Muscle',
-  'Graphene Bone Lacings',
-  'BitWire',
-  'Neuralstimulator',
-  'DataJack',
+  "Bionic Arms",
+  "Bionic Legs",
+  "Bionic Spine",
+  "BrachiBlades",
+  "Nanofiber Weave",
+  "Synthetic Heart",
+  "Synfibril Muscle",
+  "Graphene Bone Lacings",
+  "BitWire",
+  "Neuralstimulator",
+  "DataJack",
 ];
 
 const combatGangs: FactionName[] = [
-  'Speakers for the Dead',
-  'The Dark Army',
-  'The Syndicate',
-  'Tetrads',
-  'Slum Snakes',
+  "Speakers for the Dead",
+  "The Dark Army",
+  "The Syndicate",
+  "Tetrads",
+  "Slum Snakes",
 ];
 
-const hackingGangs: FactionName[] = ['NiteSec', 'The Black Hand'];
+const hackingGangs: FactionName[] = ["NiteSec", "The Black Hand"];

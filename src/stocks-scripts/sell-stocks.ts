@@ -1,8 +1,8 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 
 export async function main(ns: NS) {
   // Parse command line flags: run sell-all.js --profitOnly
-  const flags = ns.flags([['p', true]]);
+  const flags = ns.flags([["p", true]]);
 
   const profitOnly = flags.profitOnly;
   const COMMISSION = 100_000;
@@ -50,6 +50,6 @@ export async function main(ns: NS) {
   if (soldAnything) {
     ns.tprint(`--- Operation Complete | Total Net Profit: $${ns.format.number(totalTotalProfit)} ---`);
   } else {
-    ns.tprint('No shares sold. (Portfolio empty or no profitable positions found)');
+    ns.tprint("No shares sold. (Portfolio empty or no profitable positions found)");
   }
 }

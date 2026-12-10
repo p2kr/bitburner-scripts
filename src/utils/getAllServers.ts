@@ -1,9 +1,9 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 
 /** Breadth-first search across the entire network (except home and home-) */
 export function getAllServers(ns: NS, includePurchased = false): string[] {
-  const visited = new Set<string>(['home']);
-  const queue = ['home'];
+  const visited = new Set<string>(["home"]);
+  const queue = ["home"];
 
   while (queue.length > 0) {
     const current = queue.shift()!;
@@ -15,12 +15,12 @@ export function getAllServers(ns: NS, includePurchased = false): string[] {
     }
   }
 
-  visited.delete('home');
-  visited.delete('darkweb');
+  visited.delete("home");
+  visited.delete("darkweb");
   if (!includePurchased) {
     const purchased = new Set(ns.cloud.getServerNames());
     for (const svr of visited) {
-      if (svr.startsWith('home-') || purchased.has(svr)) {
+      if (svr.startsWith("home-") || purchased.has(svr)) {
         visited.delete(svr);
       }
     }

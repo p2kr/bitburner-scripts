@@ -1,4 +1,4 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 
 const buyBuget = 10_000_000;
 
@@ -9,7 +9,7 @@ export async function main(ns: NS) {
     const stats = ns.hacknet.getNodeStats(i);
     const remLevel = maxLevel - stats.level;
     if (remLevel > 0 && !ns.hacknet.upgradeLevel(i, remLevel)) {
-      ns.toast(`Failed to upgrade level of node ${i}`, 'warning');
+      ns.toast(`Failed to upgrade level of node ${i}`, "warning");
     }
   }
 }
@@ -18,7 +18,7 @@ function buyHacknets(ns: NS) {
   const curr = ns.hacknet.numNodes();
   for (let i = curr; i <= 30; i++) {
     if (ns.hacknet.purchaseNode() == -1) {
-      ns.toast('cannot purchase #, ' + ns.hacknet.numNodes(), 'warning');
+      ns.toast("cannot purchase #, " + ns.hacknet.numNodes(), "warning");
       break;
     }
   }

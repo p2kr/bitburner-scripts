@@ -1,32 +1,32 @@
-import { GangMemberInfo, GangMemberUpgradeName, GangTaskName, NS } from '@ns';
+import { GangMemberInfo, GangMemberUpgradeName, GangTaskName, NS } from "@ns";
 
-export const RECRUIT_PREFIX = 'recruit-';
+export const RECRUIT_PREFIX = "recruit-";
 export const ASCEND_MULT_CUTOFF = 1.3;
 
 const FLAGS = [
-  ['task', false],
-  ['ascend', true],
-  ['equipment', false],
+  ["task", false],
+  ["ascend", true],
+  ["equipment", false],
 ] as any;
 
 export async function main(ns: NS) {
   const flags = ns.flags(FLAGS);
 
-  const task = flags['task']
-    ? ((await ns.prompt('Choose task', {
-        type: 'select',
+  const task = flags["task"]
+    ? ((await ns.prompt("Choose task", {
+        type: "select",
         choices: ns.gang.getTaskNames(),
       })) as GangTaskName)
     : undefined;
 
-  const ascend = flags['ascend'] as boolean;
+  const ascend = flags["ascend"] as boolean;
 
   while (ns.gang.canRecruitMember()) {
     recruitNewMember(ns);
   }
 
   const members = ns.gang.getMemberNames();
-  const equipmentToBuy = flags['equipment'] ? await promptEquipment(ns, members.length) : [];
+  const equipmentToBuy = flags["equipment"] ? await promptEquipment(ns, members.length) : [];
 
   for (let i = 0; i <= members.length - 1; i++) {
     const member = RECRUIT_PREFIX + i;
@@ -77,7 +77,7 @@ export function recruitNewMember(ns: NS) {
   }
 
   ns.tprint(`Recruited ${newMemberName}`);
-  ns.gang.setMemberTask(newMemberName, 'Train Combat');
+  ns.gang.setMemberTask(newMemberName, "Train Combat");
 }
 
 async function promptEquipment(ns: NS, memberCount: number): Promise<GangMemberUpgradeName[]> {
@@ -112,8 +112,8 @@ async function promptEquipment(ns: NS, memberCount: number): Promise<GangMemberU
     }
   }
 
-  const selected = (await ns.prompt('Choose equipment', {
-    type: 'select',
+  const selected = (await ns.prompt("Choose equipment", {
+    type: "select",
     choices: [...labelToItems.keys()],
   })) as string;
 

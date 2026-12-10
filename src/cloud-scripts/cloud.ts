@@ -1,31 +1,31 @@
-import { NS } from '@ns';
+import { NS } from "@ns";
 
-const WORKER = 'share.js';
+const WORKER = "share.js";
 
 const FLAGS = [
-  ['home', false],
-  ['reserved', 50],
+  ["home", false],
+  ["reserved", 50],
 ] as any;
 
 export async function main(ns: NS) {
   const flags = ns.flags(FLAGS);
 
-  ns.disableLog('ALL');
+  ns.disableLog("ALL");
 
-  const scriptRam = ns.getScriptRam(WORKER, 'home');
+  const scriptRam = ns.getScriptRam(WORKER, "home");
   if (scriptRam <= 0) {
     ns.tprint(`ERROR: ${WORKER} not found on home.`);
     return;
   }
 
-  const isHomeEnabled = flags['home'] as boolean;
+  const isHomeEnabled = flags["home"] as boolean;
   while (true) {
     const servers = ns.cloud.getServerNames();
     if (isHomeEnabled) {
-      servers.push('home');
+      servers.push("home");
     }
     if (servers.length === 0) {
-      ns.print('No cloud servers found. Waiting...');
+      ns.print("No cloud servers found. Waiting...");
       await ns.sleep(5000);
       continue;
     }
@@ -36,7 +36,7 @@ export async function main(ns: NS) {
       const existing = ns.getRunningScript(WORKER, server);
       const existingThreads = existing?.threads ?? 0;
 
-      const reservedRam = server == 'home' ? (flags['reserved'] as number) : 0;
+      const reservedRam = server == "home" ? (flags["reserved"] as number) : 0;
       const maxRam = ns.getServerMaxRam(server);
       const availRam = maxRam - ns.getServerUsedRam(server) - reservedRam;
       const freeThreads = Math.floor(availRam / scriptRam);
@@ -47,7 +47,7 @@ export async function main(ns: NS) {
       }
 
       if (freeThreads >= 1) {
-        ns.scp(WORKER, server, 'home');
+        ns.scp(WORKER, server, "home");
         const pid = ns.exec(WORKER, server, freeThreads, Date.now());
         if (pid > 0) {
           totalThreads += existingThreads + freeThreads;

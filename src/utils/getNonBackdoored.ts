@@ -1,5 +1,5 @@
-import { NS } from '@ns';
-import { getAllServers } from './getAllServers';
+import { NS } from "@ns";
+import { getAllServers } from "./getAllServers";
 
 export function getNonBackdoored(ns: NS) {
   const servers = getAllServers(ns);
@@ -14,7 +14,7 @@ export function getNonBackdoored(ns: NS) {
     const isFactionServer = (details.moneyMax ?? 0) === 0;
     if (
       !details.purchasedByPlayer &&
-      server !== 'darkweb' &&
+      server !== "darkweb" &&
       !details.backdoorInstalled &&
       isFactionServer &&
       hasSufficientHackingSkill &&

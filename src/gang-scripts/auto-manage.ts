@@ -1,6 +1,6 @@
-import { killDuplicates } from '@/utils/killDuplicates';
-import { GangGenInfo, GangMemberInfo, GangTaskName, NS } from '@ns';
-import { recruitNewMember, shouldAscend } from './manage';
+import { killDuplicates } from "@/utils/killDuplicates";
+import { GangGenInfo, GangMemberInfo, GangTaskName, NS } from "@ns";
+import { recruitNewMember, shouldAscend } from "./manage";
 
 export async function main(ns: NS) {
   killDuplicates(ns);
@@ -31,7 +31,7 @@ export async function main(ns: NS) {
 }
 
 function assignOptimalTasks(ns: NS, myGang: GangGenInfo, members: string[], buildPower: boolean): void {
-  const vigStats = ns.gang.getTaskStats('Vigilante Justice');
+  const vigStats = ns.gang.getTaskStats("Vigilante Justice");
   let totalWantedGain = 0;
 
   const plans = members.map((name) => {
@@ -57,9 +57,9 @@ function assignOptimalTasks(ns: NS, myGang: GangGenInfo, members: string[], buil
     plans.sort((a, b) => b.reduction - a.reduction);
     for (const plan of plans) {
       if (totalWantedGain < 0 || vigilantesAssigned >= maxVigilantes) break;
-      if (plan.task === 'Train Combat' || plan.reduction <= 0) continue;
+      if (plan.task === "Train Combat" || plan.reduction <= 0) continue;
 
-      plan.task = 'Vigilante Justice';
+      plan.task = "Vigilante Justice";
       totalWantedGain -= plan.reduction;
       vigilantesAssigned++;
     }
@@ -70,8 +70,8 @@ function assignOptimalTasks(ns: NS, myGang: GangGenInfo, members: string[], buil
   }
 }
 
-const RESPECT_TASKS: GangTaskName[] = ['Mug People', 'Strongarm Civilians', 'Traffick Illegal Arms', 'Terrorism'];
-const MONEY_TASKS: GangTaskName[] = ['Mug People', 'Traffick Illegal Arms', 'Human Trafficking'];
+const RESPECT_TASKS: GangTaskName[] = ["Mug People", "Strongarm Civilians", "Traffick Illegal Arms", "Terrorism"];
+const MONEY_TASKS: GangTaskName[] = ["Mug People", "Traffick Illegal Arms", "Human Trafficking"];
 
 function pickTask(
   ns: NS,
@@ -81,11 +81,11 @@ function pickTask(
   farmMoney: boolean,
 ): GangTaskName {
   const minStat = Math.min(details.str, details.def, details.dex, details.agi);
-  if (minStat < 75) return 'Train Combat';
-  if (buildPower && minStat >= 150) return 'Territory Warfare';
+  if (minStat < 75) return "Train Combat";
+  if (buildPower && minStat >= 150) return "Territory Warfare";
 
   const tasks = farmMoney ? MONEY_TASKS : RESPECT_TASKS;
-  let bestTask: GangTaskName = 'Mug People';
+  let bestTask: GangTaskName = "Mug People";
   let bestScore = -1;
 
   for (const task of tasks) {

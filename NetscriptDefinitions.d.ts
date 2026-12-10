@@ -444,8 +444,8 @@ interface AugmentPair {
 
 /** @public */
 type PositionEnumType = {
-  Long: 'L';
-  Short: 'S';
+  Long: "L";
+  Short: "S";
 };
 
 /** @public */
@@ -453,10 +453,10 @@ type PositionType = _ValueOf<PositionEnumType>;
 
 /** @public */
 type OrderEnumType = {
-  LimitBuy: 'Limit Buy Order';
-  LimitSell: 'Limit Sell Order';
-  StopBuy: 'Stop Buy Order';
-  StopSell: 'Stop Sell Order';
+  LimitBuy: "Limit Buy Order";
+  LimitSell: "Limit Sell Order";
+  StopBuy: "Stop Buy Order";
+  StopSell: "Stop Sell Order";
 };
 
 /** @public */
@@ -856,33 +856,33 @@ interface BladeburnerCurAction {
 
 /** @public */
 export type GangTaskNameEnumType = {
-  Unassigned: 'Unassigned';
+  Unassigned: "Unassigned";
 
-  Ransomware: 'Ransomware';
-  Phishing: 'Phishing';
-  IdentityTheft: 'Identity Theft';
-  DDoSAttacks: 'DDoS Attacks';
-  PlantVirus: 'Plant Virus';
-  FraudAndCounterfeiting: 'Fraud & Counterfeiting';
-  MoneyLaundering: 'Money Laundering';
-  Cyberterrorism: 'Cyberterrorism';
-  EthicalHacking: 'Ethical Hacking';
+  Ransomware: "Ransomware";
+  Phishing: "Phishing";
+  IdentityTheft: "Identity Theft";
+  DDoSAttacks: "DDoS Attacks";
+  PlantVirus: "Plant Virus";
+  FraudAndCounterfeiting: "Fraud & Counterfeiting";
+  MoneyLaundering: "Money Laundering";
+  Cyberterrorism: "Cyberterrorism";
+  EthicalHacking: "Ethical Hacking";
 
-  MugPeople: 'Mug People';
-  DealDrugs: 'Deal Drugs';
-  StrongarmCivilians: 'Strongarm Civilians';
-  RunACon: 'Run a Con';
-  ArmedRobbery: 'Armed Robbery';
-  TraffickIllegalArms: 'Traffick Illegal Arms';
-  ThreatenAndBlackmail: 'Threaten & Blackmail';
-  HumanTrafficking: 'Human Trafficking';
-  Terrorism: 'Terrorism';
-  VigilanteJustice: 'Vigilante Justice';
+  MugPeople: "Mug People";
+  DealDrugs: "Deal Drugs";
+  StrongarmCivilians: "Strongarm Civilians";
+  RunACon: "Run a Con";
+  ArmedRobbery: "Armed Robbery";
+  TraffickIllegalArms: "Traffick Illegal Arms";
+  ThreatenAndBlackmail: "Threaten & Blackmail";
+  HumanTrafficking: "Human Trafficking";
+  Terrorism: "Terrorism";
+  VigilanteJustice: "Vigilante Justice";
 
-  TrainCombat: 'Train Combat';
-  TrainHacking: 'Train Hacking';
-  TrainCharisma: 'Train Charisma';
-  TerritoryWarfare: 'Territory Warfare';
+  TrainCombat: "Train Combat";
+  TrainHacking: "Train Hacking";
+  TrainCharisma: "Train Charisma";
+  TerritoryWarfare: "Territory Warfare";
 };
 
 /** @public */
@@ -890,42 +890,42 @@ type GangTaskName = _ValueOf<GangTaskNameEnumType>;
 
 /** @public */
 export type GangMemberUpgradeNameEnumType = {
-  Bat: 'Baseball Bat';
-  Katana: 'Katana';
-  Malorian: 'Malorian-3516';
-  Hansen: 'Hansen-HA7';
-  Arasaka: 'Arasaka-HJSH18';
-  Militech: 'Militech-M251s';
-  Nokota: 'Nokota-D5';
-  Techtronika: 'Techtronika-SPT32';
+  Bat: "Baseball Bat";
+  Katana: "Katana";
+  Malorian: "Malorian-3516";
+  Hansen: "Hansen-HA7";
+  Arasaka: "Arasaka-HJSH18";
+  Militech: "Militech-M251s";
+  Nokota: "Nokota-D5";
+  Techtronika: "Techtronika-SPT32";
 
-  Vest: 'Bulletproof Vest';
-  FullArmor: 'Full Body Armor';
-  LiquidArmor: 'Liquid Body Armor';
-  GrapheneArmor: 'Graphene Plating Armor';
+  Vest: "Bulletproof Vest";
+  FullArmor: "Full Body Armor";
+  LiquidArmor: "Liquid Body Armor";
+  GrapheneArmor: "Graphene Plating Armor";
 
-  Herrera: 'Herrera Outlaw GTS';
-  Yaiba: 'Yaiba ASM-R250 Muramasa';
-  Rayfield: 'Rayfield Caliburn';
-  Quadra: 'Quadra Sport R-7';
+  Herrera: "Herrera Outlaw GTS";
+  Yaiba: "Yaiba ASM-R250 Muramasa";
+  Rayfield: "Rayfield Caliburn";
+  Quadra: "Quadra Sport R-7";
 
-  NukeRootkit: 'NUKE Rootkit';
-  SoulstealerRootkit: 'Soulstealer Rootkit';
-  DemonRootkit: 'Demon Rootkit';
-  HmapNode: 'Hmap Node';
-  JackRipper: 'Jack the Ripper';
+  NukeRootkit: "NUKE Rootkit";
+  SoulstealerRootkit: "Soulstealer Rootkit";
+  DemonRootkit: "Demon Rootkit";
+  HmapNode: "Hmap Node";
+  JackRipper: "Jack the Ripper";
 
-  BionicArms: 'Bionic Arms';
-  BionicLegs: 'Bionic Legs';
-  BionicSpine: 'Bionic Spine';
-  BrachiBlades: 'BrachiBlades';
-  Nanofiber: 'Nanofiber Weave';
-  SyntheticHeart: 'Synthetic Heart';
-  SynfibrilMuscle: 'Synfibril Muscle';
-  BitWire: 'BitWire';
-  Neuralstimulator: 'Neuralstimulator';
-  DataJack: 'DataJack';
-  GrapheneBoneLacings: 'Graphene Bone Lacings';
+  BionicArms: "Bionic Arms";
+  BionicLegs: "Bionic Legs";
+  BionicSpine: "Bionic Spine";
+  BrachiBlades: "BrachiBlades";
+  Nanofiber: "Nanofiber Weave";
+  SyntheticHeart: "Synthetic Heart";
+  SynfibrilMuscle: "Synfibril Muscle";
+  BitWire: "BitWire";
+  Neuralstimulator: "Neuralstimulator";
+  DataJack: "DataJack";
+  GrapheneBoneLacings: "Graphene Bone Lacings";
 };
 
 /** @public */
@@ -1183,10 +1183,10 @@ interface GangMemberAscension {
 
 /** @public */
 interface SleeveBladeburnerTask extends BaseTask {
-  type: 'BLADEBURNER';
-  actionType: 'General' | 'Contracts';
+  type: "BLADEBURNER";
+  actionType: "General" | "Contracts";
   actionName:
-    | Exclude<BladeburnerGeneralActionName, BladeburnerGeneralActionNameEnumType['InciteViolence']>
+    | Exclude<BladeburnerGeneralActionName, BladeburnerGeneralActionNameEnumType["InciteViolence"]>
     | BladeburnerContractName;
   cyclesWorked: number;
   cyclesNeeded: number;
@@ -1195,20 +1195,20 @@ interface SleeveBladeburnerTask extends BaseTask {
 
 /** @public */
 interface SleeveClassTask extends BaseTask {
-  type: 'CLASS';
+  type: "CLASS";
   classType: UniversityClassType | GymType;
   location: LocationName;
 }
 
 /** @public */
 interface SleeveCompanyTask extends BaseTask {
-  type: 'COMPANY';
+  type: "COMPANY";
   companyName: CompanyName;
 }
 
 /** @public */
 interface SleeveCrimeTask extends BaseTask {
-  type: 'CRIME';
+  type: "CRIME";
   crimeType: CrimeType;
   cyclesWorked: number;
   cyclesNeeded: number;
@@ -1217,31 +1217,31 @@ interface SleeveCrimeTask extends BaseTask {
 
 /** @public */
 interface SleeveFactionTask extends BaseTask {
-  type: 'FACTION';
+  type: "FACTION";
   factionWorkType: FactionWorkType;
   factionName: FactionName;
 }
 
 /** @public */
 interface SleeveInfiltrateTask extends BaseTask {
-  type: 'INFILTRATE';
+  type: "INFILTRATE";
   cyclesWorked: number;
   cyclesNeeded: number;
 }
 
 /** @public */
 interface SleeveRecoveryTask extends BaseTask {
-  type: 'RECOVERY';
+  type: "RECOVERY";
 }
 
 /** @public */
 interface SleeveSupportTask extends BaseTask {
-  type: 'SUPPORT';
+  type: "SUPPORT";
 }
 
 /** @public */
 interface SleeveSynchroTask extends BaseTask {
-  type: 'SYNCHRO';
+  type: "SYNCHRO";
 }
 
 /** Object representing a sleeve current task.
@@ -1900,7 +1900,7 @@ interface PlayerBaseTask extends BaseTask {
  * @public
  */
 interface StudyTask extends PlayerBaseTask {
-  type: 'CLASS';
+  type: "CLASS";
   classType: string;
   location: LocationName;
 }
@@ -1914,7 +1914,7 @@ interface StudyTask extends PlayerBaseTask {
  * @public
  */
 interface CompanyWorkTask extends PlayerBaseTask {
-  type: 'COMPANY';
+  type: "COMPANY";
   companyName: CompanyName;
 }
 
@@ -1927,7 +1927,7 @@ interface CompanyWorkTask extends PlayerBaseTask {
  * @public
  */
 interface CreateProgramWorkTask extends PlayerBaseTask {
-  type: 'CREATE_PROGRAM';
+  type: "CREATE_PROGRAM";
   programName: ProgramName;
 }
 
@@ -1940,7 +1940,7 @@ interface CreateProgramWorkTask extends PlayerBaseTask {
  * @public
  */
 interface CrimeTask extends PlayerBaseTask {
-  type: 'CRIME';
+  type: "CRIME";
   crimeType: CrimeType;
 }
 
@@ -1953,7 +1953,7 @@ interface CrimeTask extends PlayerBaseTask {
  * @public
  */
 interface FactionWorkTask extends PlayerBaseTask {
-  type: 'FACTION';
+  type: "FACTION";
   factionWorkType: FactionWorkType;
   factionName: FactionName;
 }
@@ -1967,7 +1967,7 @@ interface FactionWorkTask extends PlayerBaseTask {
  * @public
  */
 interface GraftingTask extends PlayerBaseTask {
-  type: 'GRAFTING';
+  type: "GRAFTING";
   augmentation: string;
 }
 
@@ -3064,17 +3064,17 @@ export interface CompanyPositionInfo {
 
 /** @public */
 type HacknetServerHashUpgradeEnumType = {
-  SellForMoney: 'Sell for Money';
-  SellForCorporationFunds: 'Sell for Corporation Funds';
-  ReduceMinimumSecurity: 'Reduce Minimum Security';
-  IncreaseMaximumMoney: 'Increase Maximum Money';
-  ImproveStudying: 'Improve Studying';
-  ImproveGymTraining: 'Improve Gym Training';
-  ExchangeForCorporationResearch: 'Exchange for Corporation Research';
-  ExchangeForBladeburnerRank: 'Exchange for Bladeburner Rank';
-  ExchangeForBladeburnerSP: 'Exchange for Bladeburner SP';
-  GenerateCodingContract: 'Generate Coding Contract';
-  CompanyFavor: 'Company Favor';
+  SellForMoney: "Sell for Money";
+  SellForCorporationFunds: "Sell for Corporation Funds";
+  ReduceMinimumSecurity: "Reduce Minimum Security";
+  IncreaseMaximumMoney: "Increase Maximum Money";
+  ImproveStudying: "Improve Studying";
+  ImproveGymTraining: "Improve Gym Training";
+  ExchangeForCorporationResearch: "Exchange for Corporation Research";
+  ExchangeForBladeburnerRank: "Exchange for Bladeburner Rank";
+  ExchangeForBladeburnerSP: "Exchange for Bladeburner SP";
+  GenerateCodingContract: "Generate Coding Contract";
+  CompanyFavor: "Company Favor";
 };
 
 /** @public */
@@ -3427,10 +3427,10 @@ export interface Hacknet {
  * @public
  */
 type BladeburnerActionEnumType = {
-  General: 'General';
-  Contract: 'Contracts';
-  Operation: 'Operations';
-  BlackOp: 'Black Operations';
+  General: "General";
+  Contract: "Contracts";
+  Operation: "Operations";
+  BlackOp: "Black Operations";
 };
 
 /** @public */
@@ -3442,12 +3442,12 @@ type BladeburnerActionType = _ValueOf<BladeburnerActionEnumType>;
  * @public
  */
 type BladeburnerGeneralActionNameEnumType = {
-  Training: 'Training';
-  FieldAnalysis: 'Field Analysis';
-  Recruitment: 'Recruitment';
-  Diplomacy: 'Diplomacy';
-  HyperbolicRegen: 'Hyperbolic Regeneration Chamber';
-  InciteViolence: 'Incite Violence';
+  Training: "Training";
+  FieldAnalysis: "Field Analysis";
+  Recruitment: "Recruitment";
+  Diplomacy: "Diplomacy";
+  HyperbolicRegen: "Hyperbolic Regeneration Chamber";
+  InciteViolence: "Incite Violence";
 };
 
 /** @public */
@@ -3459,9 +3459,9 @@ type BladeburnerGeneralActionName = _ValueOf<BladeburnerGeneralActionNameEnumTyp
  * @public
  */
 type BladeburnerContractNameEnumType = {
-  Tracking: 'Tracking';
-  BountyHunter: 'Bounty Hunter';
-  Retirement: 'Retirement';
+  Tracking: "Tracking";
+  BountyHunter: "Bounty Hunter";
+  Retirement: "Retirement";
 };
 
 /** @public */
@@ -3473,12 +3473,12 @@ type BladeburnerContractName = _ValueOf<BladeburnerContractNameEnumType>;
  * @public
  */
 type BladeburnerOperationNameEnumType = {
-  Investigation: 'Investigation';
-  Undercover: 'Undercover Operation';
-  Sting: 'Sting Operation';
-  Raid: 'Raid';
-  StealthRetirement: 'Stealth Retirement Operation';
-  Assassination: 'Assassination';
+  Investigation: "Investigation";
+  Undercover: "Undercover Operation";
+  Sting: "Sting Operation";
+  Raid: "Raid";
+  StealthRetirement: "Stealth Retirement Operation";
+  Assassination: "Assassination";
 };
 
 /** @public */
@@ -3490,27 +3490,27 @@ type BladeburnerOperationName = _ValueOf<BladeburnerOperationNameEnumType>;
  * @public
  */
 type BladeburnerBlackOpNameEnumType = {
-  OperationTyphoon: 'Operation Typhoon';
-  OperationZero: 'Operation Zero';
-  OperationX: 'Operation X';
-  OperationTitan: 'Operation Titan';
-  OperationAres: 'Operation Ares';
-  OperationArchangel: 'Operation Archangel';
-  OperationJuggernaut: 'Operation Juggernaut';
-  OperationRedDragon: 'Operation Red Dragon';
-  OperationK: 'Operation K';
-  OperationDeckard: 'Operation Deckard';
-  OperationTyrell: 'Operation Tyrell';
-  OperationWallace: 'Operation Wallace';
-  OperationShoulderOfOrion: 'Operation Shoulder of Orion';
-  OperationHyron: 'Operation Hyron';
-  OperationMorpheus: 'Operation Morpheus';
-  OperationIonStorm: 'Operation Ion Storm';
-  OperationAnnihilus: 'Operation Annihilus';
-  OperationUltron: 'Operation Ultron';
-  OperationCenturion: 'Operation Centurion';
-  OperationVindictus: 'Operation Vindictus';
-  OperationDaedalus: 'Operation Daedalus';
+  OperationTyphoon: "Operation Typhoon";
+  OperationZero: "Operation Zero";
+  OperationX: "Operation X";
+  OperationTitan: "Operation Titan";
+  OperationAres: "Operation Ares";
+  OperationArchangel: "Operation Archangel";
+  OperationJuggernaut: "Operation Juggernaut";
+  OperationRedDragon: "Operation Red Dragon";
+  OperationK: "Operation K";
+  OperationDeckard: "Operation Deckard";
+  OperationTyrell: "Operation Tyrell";
+  OperationWallace: "Operation Wallace";
+  OperationShoulderOfOrion: "Operation Shoulder of Orion";
+  OperationHyron: "Operation Hyron";
+  OperationMorpheus: "Operation Morpheus";
+  OperationIonStorm: "Operation Ion Storm";
+  OperationAnnihilus: "Operation Annihilus";
+  OperationUltron: "Operation Ultron";
+  OperationCenturion: "Operation Centurion";
+  OperationVindictus: "Operation Vindictus";
+  OperationDaedalus: "Operation Daedalus";
 };
 
 /** @public */
@@ -3523,17 +3523,17 @@ type BladeburnerBlackOpName = _ValueOf<BladeburnerBlackOpNameEnumType>;
  */
 type BladeburnerSkillNameEnumType = {
   BladesIntuition: "Blade's Intuition";
-  Cloak: 'Cloak';
-  ShortCircuit: 'Short-Circuit';
-  DigitalObserver: 'Digital Observer';
-  Tracer: 'Tracer';
-  Overclock: 'Overclock';
-  Reaper: 'Reaper';
-  EvasiveSystem: 'Evasive System';
-  Datamancer: 'Datamancer';
+  Cloak: "Cloak";
+  ShortCircuit: "Short-Circuit";
+  DigitalObserver: "Digital Observer";
+  Tracer: "Tracer";
+  Overclock: "Overclock";
+  Reaper: "Reaper";
+  EvasiveSystem: "Evasive System";
+  Datamancer: "Datamancer";
   CybersEdge: "Cyber's Edge";
-  HandsOfMidas: 'Hands of Midas';
-  Hyperdrive: 'Hyperdrive';
+  HandsOfMidas: "Hands of Midas";
+  Hyperdrive: "Hyperdrive";
 };
 
 /** @public */
@@ -3554,9 +3554,9 @@ export type BladeburnerActionName =
  * @public
  */
 type SpecialBladeburnerActionEnumTypeForSleeve = {
-  InfiltrateSynthoids: 'Infiltrate Synthoids';
-  SupportMainSleeve: 'Support main sleeve';
-  TakeOnContracts: 'Take on contracts';
+  InfiltrateSynthoids: "Infiltrate Synthoids";
+  SupportMainSleeve: "Support main sleeve";
+  TakeOnContracts: "Take on contracts";
 };
 
 /** @public */
@@ -3566,7 +3566,7 @@ type SpecialBladeburnerActionTypeForSleeve = _ValueOf<SpecialBladeburnerActionEn
  * @public
  */
 export type BladeburnerActionTypeForSleeve =
-  | Exclude<BladeburnerGeneralActionName, BladeburnerGeneralActionNameEnumType['InciteViolence']>
+  | Exclude<BladeburnerGeneralActionName, BladeburnerGeneralActionNameEnumType["InciteViolence"]>
   | SpecialBladeburnerActionTypeForSleeve;
 
 /**
@@ -4748,7 +4748,7 @@ interface DarknetServerDetails {
   /** The number of characters in the password */
   passwordLength: number;
   /** The character set used in the password */
-  passwordFormat: 'numeric' | 'alphabetic' | 'alphanumeric' | 'ASCII' | 'unicode';
+  passwordFormat: "numeric" | "alphabetic" | "alphanumeric" | "ASCII" | "unicode";
   /** The amount of ram blocked by the server owner */
   blockedRam: number;
   /** The difficulty rating of the server, associated with its original depth in the net */
@@ -5481,14 +5481,14 @@ export interface Gang {
 
 /** @public */
 type GoOpponent =
-  | 'No AI'
-  | 'Netburners'
-  | 'Slum Snakes'
-  | 'The Black Hand'
-  | 'Tetrads'
-  | 'Daedalus'
-  | 'Illuminati'
-  | '????????????';
+  | "No AI"
+  | "Netburners"
+  | "Slum Snakes"
+  | "The Black Hand"
+  | "Tetrads"
+  | "Daedalus"
+  | "Illuminati"
+  | "????????????";
 
 /** @public */
 interface SimpleOpponentStats {
@@ -5770,7 +5770,7 @@ export interface GoCheat {
     y: number,
     playAsWhite?: boolean,
   ): Promise<{
-    type: 'move' | 'pass' | 'gameOver';
+    type: "move" | "pass" | "gameOver";
     x: number | null;
     y: number | null;
   }>;
@@ -5802,7 +5802,7 @@ export interface GoCheat {
     y2: number,
     playAsWhite?: boolean,
   ): Promise<{
-    type: 'move' | 'pass' | 'gameOver';
+    type: "move" | "pass" | "gameOver";
     x: number | null;
     y: number | null;
   }>;
@@ -5830,7 +5830,7 @@ export interface GoCheat {
     y: number,
     playAsWhite?: boolean,
   ): Promise<{
-    type: 'move' | 'pass' | 'gameOver';
+    type: "move" | "pass" | "gameOver";
     x: number | null;
     y: number | null;
   }>;
@@ -5859,7 +5859,7 @@ export interface GoCheat {
     y: number,
     playAsWhite?: boolean,
   ): Promise<{
-    type: 'move' | 'pass' | 'gameOver';
+    type: "move" | "pass" | "gameOver";
     x: number | null;
     y: number | null;
   }>;
@@ -5887,7 +5887,7 @@ export interface Go {
     y: number,
     playAsWhite?: boolean,
   ): Promise<{
-    type: 'move' | 'pass' | 'gameOver';
+    type: "move" | "pass" | "gameOver";
     x: number | null;
     y: number | null;
   }>;
@@ -5907,7 +5907,7 @@ export interface Go {
    *
    */
   passTurn(passAsWhite?: boolean): Promise<{
-    type: 'move' | 'pass' | 'gameOver';
+    type: "move" | "pass" | "gameOver";
     x: number | null;
     y: number | null;
   }>;
@@ -5927,7 +5927,7 @@ export interface Go {
     logOpponentMove?: boolean,
     playAsWhite?: boolean,
   ): Promise<{
-    type: 'move' | 'pass' | 'gameOver';
+    type: "move" | "pass" | "gameOver";
     x: number | null;
     y: number | null;
   }>;
@@ -5988,7 +5988,7 @@ export interface Go {
    * @remarks
    * RAM cost: 0 GB
    */
-  getCurrentPlayer(): 'White' | 'Black' | 'None';
+  getCurrentPlayer(): "White" | "Black" | "None";
 
   /**
    * Gets the status of the current game.
@@ -5999,7 +5999,7 @@ export interface Go {
    * RAM cost: 0 GB
    */
   getGameState(): {
-    currentPlayer: 'White' | 'Black' | 'None';
+    currentPlayer: "White" | "Black" | "None";
     whiteScore: number;
     blackScore: number;
     previousMove: [number, number] | null;
@@ -9065,7 +9065,7 @@ export interface NS {
    * @param data - Data to write.
    * @param mode - Defines the write mode.
    */
-  write(filename: string, data?: string, mode?: 'w' | 'a'): void;
+  write(filename: string, data?: string, mode?: "w" | "a"): void;
 
   /**
    * Attempt to write to a port.
@@ -9512,7 +9512,7 @@ export interface NS {
    */
   prompt(
     txt: string,
-    options?: { type?: 'boolean' | 'text' | 'select'; choices?: (string | number)[] },
+    options?: { type?: "boolean" | "text" | "select"; choices?: (string | number)[] },
   ): Promise<boolean | string>;
 
   /**
@@ -9813,10 +9813,10 @@ export interface NS {
 // BASE ENUMS
 /** @public */
 type ToastVariantEnumType = {
-  SUCCESS: 'success';
-  WARNING: 'warning';
-  ERROR: 'error';
-  INFO: 'info';
+  SUCCESS: "success";
+  WARNING: "warning";
+  ERROR: "error";
+  INFO: "info";
 };
 
 /** @public */
@@ -9824,18 +9824,18 @@ type ToastVariant = _ValueOf<ToastVariantEnumType>;
 
 /** @public */
 type CrimeEnumType = {
-  shoplift: 'Shoplift';
-  robStore: 'Rob Store';
-  mug: 'Mug';
-  larceny: 'Larceny';
-  dealDrugs: 'Deal Drugs';
-  bondForgery: 'Bond Forgery';
-  traffickArms: 'Traffick Arms';
-  homicide: 'Homicide';
-  grandTheftAuto: 'Grand Theft Auto';
-  kidnap: 'Kidnap';
-  assassination: 'Assassination';
-  heist: 'Heist';
+  shoplift: "Shoplift";
+  robStore: "Rob Store";
+  mug: "Mug";
+  larceny: "Larceny";
+  dealDrugs: "Deal Drugs";
+  bondForgery: "Bond Forgery";
+  traffickArms: "Traffick Arms";
+  homicide: "Homicide";
+  grandTheftAuto: "Grand Theft Auto";
+  kidnap: "Kidnap";
+  assassination: "Assassination";
+  heist: "Heist";
 };
 
 /** @public */
@@ -9843,9 +9843,9 @@ type CrimeType = _ValueOf<CrimeEnumType>;
 
 /** @public */
 type FactionWorkEnumType = {
-  hacking: 'hacking';
-  field: 'field';
-  security: 'security';
+  hacking: "hacking";
+  field: "field";
+  security: "security";
 };
 
 /** @public */
@@ -9853,12 +9853,12 @@ type FactionWorkType = _ValueOf<FactionWorkEnumType>;
 
 /** @public */
 type UniversityClassEnumType = {
-  computerScience: 'Computer Science';
-  dataStructures: 'Data Structures';
-  networks: 'Networks';
-  algorithms: 'Algorithms';
-  management: 'Management';
-  leadership: 'Leadership';
+  computerScience: "Computer Science";
+  dataStructures: "Data Structures";
+  networks: "Networks";
+  algorithms: "Algorithms";
+  management: "Management";
+  leadership: "Leadership";
 };
 
 /** @public */
@@ -9866,10 +9866,10 @@ type UniversityClassType = _ValueOf<UniversityClassEnumType>;
 
 /** @public */
 type GymEnumType = {
-  strength: 'str';
-  defense: 'def';
-  dexterity: 'dex';
-  agility: 'agi';
+  strength: "str";
+  defense: "def";
+  dexterity: "dex";
+  agility: "agi";
 };
 
 /** @public */
@@ -9877,42 +9877,42 @@ type GymType = _ValueOf<GymEnumType>;
 
 /** @public */
 type JobNameEnumType = {
-  software0: 'Software Engineering Intern';
-  software1: 'Junior Software Engineer';
-  software2: 'Senior Software Engineer';
-  software3: 'Lead Software Developer';
-  software4: 'Head of Software';
-  software5: 'Head of Engineering';
-  software6: 'Vice President of Technology';
-  software7: 'Chief Technology Officer';
-  IT0: 'IT Intern';
-  IT1: 'IT Analyst';
-  IT2: 'IT Manager';
-  IT3: 'Systems Administrator';
-  securityEng: 'Security Engineer';
-  networkEng0: 'Network Engineer';
-  networkEng1: 'Network Administrator';
-  business0: 'Business Intern';
-  business1: 'Business Analyst';
-  business2: 'Business Manager';
-  business3: 'Operations Manager';
-  business4: 'Chief Financial Officer';
-  business5: 'Chief Executive Officer';
-  security0: 'Security Guard';
-  security1: 'Security Officer';
-  security2: 'Security Supervisor';
-  security3: 'Head of Security';
-  agent0: 'Field Agent';
-  agent1: 'Secret Agent';
-  agent2: 'Special Operative';
-  waiter: 'Waiter';
-  employee: 'Employee';
-  softwareConsult0: 'Software Consultant';
-  softwareConsult1: 'Senior Software Consultant';
-  businessConsult0: 'Business Consultant';
-  businessConsult1: 'Senior Business Consultant';
-  waiterPT: 'Part-time Waiter';
-  employeePT: 'Part-time Employee';
+  software0: "Software Engineering Intern";
+  software1: "Junior Software Engineer";
+  software2: "Senior Software Engineer";
+  software3: "Lead Software Developer";
+  software4: "Head of Software";
+  software5: "Head of Engineering";
+  software6: "Vice President of Technology";
+  software7: "Chief Technology Officer";
+  IT0: "IT Intern";
+  IT1: "IT Analyst";
+  IT2: "IT Manager";
+  IT3: "Systems Administrator";
+  securityEng: "Security Engineer";
+  networkEng0: "Network Engineer";
+  networkEng1: "Network Administrator";
+  business0: "Business Intern";
+  business1: "Business Analyst";
+  business2: "Business Manager";
+  business3: "Operations Manager";
+  business4: "Chief Financial Officer";
+  business5: "Chief Executive Officer";
+  security0: "Security Guard";
+  security1: "Security Officer";
+  security2: "Security Supervisor";
+  security3: "Head of Security";
+  agent0: "Field Agent";
+  agent1: "Secret Agent";
+  agent2: "Special Operative";
+  waiter: "Waiter";
+  employee: "Employee";
+  softwareConsult0: "Software Consultant";
+  softwareConsult1: "Senior Software Consultant";
+  businessConsult0: "Business Consultant";
+  businessConsult1: "Senior Business Consultant";
+  waiterPT: "Part-time Waiter";
+  employeePT: "Part-time Employee";
 };
 
 /** @public */
@@ -9920,19 +9920,19 @@ type JobName = _ValueOf<JobNameEnumType>;
 
 /** @public */
 type JobFieldEnumType = {
-  software: 'Software';
-  softwareConsultant: 'Software Consultant';
-  it: 'IT';
-  securityEngineer: 'Security Engineer';
-  networkEngineer: 'Network Engineer';
-  business: 'Business';
-  businessConsultant: 'Business Consultant';
-  security: 'Security';
-  agent: 'Agent';
-  employee: 'Employee';
-  partTimeEmployee: 'Part-time Employee';
-  waiter: 'Waiter';
-  partTimeWaiter: 'Part-time Waiter';
+  software: "Software";
+  softwareConsultant: "Software Consultant";
+  it: "IT";
+  securityEngineer: "Security Engineer";
+  networkEngineer: "Network Engineer";
+  business: "Business";
+  businessConsultant: "Business Consultant";
+  security: "Security";
+  agent: "Agent";
+  employee: "Employee";
+  partTimeEmployee: "Part-time Employee";
+  waiter: "Waiter";
+  partTimeWaiter: "Part-time Waiter";
 };
 
 /** @public */
@@ -9941,33 +9941,33 @@ type JobField = _ValueOf<JobFieldEnumType>;
 // CORP ENUMS - Changed to types
 /** @public */
 type CorpEmployeePosition =
-  | 'Operations'
-  | 'Engineer'
-  | 'Business'
-  | 'Management'
-  | 'Research & Development'
-  | 'Intern'
-  | 'Unassigned';
+  | "Operations"
+  | "Engineer"
+  | "Business"
+  | "Management"
+  | "Research & Development"
+  | "Intern"
+  | "Unassigned";
 
 /** @public */
 type CorpIndustryName =
-  | 'Water Utilities'
-  | 'Agriculture'
-  | 'Fishing'
-  | 'Mining'
-  | 'Refinery'
-  | 'Restaurant'
-  | 'Tobacco'
-  | 'Chemical'
-  | 'Pharmaceutical'
-  | 'Computer Hardware'
-  | 'Robotics'
-  | 'Software'
-  | 'Healthcare'
-  | 'Real Estate';
+  | "Water Utilities"
+  | "Agriculture"
+  | "Fishing"
+  | "Mining"
+  | "Refinery"
+  | "Restaurant"
+  | "Tobacco"
+  | "Chemical"
+  | "Pharmaceutical"
+  | "Computer Hardware"
+  | "Robotics"
+  | "Software"
+  | "Healthcare"
+  | "Real Estate";
 
 /** @public */
-type CorpSmartSupplyOption = 'leftovers' | 'imports' | 'none';
+type CorpSmartSupplyOption = "leftovers" | "imports" | "none";
 
 /**
  * Names of all cities
@@ -9975,12 +9975,12 @@ type CorpSmartSupplyOption = 'leftovers' | 'imports' | 'none';
  * @public
  */
 type CityNameEnumType = {
-  Aevum: 'Aevum';
-  Chongqing: 'Chongqing';
-  Sector12: 'Sector-12';
-  NewTokyo: 'New Tokyo';
-  Ishima: 'Ishima';
-  Volhaven: 'Volhaven';
+  Aevum: "Aevum";
+  Chongqing: "Chongqing";
+  Sector12: "Sector-12";
+  NewTokyo: "New Tokyo";
+  Ishima: "Ishima";
+  Volhaven: "Volhaven";
 };
 
 /** @public */
@@ -9989,70 +9989,70 @@ type CityName = _ValueOf<CityNameEnumType>;
 /** Names of all locations
  * @public */
 type LocationNameEnumType = {
-  AevumAeroCorp: 'AeroCorp';
-  AevumBachmanAndAssociates: 'Bachman & Associates';
-  AevumClarkeIncorporated: 'Clarke Incorporated';
-  AevumCrushFitnessGym: 'Crush Fitness Gym';
-  AevumECorp: 'ECorp';
-  AevumFulcrumTechnologies: 'Fulcrum Technologies';
-  AevumGalacticCybersystems: 'Galactic Cybersystems';
-  AevumNetLinkTechnologies: 'NetLink Technologies';
-  AevumPolice: 'Aevum Police Headquarters';
-  AevumRhoConstruction: 'Rho Construction';
-  AevumSnapFitnessGym: 'Snap Fitness Gym';
-  AevumSummitUniversity: 'Summit University';
-  AevumWatchdogSecurity: 'Watchdog Security';
-  AevumCasino: 'Iker Molina Casino';
+  AevumAeroCorp: "AeroCorp";
+  AevumBachmanAndAssociates: "Bachman & Associates";
+  AevumClarkeIncorporated: "Clarke Incorporated";
+  AevumCrushFitnessGym: "Crush Fitness Gym";
+  AevumECorp: "ECorp";
+  AevumFulcrumTechnologies: "Fulcrum Technologies";
+  AevumGalacticCybersystems: "Galactic Cybersystems";
+  AevumNetLinkTechnologies: "NetLink Technologies";
+  AevumPolice: "Aevum Police Headquarters";
+  AevumRhoConstruction: "Rho Construction";
+  AevumSnapFitnessGym: "Snap Fitness Gym";
+  AevumSummitUniversity: "Summit University";
+  AevumWatchdogSecurity: "Watchdog Security";
+  AevumCasino: "Iker Molina Casino";
 
-  ChongqingKuaiGongInternational: 'KuaiGong International';
-  ChongqingSolarisSpaceSystems: 'Solaris Space Systems';
-  ChongqingChurchOfTheMachineGod: 'Church of the Machine God';
-  ChongqingShadowedWalkway: 'Shadowed Walkway';
+  ChongqingKuaiGongInternational: "KuaiGong International";
+  ChongqingSolarisSpaceSystems: "Solaris Space Systems";
+  ChongqingChurchOfTheMachineGod: "Church of the Machine God";
+  ChongqingShadowedWalkway: "Shadowed Walkway";
 
-  Sector12AlphaEnterprises: 'Alpha Enterprises';
-  Sector12BladeIndustries: 'Blade Industries';
-  Sector12CIA: 'Central Intelligence Agency';
-  Sector12CarmichaelSecurity: 'Carmichael Security';
-  Sector12CityHall: 'Sector-12 City Hall';
-  Sector12DeltaOne: 'DeltaOne';
-  Sector12FoodNStuff: 'FoodNStuff';
-  Sector12FourSigma: 'Four Sigma';
-  Sector12IcarusMicrosystems: 'Icarus Microsystems';
-  Sector12IronGym: 'Iron Gym';
+  Sector12AlphaEnterprises: "Alpha Enterprises";
+  Sector12BladeIndustries: "Blade Industries";
+  Sector12CIA: "Central Intelligence Agency";
+  Sector12CarmichaelSecurity: "Carmichael Security";
+  Sector12CityHall: "Sector-12 City Hall";
+  Sector12DeltaOne: "DeltaOne";
+  Sector12FoodNStuff: "FoodNStuff";
+  Sector12FourSigma: "Four Sigma";
+  Sector12IcarusMicrosystems: "Icarus Microsystems";
+  Sector12IronGym: "Iron Gym";
   Sector12JoesGuns: "Joe's Guns";
-  Sector12MegaCorp: 'MegaCorp';
-  Sector12NSA: 'National Security Agency';
-  Sector12PowerhouseGym: 'Powerhouse Gym';
-  Sector12RothmanUniversity: 'Rothman University';
-  Sector12UniversalEnergy: 'Universal Energy';
+  Sector12MegaCorp: "MegaCorp";
+  Sector12NSA: "National Security Agency";
+  Sector12PowerhouseGym: "Powerhouse Gym";
+  Sector12RothmanUniversity: "Rothman University";
+  Sector12UniversalEnergy: "Universal Energy";
 
-  NewTokyoDefComm: 'DefComm';
-  NewTokyoGlobalPharmaceuticals: 'Global Pharmaceuticals';
-  NewTokyoNoodleBar: 'Noodle Bar';
-  NewTokyoVitaLife: 'VitaLife';
-  NewTokyoArcade: 'Arcade';
+  NewTokyoDefComm: "DefComm";
+  NewTokyoGlobalPharmaceuticals: "Global Pharmaceuticals";
+  NewTokyoNoodleBar: "Noodle Bar";
+  NewTokyoVitaLife: "VitaLife";
+  NewTokyoArcade: "Arcade";
 
-  IshimaNovaMedical: 'Nova Medical';
-  IshimaOmegaSoftware: 'Omega Software';
-  IshimaStormTechnologies: 'Storm Technologies';
-  IshimaGlitch: '0x6C1';
+  IshimaNovaMedical: "Nova Medical";
+  IshimaOmegaSoftware: "Omega Software";
+  IshimaStormTechnologies: "Storm Technologies";
+  IshimaGlitch: "0x6C1";
 
-  VolhavenCompuTek: 'CompuTek';
-  VolhavenHeliosLabs: 'Helios Labs';
-  VolhavenLexoCorp: 'LexoCorp';
-  VolhavenMilleniumFitnessGym: 'Millenium Fitness Gym';
-  VolhavenNWO: 'NWO';
-  VolhavenOmniTekIncorporated: 'OmniTek Incorporated';
-  VolhavenOmniaCybersystems: 'Omnia Cybersystems';
-  VolhavenSysCoreSecurities: 'SysCore Securities';
-  VolhavenZBInstituteOfTechnology: 'ZB Institute of Technology';
+  VolhavenCompuTek: "CompuTek";
+  VolhavenHeliosLabs: "Helios Labs";
+  VolhavenLexoCorp: "LexoCorp";
+  VolhavenMilleniumFitnessGym: "Millenium Fitness Gym";
+  VolhavenNWO: "NWO";
+  VolhavenOmniTekIncorporated: "OmniTek Incorporated";
+  VolhavenOmniaCybersystems: "Omnia Cybersystems";
+  VolhavenSysCoreSecurities: "SysCore Securities";
+  VolhavenZBInstituteOfTechnology: "ZB Institute of Technology";
 
-  Hospital: 'Hospital';
-  Slums: 'The Slums';
-  TravelAgency: 'Travel Agency';
-  WorldStockExchange: 'World Stock Exchange';
+  Hospital: "Hospital";
+  Slums: "The Slums";
+  TravelAgency: "Travel Agency";
+  WorldStockExchange: "World Stock Exchange";
 
-  Void: 'The Void';
+  Void: "The Void";
 };
 
 /** @public */
@@ -10064,9 +10064,9 @@ type LocationName = _ValueOf<LocationNameEnumType>;
  * @public
  */
 type UniversityLocationNameEnumType = {
-  AevumSummitUniversity: LocationNameEnumType['AevumSummitUniversity'];
-  Sector12RothmanUniversity: LocationNameEnumType['Sector12RothmanUniversity'];
-  VolhavenZBInstituteOfTechnology: LocationNameEnumType['VolhavenZBInstituteOfTechnology'];
+  AevumSummitUniversity: LocationNameEnumType["AevumSummitUniversity"];
+  Sector12RothmanUniversity: LocationNameEnumType["Sector12RothmanUniversity"];
+  VolhavenZBInstituteOfTechnology: LocationNameEnumType["VolhavenZBInstituteOfTechnology"];
 };
 
 /** @public */
@@ -10078,11 +10078,11 @@ type UniversityLocationName = _ValueOf<UniversityLocationNameEnumType>;
  * @public
  */
 type GymLocationNameEnumType = {
-  AevumCrushFitnessGym: LocationNameEnumType['AevumCrushFitnessGym'];
-  AevumSnapFitnessGym: LocationNameEnumType['AevumSnapFitnessGym'];
-  Sector12IronGym: LocationNameEnumType['Sector12IronGym'];
-  Sector12PowerhouseGym: LocationNameEnumType['Sector12PowerhouseGym'];
-  VolhavenMilleniumFitnessGym: LocationNameEnumType['VolhavenMilleniumFitnessGym'];
+  AevumCrushFitnessGym: LocationNameEnumType["AevumCrushFitnessGym"];
+  AevumSnapFitnessGym: LocationNameEnumType["AevumSnapFitnessGym"];
+  Sector12IronGym: LocationNameEnumType["Sector12IronGym"];
+  Sector12PowerhouseGym: LocationNameEnumType["Sector12PowerhouseGym"];
+  VolhavenMilleniumFitnessGym: LocationNameEnumType["VolhavenMilleniumFitnessGym"];
 };
 
 /** @public */
@@ -10091,44 +10091,44 @@ type GymLocationName = _ValueOf<GymLocationNameEnumType>;
 /** Names of all companies
  * @public */
 type CompanyNameEnumType = {
-  ECorp: 'ECorp';
-  MegaCorp: 'MegaCorp';
-  BachmanAndAssociates: 'Bachman & Associates';
-  BladeIndustries: 'Blade Industries';
-  NWO: 'NWO';
-  ClarkeIncorporated: 'Clarke Incorporated';
-  OmniTekIncorporated: 'OmniTek Incorporated';
-  FourSigma: 'Four Sigma';
-  KuaiGongInternational: 'KuaiGong International';
-  FulcrumTechnologies: 'Fulcrum Technologies';
-  StormTechnologies: 'Storm Technologies';
-  DefComm: 'DefComm';
-  HeliosLabs: 'Helios Labs';
-  VitaLife: 'VitaLife';
-  IcarusMicrosystems: 'Icarus Microsystems';
-  UniversalEnergy: 'Universal Energy';
-  GalacticCybersystems: 'Galactic Cybersystems';
-  AeroCorp: 'AeroCorp';
-  OmniaCybersystems: 'Omnia Cybersystems';
-  SolarisSpaceSystems: 'Solaris Space Systems';
-  DeltaOne: 'DeltaOne';
-  GlobalPharmaceuticals: 'Global Pharmaceuticals';
-  NovaMedical: 'Nova Medical';
-  CIA: 'Central Intelligence Agency';
-  NSA: 'National Security Agency';
-  WatchdogSecurity: 'Watchdog Security';
-  LexoCorp: 'LexoCorp';
-  RhoConstruction: 'Rho Construction';
-  AlphaEnterprises: 'Alpha Enterprises';
-  Police: 'Aevum Police Headquarters';
-  SysCoreSecurities: 'SysCore Securities';
-  CompuTek: 'CompuTek';
-  NetLinkTechnologies: 'NetLink Technologies';
-  CarmichaelSecurity: 'Carmichael Security';
-  FoodNStuff: 'FoodNStuff';
+  ECorp: "ECorp";
+  MegaCorp: "MegaCorp";
+  BachmanAndAssociates: "Bachman & Associates";
+  BladeIndustries: "Blade Industries";
+  NWO: "NWO";
+  ClarkeIncorporated: "Clarke Incorporated";
+  OmniTekIncorporated: "OmniTek Incorporated";
+  FourSigma: "Four Sigma";
+  KuaiGongInternational: "KuaiGong International";
+  FulcrumTechnologies: "Fulcrum Technologies";
+  StormTechnologies: "Storm Technologies";
+  DefComm: "DefComm";
+  HeliosLabs: "Helios Labs";
+  VitaLife: "VitaLife";
+  IcarusMicrosystems: "Icarus Microsystems";
+  UniversalEnergy: "Universal Energy";
+  GalacticCybersystems: "Galactic Cybersystems";
+  AeroCorp: "AeroCorp";
+  OmniaCybersystems: "Omnia Cybersystems";
+  SolarisSpaceSystems: "Solaris Space Systems";
+  DeltaOne: "DeltaOne";
+  GlobalPharmaceuticals: "Global Pharmaceuticals";
+  NovaMedical: "Nova Medical";
+  CIA: "Central Intelligence Agency";
+  NSA: "National Security Agency";
+  WatchdogSecurity: "Watchdog Security";
+  LexoCorp: "LexoCorp";
+  RhoConstruction: "Rho Construction";
+  AlphaEnterprises: "Alpha Enterprises";
+  Police: "Aevum Police Headquarters";
+  SysCoreSecurities: "SysCore Securities";
+  CompuTek: "CompuTek";
+  NetLinkTechnologies: "NetLink Technologies";
+  CarmichaelSecurity: "Carmichael Security";
+  FoodNStuff: "FoodNStuff";
   JoesGuns: "Joe's Guns";
-  OmegaSoftware: 'Omega Software';
-  NoodleBar: 'Noodle Bar';
+  OmegaSoftware: "Omega Software";
+  NoodleBar: "Noodle Bar";
 };
 
 /** @public */
@@ -10142,40 +10142,40 @@ type CompanyName = _ValueOf<CompanyNameEnumType>;
  *
  * @public */
 type FactionNameEnumType = {
-  Illuminati: 'Illuminati';
-  Daedalus: 'Daedalus';
-  TheCovenant: 'The Covenant';
-  ECorp: 'ECorp';
-  MegaCorp: 'MegaCorp';
-  BachmanAndAssociates: 'Bachman & Associates';
-  BladeIndustries: 'Blade Industries';
-  NWO: 'NWO';
-  ClarkeIncorporated: 'Clarke Incorporated';
-  OmniTekIncorporated: 'OmniTek Incorporated';
-  FourSigma: 'Four Sigma';
-  KuaiGongInternational: 'KuaiGong International';
-  FulcrumSecretTechnologies: 'Fulcrum Secret Technologies';
-  BitRunners: 'BitRunners';
-  TheBlackHand: 'The Black Hand';
-  NiteSec: 'NiteSec';
-  Aevum: 'Aevum';
-  Chongqing: 'Chongqing';
-  Ishima: 'Ishima';
-  NewTokyo: 'New Tokyo';
-  Sector12: 'Sector-12';
-  Volhaven: 'Volhaven';
-  SpeakersForTheDead: 'Speakers for the Dead';
-  TheDarkArmy: 'The Dark Army';
-  TheSyndicate: 'The Syndicate';
-  Silhouette: 'Silhouette';
-  Tetrads: 'Tetrads';
-  SlumSnakes: 'Slum Snakes';
-  Netburners: 'Netburners';
-  TianDiHui: 'Tian Di Hui';
-  CyberSec: 'CyberSec';
-  Bladeburners: 'Bladeburners';
-  ChurchOfTheMachineGod: 'Church of the Machine God';
-  ShadowsOfAnarchy: 'Shadows of Anarchy';
+  Illuminati: "Illuminati";
+  Daedalus: "Daedalus";
+  TheCovenant: "The Covenant";
+  ECorp: "ECorp";
+  MegaCorp: "MegaCorp";
+  BachmanAndAssociates: "Bachman & Associates";
+  BladeIndustries: "Blade Industries";
+  NWO: "NWO";
+  ClarkeIncorporated: "Clarke Incorporated";
+  OmniTekIncorporated: "OmniTek Incorporated";
+  FourSigma: "Four Sigma";
+  KuaiGongInternational: "KuaiGong International";
+  FulcrumSecretTechnologies: "Fulcrum Secret Technologies";
+  BitRunners: "BitRunners";
+  TheBlackHand: "The Black Hand";
+  NiteSec: "NiteSec";
+  Aevum: "Aevum";
+  Chongqing: "Chongqing";
+  Ishima: "Ishima";
+  NewTokyo: "New Tokyo";
+  Sector12: "Sector-12";
+  Volhaven: "Volhaven";
+  SpeakersForTheDead: "Speakers for the Dead";
+  TheDarkArmy: "The Dark Army";
+  TheSyndicate: "The Syndicate";
+  Silhouette: "Silhouette";
+  Tetrads: "Tetrads";
+  SlumSnakes: "Slum Snakes";
+  Netburners: "Netburners";
+  TianDiHui: "Tian Di Hui";
+  CyberSec: "CyberSec";
+  Bladeburners: "Bladeburners";
+  ChurchOfTheMachineGod: "Church of the Machine God";
+  ShadowsOfAnarchy: "Shadows of Anarchy";
 };
 
 /** @public */
@@ -10183,21 +10183,21 @@ type FactionName = _ValueOf<FactionNameEnumType>;
 
 /** @public */
 type ProgramNameEnumType = {
-  nuke: 'NUKE.exe';
-  bruteSsh: 'BruteSSH.exe';
-  ftpCrack: 'FTPCrack.exe';
-  relaySmtp: 'relaySMTP.exe';
-  httpWorm: 'HTTPWorm.exe';
-  sqlInject: 'SQLInject.exe';
-  deepScan1: 'DeepscanV1.exe';
-  deepScan2: 'DeepscanV2.exe';
-  serverProfiler: 'ServerProfiler.exe';
-  autoLink: 'AutoLink.exe';
-  formulas: 'Formulas.exe';
-  bitFlume: 'b1t_flum3.exe';
-  flight: 'fl1ght.exe';
-  darkscape: 'DarkscapeNavigator.exe';
-  stormSeed: 'STORM_SEED.exe';
+  nuke: "NUKE.exe";
+  bruteSsh: "BruteSSH.exe";
+  ftpCrack: "FTPCrack.exe";
+  relaySmtp: "relaySMTP.exe";
+  httpWorm: "HTTPWorm.exe";
+  sqlInject: "SQLInject.exe";
+  deepScan1: "DeepscanV1.exe";
+  deepScan2: "DeepscanV2.exe";
+  serverProfiler: "ServerProfiler.exe";
+  autoLink: "AutoLink.exe";
+  formulas: "Formulas.exe";
+  bitFlume: "b1t_flum3.exe";
+  flight: "fl1ght.exe";
+  darkscape: "DarkscapeNavigator.exe";
+  stormSeed: "STORM_SEED.exe";
 };
 
 /** @public */
@@ -10205,36 +10205,36 @@ type ProgramName = _ValueOf<ProgramNameEnumType>;
 
 /** @public */
 type CodingContractNameEnumType = {
-  FindLargestPrimeFactor: 'Find Largest Prime Factor';
-  SubarrayWithMaximumSum: 'Subarray with Maximum Sum';
-  TotalWaysToSum: 'Total Ways to Sum';
-  TotalWaysToSumII: 'Total Ways to Sum II';
-  SpiralizeMatrix: 'Spiralize Matrix';
-  ArrayJumpingGame: 'Array Jumping Game';
-  ArrayJumpingGameII: 'Array Jumping Game II';
-  MergeOverlappingIntervals: 'Merge Overlapping Intervals';
-  GenerateIPAddresses: 'Generate IP Addresses';
-  AlgorithmicStockTraderI: 'Algorithmic Stock Trader I';
-  AlgorithmicStockTraderII: 'Algorithmic Stock Trader II';
-  AlgorithmicStockTraderIII: 'Algorithmic Stock Trader III';
-  AlgorithmicStockTraderIV: 'Algorithmic Stock Trader IV';
-  MinimumPathSumInATriangle: 'Minimum Path Sum in a Triangle';
-  UniquePathsInAGridI: 'Unique Paths in a Grid I';
-  UniquePathsInAGridII: 'Unique Paths in a Grid II';
-  ShortestPathInAGrid: 'Shortest Path in a Grid';
-  SanitizeParenthesesInExpression: 'Sanitize Parentheses in Expression';
-  FindAllValidMathExpressions: 'Find All Valid Math Expressions';
-  HammingCodesIntegerToEncodedBinary: 'HammingCodes: Integer to Encoded Binary';
-  HammingCodesEncodedBinaryToInteger: 'HammingCodes: Encoded Binary to Integer';
-  Proper2ColoringOfAGraph: 'Proper 2-Coloring of a Graph';
-  CompressionIRLECompression: 'Compression I: RLE Compression';
-  CompressionIILZDecompression: 'Compression II: LZ Decompression';
-  CompressionIIILZCompression: 'Compression III: LZ Compression';
-  EncryptionICaesarCipher: 'Encryption I: Caesar Cipher';
-  EncryptionIIVigenereCipher: 'Encryption II: Vigenère Cipher';
-  SquareRoot: 'Square Root';
-  TotalPrimesInRange: 'Total Number of Primes';
-  LargestRectangleInAMatrix: 'Largest Rectangle in a Matrix';
+  FindLargestPrimeFactor: "Find Largest Prime Factor";
+  SubarrayWithMaximumSum: "Subarray with Maximum Sum";
+  TotalWaysToSum: "Total Ways to Sum";
+  TotalWaysToSumII: "Total Ways to Sum II";
+  SpiralizeMatrix: "Spiralize Matrix";
+  ArrayJumpingGame: "Array Jumping Game";
+  ArrayJumpingGameII: "Array Jumping Game II";
+  MergeOverlappingIntervals: "Merge Overlapping Intervals";
+  GenerateIPAddresses: "Generate IP Addresses";
+  AlgorithmicStockTraderI: "Algorithmic Stock Trader I";
+  AlgorithmicStockTraderII: "Algorithmic Stock Trader II";
+  AlgorithmicStockTraderIII: "Algorithmic Stock Trader III";
+  AlgorithmicStockTraderIV: "Algorithmic Stock Trader IV";
+  MinimumPathSumInATriangle: "Minimum Path Sum in a Triangle";
+  UniquePathsInAGridI: "Unique Paths in a Grid I";
+  UniquePathsInAGridII: "Unique Paths in a Grid II";
+  ShortestPathInAGrid: "Shortest Path in a Grid";
+  SanitizeParenthesesInExpression: "Sanitize Parentheses in Expression";
+  FindAllValidMathExpressions: "Find All Valid Math Expressions";
+  HammingCodesIntegerToEncodedBinary: "HammingCodes: Integer to Encoded Binary";
+  HammingCodesEncodedBinaryToInteger: "HammingCodes: Encoded Binary to Integer";
+  Proper2ColoringOfAGraph: "Proper 2-Coloring of a Graph";
+  CompressionIRLECompression: "Compression I: RLE Compression";
+  CompressionIILZDecompression: "Compression II: LZ Decompression";
+  CompressionIIILZCompression: "Compression III: LZ Compression";
+  EncryptionICaesarCipher: "Encryption I: Caesar Cipher";
+  EncryptionIIVigenereCipher: "Encryption II: Vigenère Cipher";
+  SquareRoot: "Square Root";
+  TotalPrimesInRange: "Total Number of Primes";
+  LargestRectangleInAMatrix: "Largest Rectangle in a Matrix";
 };
 
 /** @public */
@@ -10253,36 +10253,36 @@ type CodingContractName = _ValueOf<CodingContractNameEnumType>;
  * @public
  */
 export type CodingContractSignatures = {
-  'Find Largest Prime Factor': [number, number];
-  'Subarray with Maximum Sum': [number[], number];
-  'Total Ways to Sum': [number, number];
-  'Total Ways to Sum II': [[number, number[]], number];
-  'Spiralize Matrix': [number[][], number[]];
-  'Array Jumping Game': [number[], 1 | 0];
-  'Array Jumping Game II': [number[], number];
-  'Merge Overlapping Intervals': [[number, number][], [number, number][]];
-  'Generate IP Addresses': [string, string[]];
-  'Algorithmic Stock Trader I': [number[], number];
-  'Algorithmic Stock Trader II': [number[], number];
-  'Algorithmic Stock Trader III': [number[], number];
-  'Algorithmic Stock Trader IV': [[number, number[]], number];
-  'Minimum Path Sum in a Triangle': [number[][], number];
-  'Unique Paths in a Grid I': [[number, number], number];
-  'Unique Paths in a Grid II': [(1 | 0)[][], number];
-  'Shortest Path in a Grid': [(1 | 0)[][], string];
-  'Sanitize Parentheses in Expression': [string, string[]];
-  'Find All Valid Math Expressions': [[string, number], string[]];
-  'HammingCodes: Integer to Encoded Binary': [number, string];
-  'HammingCodes: Encoded Binary to Integer': [string, number];
-  'Proper 2-Coloring of a Graph': [[number, [number, number][]], (1 | 0)[]];
-  'Compression I: RLE Compression': [string, string];
-  'Compression II: LZ Decompression': [string, string];
-  'Compression III: LZ Compression': [string, string];
-  'Encryption I: Caesar Cipher': [[string, number], string];
-  'Encryption II: Vigenère Cipher': [[string, string], string];
-  'Square Root': [bigint, bigint];
-  'Total Number of Primes': [[number, number], number];
-  'Largest Rectangle in a Matrix': [(1 | 0)[][], [[number, number], [number, number]]];
+  "Find Largest Prime Factor": [number, number];
+  "Subarray with Maximum Sum": [number[], number];
+  "Total Ways to Sum": [number, number];
+  "Total Ways to Sum II": [[number, number[]], number];
+  "Spiralize Matrix": [number[][], number[]];
+  "Array Jumping Game": [number[], 1 | 0];
+  "Array Jumping Game II": [number[], number];
+  "Merge Overlapping Intervals": [[number, number][], [number, number][]];
+  "Generate IP Addresses": [string, string[]];
+  "Algorithmic Stock Trader I": [number[], number];
+  "Algorithmic Stock Trader II": [number[], number];
+  "Algorithmic Stock Trader III": [number[], number];
+  "Algorithmic Stock Trader IV": [[number, number[]], number];
+  "Minimum Path Sum in a Triangle": [number[][], number];
+  "Unique Paths in a Grid I": [[number, number], number];
+  "Unique Paths in a Grid II": [(1 | 0)[][], number];
+  "Shortest Path in a Grid": [(1 | 0)[][], string];
+  "Sanitize Parentheses in Expression": [string, string[]];
+  "Find All Valid Math Expressions": [[string, number], string[]];
+  "HammingCodes: Integer to Encoded Binary": [number, string];
+  "HammingCodes: Encoded Binary to Integer": [string, number];
+  "Proper 2-Coloring of a Graph": [[number, [number, number][]], (1 | 0)[]];
+  "Compression I: RLE Compression": [string, string];
+  "Compression II: LZ Decompression": [string, string];
+  "Compression III: LZ Compression": [string, string];
+  "Encryption I: Caesar Cipher": [[string, number], string];
+  "Encryption II: Vigenère Cipher": [[string, string], string];
+  "Square Root": [bigint, bigint];
+  "Total Number of Primes": [[number, number], number];
+  "Largest Rectangle in a Matrix": [(1 | 0)[][], [[number, number], [number, number]]];
 };
 
 /** @public */
@@ -10479,7 +10479,7 @@ export interface OfficeAPI {
   setJobAssignment(
     divisionName: string,
     city: CityName,
-    job: Exclude<CorpEmployeePosition, 'Unassigned'>,
+    job: Exclude<CorpEmployeePosition, "Unassigned">,
     amount: number,
   ): boolean;
 
@@ -10865,11 +10865,11 @@ export interface WarehouseAPI {
  * @public
  */
 type CreatingCorporationCheckResultEnumType = {
-  Success: 'Success';
-  NoSf3OrDisabled: 'NoSf3OrDisabled';
-  CorporationExists: 'CorporationExists';
-  UseSeedMoneyOutsideBN3: 'UseSeedMoneyOutsideBN3';
-  DisabledBySoftCap: 'DisabledBySoftCap';
+  Success: "Success";
+  NoSf3OrDisabled: "NoSf3OrDisabled";
+  CorporationExists: "CorporationExists";
+  UseSeedMoneyOutsideBN3: "UseSeedMoneyOutsideBN3";
+  DisabledBySoftCap: "DisabledBySoftCap";
 };
 
 /** @public */
@@ -11358,68 +11358,68 @@ interface CorpConstants {
   smartSupplyOptions: CorpSmartSupplyOption[];
 }
 /** @public */
-type CorpStateName = 'START' | 'PURCHASE' | 'PRODUCTION' | 'EXPORT' | 'SALE';
+type CorpStateName = "START" | "PURCHASE" | "PRODUCTION" | "EXPORT" | "SALE";
 
 /** @public */
 type CorpMaterialName =
-  | 'Minerals'
-  | 'Ore'
-  | 'Water'
-  | 'Food'
-  | 'Plants'
-  | 'Metal'
-  | 'Hardware'
-  | 'Chemicals'
-  | 'Drugs'
-  | 'Robots'
-  | 'AI Cores'
-  | 'Real Estate';
+  | "Minerals"
+  | "Ore"
+  | "Water"
+  | "Food"
+  | "Plants"
+  | "Metal"
+  | "Hardware"
+  | "Chemicals"
+  | "Drugs"
+  | "Robots"
+  | "AI Cores"
+  | "Real Estate";
 
 /** @public */
 type CorpUnlockName =
-  | 'Export'
-  | 'Smart Supply'
-  | 'Market Research - Demand'
-  | 'Market Data - Competition'
-  | 'Shady Accounting'
-  | 'Government Partnership'
-  | 'Warehouse API'
-  | 'Office API';
+  | "Export"
+  | "Smart Supply"
+  | "Market Research - Demand"
+  | "Market Data - Competition"
+  | "Shady Accounting"
+  | "Government Partnership"
+  | "Warehouse API"
+  | "Office API";
 
 /** @public */
 type CorpUpgradeName =
-  | 'Smart Factories'
-  | 'Smart Storage'
-  | 'Wilson Analytics'
-  | 'Nuoptimal Nootropic Injector Implants'
-  | 'Speech Processor Implants'
-  | 'Neural Accelerators'
-  | 'FocusWires'
-  | 'ABC SalesBots'
-  | 'Project Insight';
+  | "Smart Factories"
+  | "Smart Storage"
+  | "Wilson Analytics"
+  | "Nuoptimal Nootropic Injector Implants"
+  | "Speech Processor Implants"
+  | "Neural Accelerators"
+  | "FocusWires"
+  | "ABC SalesBots"
+  | "Project Insight";
 
 /** @public */
 type CorpResearchName =
-  | 'Hi-Tech R&D Laboratory'
-  | 'AutoBrew'
-  | 'AutoPartyManager'
-  | 'Automatic Drug Administration'
-  | 'CPH4 Injections'
-  | 'Drones'
-  | 'Drones - Assembly'
-  | 'Drones - Transport'
-  | 'Go-Juice'
-  | 'HRBuddy-Recruitment'
-  | 'HRBuddy-Training'
-  | 'Market-TA.I'
-  | 'Market-TA.II'
-  | 'Overclock'
-  | 'Self-Correcting Assemblers'
-  | 'Sti.mu'
-  | 'uPgrade: Capacity.I'
-  | 'uPgrade: Capacity.II'
-  | 'uPgrade: Dashboard'
-  | 'uPgrade: Fulcrum';
+  | "Hi-Tech R&D Laboratory"
+  | "AutoBrew"
+  | "AutoPartyManager"
+  | "Automatic Drug Administration"
+  | "CPH4 Injections"
+  | "Drones"
+  | "Drones - Assembly"
+  | "Drones - Transport"
+  | "Go-Juice"
+  | "HRBuddy-Recruitment"
+  | "HRBuddy-Training"
+  | "Market-TA.I"
+  | "Market-TA.II"
+  | "Overclock"
+  | "Self-Correcting Assemblers"
+  | "Sti.mu"
+  | "uPgrade: Capacity.I"
+  | "uPgrade: Capacity.II"
+  | "uPgrade: Dashboard"
+  | "uPgrade: Fulcrum";
 
 /**
  * Corporation material information
@@ -11723,7 +11723,7 @@ interface GameInfo {
   /** Git commit hash that the release was built from. E.g.: "d0d776700" */
   commit: string;
   /** Platform that the game is running on */
-  platform: 'Browser' | 'Steam';
+  platform: "Browser" | "Steam";
 }
 
 /**
@@ -11781,7 +11781,7 @@ interface AutocompleteData {
  * @public
  */
 interface MoneyRequirement {
-  type: 'money';
+  type: "money";
   money: number;
 }
 /**
@@ -11789,7 +11789,7 @@ interface MoneyRequirement {
  * @public
  */
 interface SkillRequirement {
-  type: 'skills';
+  type: "skills";
   skills: Partial<Skills>;
 }
 /**
@@ -11797,7 +11797,7 @@ interface SkillRequirement {
  * @public
  */
 interface KarmaRequirement {
-  type: 'karma';
+  type: "karma";
   karma: number;
 }
 /**
@@ -11805,7 +11805,7 @@ interface KarmaRequirement {
  * @public
  */
 interface PeopleKilledRequirement {
-  type: 'numPeopleKilled';
+  type: "numPeopleKilled";
   numPeopleKilled: number;
 }
 /**
@@ -11813,7 +11813,7 @@ interface PeopleKilledRequirement {
  * @public
  */
 interface FileRequirement {
-  type: 'file';
+  type: "file";
   file: string;
 }
 /**
@@ -11822,7 +11822,7 @@ interface FileRequirement {
  * @public
  */
 interface NumAugmentationsRequirement {
-  type: 'numAugmentations';
+  type: "numAugmentations";
   numAugmentations: number;
 }
 /**
@@ -11830,7 +11830,7 @@ interface NumAugmentationsRequirement {
  * @public
  */
 interface EmployedByRequirement {
-  type: 'employedBy';
+  type: "employedBy";
   company: CompanyName;
 }
 /**
@@ -11838,7 +11838,7 @@ interface EmployedByRequirement {
  * @public
  */
 interface CompanyReputationRequirement {
-  type: 'companyReputation';
+  type: "companyReputation";
   company: CompanyName;
   reputation: number;
 }
@@ -11847,7 +11847,7 @@ interface CompanyReputationRequirement {
  * @public
  */
 interface JobTitleRequirement {
-  type: 'jobTitle';
+  type: "jobTitle";
   jobTitle: JobName;
 }
 /**
@@ -11855,7 +11855,7 @@ interface JobTitleRequirement {
  * @public
  */
 interface CityRequirement {
-  type: 'city';
+  type: "city";
   city: CityName;
 }
 /**
@@ -11863,7 +11863,7 @@ interface CityRequirement {
  * @public
  */
 interface LocationRequirement {
-  type: 'location';
+  type: "location";
   location: LocationName;
 }
 /**
@@ -11871,7 +11871,7 @@ interface LocationRequirement {
  * @public
  */
 interface BackdoorRequirement {
-  type: 'backdoorInstalled';
+  type: "backdoorInstalled";
   server: string;
 }
 /**
@@ -11879,7 +11879,7 @@ interface BackdoorRequirement {
  * @public
  */
 interface HacknetRAMRequirement {
-  type: 'hacknetRAM';
+  type: "hacknetRAM";
   hacknetRAM: number;
 }
 /**
@@ -11887,7 +11887,7 @@ interface HacknetRAMRequirement {
  * @public
  */
 interface HacknetCoresRequirement {
-  type: 'hacknetCores';
+  type: "hacknetCores";
   hacknetCores: number;
 }
 /**
@@ -11895,7 +11895,7 @@ interface HacknetCoresRequirement {
  * @public
  */
 interface HacknetLevelsRequirement {
-  type: 'hacknetLevels';
+  type: "hacknetLevels";
   hacknetLevels: number;
 }
 /**
@@ -11903,7 +11903,7 @@ interface HacknetLevelsRequirement {
  * @public
  */
 interface BitNodeRequirement {
-  type: 'bitNodeN';
+  type: "bitNodeN";
   bitNodeN: number;
 }
 /**
@@ -11911,7 +11911,7 @@ interface BitNodeRequirement {
  * @public
  */
 interface SourceFileRequirement {
-  type: 'sourceFile';
+  type: "sourceFile";
   sourceFile: number;
 }
 /**
@@ -11919,7 +11919,7 @@ interface SourceFileRequirement {
  * @public
  */
 interface BladeburnerRankRequirement {
-  type: 'bladeburnerRank';
+  type: "bladeburnerRank";
   bladeburnerRank: number;
 }
 /**
@@ -11927,7 +11927,7 @@ interface BladeburnerRankRequirement {
  * @public
  */
 interface NumInfiltrationsRequirement {
-  type: 'numInfiltrations';
+  type: "numInfiltrations";
   numInfiltrations: number;
 }
 /**
@@ -11935,7 +11935,7 @@ interface NumInfiltrationsRequirement {
  * @public
  */
 interface NotRequirement {
-  type: 'not';
+  type: "not";
   condition: PlayerRequirement;
 }
 /**
@@ -11943,7 +11943,7 @@ interface NotRequirement {
  * @public
  */
 interface SomeRequirement {
-  type: 'someCondition';
+  type: "someCondition";
   conditions: PlayerRequirement[];
 }
 /**
@@ -11951,7 +11951,7 @@ interface SomeRequirement {
  * @public
  */
 interface EveryRequirement {
-  type: 'everyCondition';
+  type: "everyCondition";
   conditions: PlayerRequirement[];
 }
 

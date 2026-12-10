@@ -1,11 +1,11 @@
-import { getAllServers } from '@/utils/getAllServers';
-import { killDuplicates } from '@/utils/killDuplicates';
-import { NS } from '@ns';
-import { SOLVERS } from './solvers';
+import { getAllServers } from "@/utils/getAllServers";
+import { killDuplicates } from "@/utils/killDuplicates";
+import { NS } from "@ns";
+import { SOLVERS } from "./solvers";
 
 const FLAGS = [
-  ['test', false],
-  ['once', false],
+  ["test", false],
+  ["once", false],
 ] as any;
 
 export async function main(ns: NS) {
@@ -26,7 +26,7 @@ export async function main(ns: NS) {
     let count = 0;
 
     for (const server of servers) {
-      const contracts = ns.ls(server, '.cct');
+      const contracts = ns.ls(server, ".cct");
 
       // attempt solving contracts
       for (const cct of contracts) {
@@ -34,23 +34,23 @@ export async function main(ns: NS) {
         count++;
       }
     }
-    ns.print('Checked ', count, ' contracts');
+    ns.print("Checked ", count, " contracts");
 
     if (runOnce) break;
   } while (await ns.sleep(1000 * 60 * 10)); // 10 min
 }
 
 function testSolver(ns: NS) {
-  const server = 'home';
+  const server = "home";
   let count = 0;
-  const contracts = ns.ls(server, '.cct');
+  const contracts = ns.ls(server, ".cct");
 
   // attempt solving contracts
   for (const cct of contracts) {
     solveContract(ns, cct, server);
     count++;
   }
-  ns.tprint('Checked ', count, ' contracts');
+  ns.tprint("Checked ", count, " contracts");
 }
 
 function solveContract(ns: NS, cct: string, host: string) {
