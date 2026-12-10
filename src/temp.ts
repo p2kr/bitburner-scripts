@@ -16,11 +16,11 @@ export async function main(ns: NS) {
   // getCodingContracts(ns);
   //
   // purchacse cloud
-  const purchaseSize = Math.pow(2, 15);
-  ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
-  for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-    ns.tprint(ns.cloud.purchaseServer("home", purchaseSize) || "No transaction #" + i);
-  }
+  // const purchaseSize = Math.pow(2, 15);
+  // ns.tprint(ns.format.number(ns.cloud.getServerCost(purchaseSize)));
+  // for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
+  //   ns.tprint(ns.cloud.purchaseServer("home", purchaseSize) || "No transaction #" + i);
+  // }
   //
   // Upgrade cloud
   // let totalCost = 0;
@@ -51,6 +51,7 @@ export async function main(ns: NS) {
   // repRequired(ns);
   // donationRequired(ns);
   // await gangFormRemTime(ns);
+  findBestExpTarget(ns);
 }
 
 function fastestHackTimeToMoney(ns: NS) {
@@ -240,4 +241,25 @@ async function gangFormRemTime(ns: NS) {
   const timeTo54k = reqKarma / karmaRate;
 
   ns.tprint(`Time to -54k karma: ${ns.format.time(timeTo54k)}`);
+}
+
+function findBestExpTarget(ns: NS) {
+  const servers = getAllServers(ns);
+
+  const player = ns.getPlayer();
+  const hackExp = [];
+  for (const host of servers) {
+    const details = ns.getServer(host);
+    const hackExpPerSec =
+      ns.formulas.hacking.hackExp(details, player) / (ns.formulas.hacking.growTime(details, player) / 1000);
+    hackExp.push({
+      server: host,
+      hackExpPerSec: ns.format.number(hackExpPerSec),
+      score: hackExpPerSec,
+    });
+  }
+  hackExp.sort((l, r) => r.score - l.score);
+
+  ns.tprint(JSON.stringify(hackExp[0], undefined, 2));
+  ns.alert(JSON.stringify(hackExp, undefined, 2));
 }

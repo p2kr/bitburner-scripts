@@ -18,13 +18,18 @@ export async function main(ns: NS) {
   const includeAllHosts = flags["all"] as boolean;
   const reservedHomeRam = flags["reserved"] as number;
 
-  // Exploit joesguns for max hacking XP
-  const target = "joesguns";
-
   const weakenRam = ns.getScriptRam(files.weaken);
   const growRam = ns.getScriptRam(files.grow);
 
+  let oldTarget = "";
   while (true) {
+    // Exploit joesguns for max hacking XP
+    const target = findBestTarget(ns); //"joesguns";
+    if (oldTarget != target) {
+      ns.tprint("Changing exp farm to ", target);
+      oldTarget = target;
+    }
+
     // Refresh hosts dynamically so newly rooted or purchased servers join automatically
     let hosts = includeAllHosts ? getAllServers(ns) : [];
     if (includePurchased) {
@@ -96,4 +101,21 @@ export async function main(ns: NS) {
     // Sleep briefly so completed single-shot workers free RAM for the next wave
     await ns.sleep(1000);
   }
+}
+
+function findBestTarget(ns: NS) {
+  const servers = getAllServers(ns);
+
+  const player = ns.getPlayer();
+  let maxHackExpPerSec = 0;
+  let bestServer = "joesguns";
+  for (const host of servers) {
+    const details = ns.getServer(host);
+    const hackExpPerSec = ns.formulas.hacking.hackExp(details, player) / ns.formulas.hacking.growTime(details, player);
+    if (hackExpPerSec > maxHackExpPerSec) {
+      maxHackExpPerSec = hackExpPerSec;
+      bestServer = host;
+    }
+  }
+  return bestServer;
 }

@@ -110,7 +110,7 @@ function assignMembers(ns: NS, territoryWinChance: number): void {
 
     if (workJobs > 0 && gangInfo.territory < 1 && members.length >= 12 && territoryWinChance < 0.95) {
       // support territory warfare if max team size, not at max territory yet and win chance not high enough yet
-      workJobs--;
+      // workJobs--;
       highestValueTask = "Territory Warfare";
     } else if (memberCombatStats(ns, member) < 50) {
       highestValueTask = "Train Combat";
@@ -177,7 +177,7 @@ function taskValue(ns: NS, gangInfo: GangGenInfo, member: string, task: GangTask
     moneyGain *= 0.75;
   }
 
-  const moneyLimit = (ns.args[0] as number) || 10e12; // 10t
+  const moneyLimit = (ns.args[0] as number) || 2e12; // 10e12; // 10t
   if (ns.getServerMoneyAvailable("home") > moneyLimit) {
     // if we got all augmentations, money from gangs is probably not relevant anymore; so focus on respect
     // set money gain at least to respect gain in case of low money gain tasks like terrorism
