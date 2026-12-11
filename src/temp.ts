@@ -17,7 +17,7 @@ export async function main(ns: NS) {
   // ns.tprint(getAllServers(ns, true))
   //
   // await xpTime(ns);
-  // repRequired(ns);
+  repRequired(ns);
   // donationRequired(ns);
   // await gangFormRemTime(ns);
   // findBestExpTarget(ns);

@@ -515,6 +515,7 @@ export async function main(ns: NS): Promise<void> {
   }
 
   if (args.stop) {
+    unwrapEventListeners();
     return;
   }
 
@@ -606,9 +607,9 @@ function getLines(elements: Iterable<Element>): string[] {
  * Reset the state after infiltration is done.
  */
 function endInfiltration(): void {
-  unwrapEventListeners();
   state.company = "";
   state.started = false;
+  state.game = {};
 }
 
 /**

@@ -1,8 +1,17 @@
-import { NS } from "@ns";
+import { getAllServers } from "@/utils/getAllServers";
+import { getNonBackdoored } from "@/utils/getNonBackdoored";
+import { AutocompleteData, NS } from "@ns";
 
-export async function main(ns: NS): Promise<void> {
-  if (ns.args.length === 1) {
-    const target = String(ns.args[0]);
+export async function main(ns: NS) {
+  let targets = new Set<string>();
+  if (!ns.args[0]) {
+    targets = getNonBackdoored(ns);
+  } else if (ns.args[0] === "all") {
+    targets = new Set(getAllServers(ns));
+  } else {
+    targets = new Set([ns.args[0] as string]);
+  }
+  for (const target of targets) {
     ns.print(`Searching network path to ${target}`);
 
     const networkPath = scanAll(ns, "home", target, ["home"]);
@@ -17,11 +26,9 @@ export async function main(ns: NS): Promise<void> {
         await ns.singularity.installBackdoor();
         ns.tprint(`Installed backdoor on ${server}`);
         ns.singularity.connect("home");
-        return;
+        break;
       }
     }
-  } else {
-    ns.tprint("Usage: specify target server like: run backdoor.js CSEC");
   }
 }
 
@@ -43,4 +50,8 @@ function scanAll(ns: NS, start: string, target: string, path: string[]): string[
     }
   }
   return null;
+}
+
+export function autocomplete(data: AutocompleteData) {
+  return ["all", ...data.servers];
 }

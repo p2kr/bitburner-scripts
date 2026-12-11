@@ -1,3 +1,4 @@
+import { killDuplicates } from "@/utils/killDuplicates";
 import { NS } from "@ns";
 
 const WORKER = "share.js";
@@ -8,6 +9,7 @@ const FLAGS = [
 ] as any;
 
 export async function main(ns: NS) {
+  killDuplicates(ns);
   const flags = ns.flags(FLAGS);
 
   ns.disableLog("ALL");

@@ -94,7 +94,7 @@ export async function main(ns: NS): Promise<void> {
 
   ns.disableLog("ALL");
   ns.clearLog();
-  ns.ui.openTail();
+  // ns.ui.openTail();
 
   ns.print("═".repeat(70));
   ns.print("ADVANCED STOCK TRADER - STARTING");

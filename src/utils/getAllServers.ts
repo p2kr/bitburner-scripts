@@ -2,6 +2,8 @@ import { NS } from "@ns";
 
 /** Breadth-first search across the entire network (except home and home-) */
 export function getAllServers(ns: NS, includePurchased = false): string[] {
+  ns.disableLog("scan");
+
   const visited = new Set<string>(["home"]);
   const queue = ["home"];
 
