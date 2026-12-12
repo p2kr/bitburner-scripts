@@ -1,7 +1,7 @@
 import { NS } from "@ns";
 import {
   accountsManager42,
-  bellCuore as bellaCuore,
+  bellaCuore,
   cloudblare,
   deskMemo31,
   freshInstall10,
@@ -20,7 +20,7 @@ const VERSION = 1;
 
 export async function main(ns: NS) {
   ns.atExit(() => exit(ns));
-  while (true) {
+  do {
     // Get a list of all darknet hostnames directly connected to the current server
     const nearbyServers = ns.dnet.probe();
 
@@ -48,7 +48,7 @@ export async function main(ns: NS) {
 
     if (ns.getHostname() == "home") {
       // This loops makes sure latest code is being run
-      await ns.sleep(5000);
+      await ns.dnet.nextMutation();
       continue;
     }
 
@@ -69,8 +69,8 @@ export async function main(ns: NS) {
     ns.dnet.unleashStormSeed();
     // await ns.dnet.promoteStock('MGCP')
 
-    await ns.sleep(1000);
-  }
+    await ns.dnet.nextMutation();
+  } while (true);
 }
 
 export async function serverSolver(ns: NS, hostname: string): Promise<boolean> {

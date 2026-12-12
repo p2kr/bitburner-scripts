@@ -113,7 +113,7 @@ export async function accountsManager42(ns: NS, hostname: string, details: Darkn
 }
 
 // BellaCuore - Roman to decimal
-export async function bellCuore(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
+export async function bellaCuore(ns: NS, hostname: string, details: DarknetServerDetails): Promise<boolean> {
   const roman = details.data;
 
   const romanValues = {

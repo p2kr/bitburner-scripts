@@ -20,7 +20,8 @@ export async function main(ns: NS): Promise<void> {
     if (city != "Sector-12") {
       ns.singularity.travelToCity("Sector-12");
     }
-    const next = targets.find(([skill]) => skills[skill] < minStats);
+
+    const next = targets.filter(([skill]) => skills[skill] < minStats).sort(([a], [b]) => skills[a] - skills[b])[0];
 
     if (!next) {
       ns.singularity.stopAction();
