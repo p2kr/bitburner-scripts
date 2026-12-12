@@ -16,7 +16,7 @@ const files = {
   solvers: "/dnet-scripts/solvers.js",
 } as const;
 
-const VERSION = 3;
+const VERSION = 1;
 
 export async function main(ns: NS) {
   ns.atExit(() => exit(ns));
