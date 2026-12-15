@@ -1,15 +1,8 @@
 import { NS } from "@ns";
 
-const FLAGS = [
-  ["ram", 15],
-  ["pow", true],
-] as any; // ram in GB
-
 export async function main(ns: NS) {
-  const flags = ns.flags(FLAGS);
-
-  const isPower = flags.pow as boolean;
-  let purchaseSize = isPower ? Math.pow(2, flags.ram) : (flags.ram as number);
+  let purchaseSize = Math.pow(2, (ns.args[0] as number) || 15);
+  // If money >= 20t, spend it all, costs $18.511t or $740.457b/u
   if (ns.getServerMoneyAvailable("home") >= 20e12) {
     purchaseSize = Math.pow(2, 20);
   }
