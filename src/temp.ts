@@ -1,5 +1,5 @@
 import { _ValueOf, CrimeEnumType, NS, AutocompleteData } from "@ns";
-import { table } from "./utils/common";
+import table from "./utils/table";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
 
@@ -46,8 +46,8 @@ class Commands {
       // const score = details.moneyMax || 0;
       res.push({
         hostName: details.hostname,
-        moneyMax: ns.format.number(details.moneyMax || 0),
-        moneyAvail: ns.format.number(details.moneyAvailable || 0),
+        moneyMax: ns.format.money(details.moneyMax || 0),
+        moneyAvail: ns.format.money(details.moneyAvailable || 0),
         hackTime: ns.format.time(hackTime),
         growTime: ns.format.time(growTime),
         weakenTime: ns.format.time(weakenTime),
@@ -61,8 +61,9 @@ class Commands {
       return b.score - a.score;
     });
 
-    ns.tprint(JSON.stringify(res[0], undefined, 2));
-    ns.alert(JSON.stringify(res, undefined, 2));
+    // format
+    res.forEach((v) => (v.score = ns.format.number(v.score) as any));
+    table(ns, res);
   }
 
   static donationRequired(ns: NS) {
@@ -147,8 +148,7 @@ class Commands {
       k.score = ns.format.number(k.score) as any;
     }
 
-    ns.tprint(JSON.stringify(resp[0], undefined, 2));
-    ns.alert(JSON.stringify(resp, undefined, 2));
+    table(ns, resp);
   }
 
   static async gangFormRemTime(ns: NS) {

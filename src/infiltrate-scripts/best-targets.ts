@@ -1,4 +1,4 @@
-import { table } from "@/utils/common";
+import table from "@/utils/table";
 import { AutocompleteData, InfiltrationReward, NS } from "@ns";
 
 export async function main(ns: NS) {

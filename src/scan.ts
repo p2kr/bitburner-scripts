@@ -1,4 +1,5 @@
 import { AutocompleteData, NS } from "@ns";
+import table from "./utils/table";
 
 export async function main(ns: NS) {
   const target = ns.args[0] as string;
@@ -28,7 +29,7 @@ export async function main(ns: NS) {
   for (const p of path) {
     cmd += `connect ${p}; `;
   }
-  ns.tprint(cmd);
+  ns.tprint("\n", cmd);
 
   const hasFormulas = ns.fileExists("Formulas.exe", "home");
 
@@ -62,7 +63,7 @@ export async function main(ns: NS) {
     res.ports = `${details.openPortCount || 0}/${details.numOpenPortsRequired || 0}`;
   }
 
-  ns.tprint(JSON.stringify(res, undefined, 2));
+  table(ns, res);
 }
 
 export function autocomplete(data: AutocompleteData) {
