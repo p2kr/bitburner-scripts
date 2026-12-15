@@ -232,11 +232,7 @@ class Commands {
         name: server,
         status,
         ports: isBackdoored ? `${reqPorts}` : `${openPorts} / ${reqPorts}`,
-        skill: isBackdoored
-          ? `${reqSkill}`
-          : skillGap > 0
-          ? `${playerHack} / ${reqSkill} (+${skillGap})`
-          : `${reqSkill} (OK)`,
+        skill: isBackdoored ? `${reqSkill}` : skillGap > 0 ? `${reqSkill} (+${skillGap})` : `${reqSkill} (OK)`,
         reqSkill,
       });
     }
@@ -250,15 +246,7 @@ class Commands {
   }
 
   static test(ns: NS) {
-    table(ns, [
-      {
-        id: 1,
-        name: "lisbon",
-      },
-      {
-        id: 2,
-        name: "jane",
-      },
-    ]);
+    const req = ns.singularity.getFactionInviteRequirements("The Syndicate");
+    ns.tprint(JSON.stringify(req, undefined, 2));
   }
 }

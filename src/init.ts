@@ -161,10 +161,11 @@ function launchScripts(ns: NS, reserved: number) {
 async function startBladeburner(ns: NS) {
   const player = ns.getPlayer();
   if (
-    player.skills.strength >= 100 &&
-    player.skills.defense >= 100 &&
-    player.skills.dexterity >= 100 &&
-    player.skills.agility >= 100 &&
+    ((player.skills.strength >= 100 &&
+      player.skills.defense >= 100 &&
+      player.skills.dexterity >= 100 &&
+      player.skills.agility >= 100) ||
+      ns.bladeburner.inBladeburner()) &&
     !ns.scriptRunning(SCRIPTS.bladeburner, "home")
   ) {
     const pid = ns.run(SCRIPTS.bladeburner, {

@@ -41,7 +41,7 @@ export default function table(
 
   const shouldTranspose = transpose ?? isSingle;
   const cols = shouldTranspose
-    ? ["Property", ...(rows.length === 1 ? ["Value"] : rows.map((_, i) => `#${i + 1}`))]
+    ? ["Key", ...(rows.length === 1 ? ["Value"] : rows.map((_, i) => `#${i + 1}`))]
     : headers;
   const matrix = shouldTranspose
     ? headers.map((h) => [h, ...rows.map((r) => formatCell(r[h]))])

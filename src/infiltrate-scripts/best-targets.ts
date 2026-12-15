@@ -3,7 +3,7 @@ import { AutocompleteData, InfiltrationReward, NS } from "@ns";
 
 export async function main(ns: NS) {
   const sortBy = (ns.args[0] as keyof InfiltrationReward) || "tradeRep";
-  const maxDiff = (ns.args[1] as number) || 3;
+  const maxDiff = typeof sortBy === "number" ? sortBy : (ns.args[1] as number) || 3.5;
   bestInfiltrationTargets(ns, sortBy, maxDiff);
 }
 
@@ -12,7 +12,7 @@ export function autocomplete(_data: AutocompleteData, args: string[]) {
   return args.length <= 1 ? [...SORT_KEYS] : [];
 }
 
-function bestInfiltrationTargets(ns: NS, sort: keyof InfiltrationReward, maxDifficulty = 3) {
+function bestInfiltrationTargets(ns: NS, sort: keyof InfiltrationReward, maxDifficulty: number) {
   const locations = ns.infiltration.getPossibleLocations();
   const res = [];
 
@@ -20,11 +20,11 @@ function bestInfiltrationTargets(ns: NS, sort: keyof InfiltrationReward, maxDiff
     const details = ns.infiltration.getInfiltration(loc.name);
     if (details.difficulty > maxDifficulty) continue;
 
+    // Defaults to rep/lvl
     if (!Object.hasOwn(details.reward, sort)) {
       sort = "tradeRep";
     }
 
-    // Defaults to rep/lvl
     const score = details.reward[sort] / details.maxClearanceLevel;
 
     res.push({ score, ...details });
