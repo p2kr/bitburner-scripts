@@ -9,8 +9,6 @@ const FLAGS = [
 ] as any;
 
 export async function main(ns: NS) {
-  killDuplicates(ns);
-
   const flags = ns.flags(FLAGS);
 
   const isTest = flags.test as boolean;
@@ -20,6 +18,8 @@ export async function main(ns: NS) {
     testSolver(ns);
     return;
   }
+
+  if (!runOnce) killDuplicates(ns);
 
   do {
     const servers = getAllServers(ns);
