@@ -32,8 +32,14 @@ export const SCRIPTS = {
 } as const satisfies Record<string, `${string}.js`>;
 
 export async function main(ns: NS) {
-  ns.disableLog("scan");
-  ns.disableLog("getServerMoneyAvailable");
+  ns.disableLog("ALL");
+
+  // Abort if not home
+  if (ns.getHostname() != "home") {
+    return ns.tprint("ERROR: Running outside home");
+  }
+
+  killDuplicates(ns);
 
   const flags = ns.flags(FLAGS);
 
@@ -42,30 +48,44 @@ export async function main(ns: NS) {
   const autoKill = flags.auto as boolean;
 
   if (ns.getServerMaxRam("home") < 256) {
-    reserved = 15;
+    reserved = Math.min(reserved, 15);
   }
 
-  killDuplicates(ns);
-
-  // Abort if not home
-  if (ns.getHostname() != "home") {
-    return ns.tprint("ERROR: Running outside home");
-  }
+  ns.print(
+    `INFO: Orchestrator started | once=${once} | auto=${autoKill} | reserved=${reserved}GB | homeMaxRam=${ns.format.ram(
+      ns.getServerMaxRam("home"),
+    )}`,
+  );
 
   do {
-    handleWork(ns);
-    buyPrograms(ns);
-    upgradeHomeServer(ns);
+    await runAndWait(ns, SCRIPTS.work);
+    await runAndWait(ns, SCRIPTS.program);
+    await runAndWait(ns, SCRIPTS.ram);
+    await runAndWait(ns, SCRIPTS.backdoor);
+    await runAndWait(ns, SCRIPTS.faction);
+
+    await startBladeburner(ns);
     launchScripts(ns, reserved);
-    backdoorFactions(ns);
-    joinFactions(ns);
-    startBladeburner(ns);
 
     // If has all usefulPrograms and auto; kill.
     if (autoKill && usefulPrograms.every((v) => ns.fileExists(v))) {
+      ns.print("SUCCESS: All useful programs unlocked (--auto). Shutting down.");
       break;
     }
   } while (!once && (await ns.sleep(5000)));
+}
+
+function launchDaemon(ns: NS, script: string, label: string) {
+  const pid = ns.run(script);
+  if (pid > 0) {
+    ns.print(`SUCCESS: Launched ${label} (${script}, PID ${pid})`);
+  } else {
+    ns.print(
+      `WARN: Failed to launch ${label} (${script}) — insufficient RAM (${ns.format.ram(
+        ns.getScriptRam(script, "home"),
+      )} needed)`,
+    );
+  }
 }
 
 function launchScripts(ns: NS, reserved: number) {
@@ -74,11 +94,11 @@ function launchScripts(ns: NS, reserved: number) {
 
   // 1. Background daemons (launch before hacking scripts consume remaining RAM)
   if (isDarknetUnlocked && !ns.scriptRunning(SCRIPTS.worm, "home")) {
-    ns.run(SCRIPTS.worm);
+    launchDaemon(ns, SCRIPTS.worm, "Darknet Worm");
   }
 
   if (!ns.scriptRunning(SCRIPTS.cct, "home")) {
-    ns.run(SCRIPTS.cct);
+    launchDaemon(ns, SCRIPTS.cct, "CCT Solver");
   }
 
   const hasSuffBalance = ns.getServerMoneyAvailable("home") >= 10e9;
@@ -86,11 +106,11 @@ function launchScripts(ns: NS, reserved: number) {
     ns.stock.hasWseAccount() && ns.stock.hasTixApiAccess() && ns.stock.has4SData() && ns.stock.has4SDataTixApi();
 
   if (hasStocksApiAccess && hasSuffBalance && !ns.scriptRunning(SCRIPTS.stocks, "home")) {
-    ns.run(SCRIPTS.stocks);
+    launchDaemon(ns, SCRIPTS.stocks, "Stock Trader");
   }
 
   if (ns.gang.inGang() && !ns.scriptRunning(SCRIPTS.gang, "home")) {
-    ns.run(SCRIPTS.gang);
+    launchDaemon(ns, SCRIPTS.gang, "Gang Manager");
   }
 
   // 2. Select single active exploit tier
@@ -113,58 +133,67 @@ function launchScripts(ns: NS, reserved: number) {
       0,
     );
     const freeRam = homeMaxRam - ns.getServerUsedRam("home") + freedRam;
+    const neededRam = ns.getScriptRam(targetExploit, "home");
 
-    if (freeRam >= ns.getScriptRam(targetExploit, "home")) {
+    if (freeRam >= neededRam) {
       for (const oldScript of otherExploits) {
-        ns.scriptKill(oldScript, "home");
+        if (ns.scriptRunning(oldScript, "home")) {
+          ns.print(`INFO: Stopping ${oldScript} to switch to ${targetExploit}`);
+          ns.scriptKill(oldScript, "home");
+        }
       }
-      ns.run(targetExploit, 1, ...targetArgs);
+      const pid = ns.run(targetExploit, 1, ...targetArgs);
+      if (pid > 0) {
+        ns.print(`SUCCESS: Launched exploit ${targetExploit} (PID ${pid}) args=[${targetArgs.join(" ")}]`);
+      } else {
+        ns.print(`ERROR: Failed to start ${targetExploit} despite free RAM check`);
+      }
+    } else {
+      ns.print(
+        `WARN: Waiting for RAM to launch ${targetExploit} (free: ${ns.format.ram(freeRam)}, needed: ${ns.format.ram(
+          neededRam,
+        )})`,
+      );
     }
   }
 }
 
-function backdoorFactions(ns: NS) {
-  ns.run(SCRIPTS.backdoor, {
-    preventDuplicates: true,
-  });
-}
-
-function joinFactions(ns: NS) {
-  ns.run(SCRIPTS.faction, {
-    preventDuplicates: true,
-  });
-}
-
-function startBladeburner(ns: NS) {
+async function startBladeburner(ns: NS) {
   const player = ns.getPlayer();
   if (
     player.skills.strength >= 100 &&
     player.skills.defense >= 100 &&
     player.skills.dexterity >= 100 &&
     player.skills.agility >= 100 &&
-    !ns.bladeburner.inBladeburner() &&
     !ns.scriptRunning(SCRIPTS.bladeburner, "home")
   ) {
-    ns.run(SCRIPTS.bladeburner, {
+    const pid = ns.run(SCRIPTS.bladeburner, {
       preventDuplicates: true,
     });
+    if (pid > 0) {
+      ns.print(`SUCCESS: Launched Bladeburner (${SCRIPTS.bladeburner}, PID ${pid})`);
+    } else {
+      ns.print(`WARN: Failed to launch Bladeburner (${SCRIPTS.bladeburner}) — insufficient RAM`);
+    }
   }
 }
 
-function handleWork(ns: NS) {
-  ns.run(SCRIPTS.work, {
-    preventDuplicates: true,
-  });
-}
+async function runAndWait(ns: NS, script: string, maxPolls = 100) {
+  const pid = ns.run(script, { preventDuplicates: true });
+  if (pid <= 0) {
+    if (!ns.scriptRunning(script, "home")) {
+      ns.print(
+        `WARN: Could not run ${script} — insufficient RAM (${ns.format.ram(ns.getScriptRam(script, "home"))} needed)`,
+      );
+    }
+    return;
+  }
 
-function buyPrograms(ns: NS): void {
-  ns.run(SCRIPTS.program, {
-    preventDuplicates: true,
-  });
-}
+  for (let i = 0; i < maxPolls && ns.isRunning(pid); i++) {
+    await ns.sleep(100);
+  }
 
-function upgradeHomeServer(ns: NS) {
-  ns.run(SCRIPTS.ram, {
-    preventDuplicates: true,
-  });
+  if (ns.isRunning(pid)) {
+    ns.print(`WARN: ${script} (PID ${pid}) timed out after ${(maxPolls * 100) / 1000}s; continuing loop`);
+  }
 }
