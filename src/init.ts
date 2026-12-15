@@ -1,5 +1,5 @@
-import { FactionName, NS, ProgramName } from "@ns";
-import { getNonBackdoored } from "./utils/getNonBackdoored";
+import { NS, _ValueOf } from "@ns";
+import { usefulPrograms } from "./singularity/programs";
 import { killDuplicates } from "./utils/killDuplicates";
 
 const FLAGS = [
@@ -7,6 +7,29 @@ const FLAGS = [
   ["auto", false], // shutdown when all programs are unlocked.
   ["reserved", 50],
 ] as any;
+
+type DuplicateOf<T extends Record<string, string>> = _ValueOf<{
+  [K in keyof T]: T[K] extends _ValueOf<Omit<T, K>> ? `Duplicate path: ${T[K]}` : never;
+}>;
+
+// Fails compile-time check if any two entries have the same path
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const _uniqueScripts: [DuplicateOf<typeof SCRIPTS>] extends [never] ? true : DuplicateOf<typeof SCRIPTS> = true;
+
+export const SCRIPTS = {
+  earlyExploit: "/hack-scripts/early-exploit.js",
+  midExploit: "/hack-scripts/mid-exploit.js",
+  worm: "/dnet-scripts/worm.js",
+  cct: "/cct-scripts/cct.js",
+  stocks: "/stocks-scripts/stock-trader.js",
+  gang: "/gang-scripts/auto-manage-gang.js",
+  backdoor: "/singularity/backdoor.js",
+  faction: "/singularity/faction.js",
+  ram: "/singularity/ram.js",
+  program: "/singularity/programs.js",
+  work: "/singularity/work.js",
+  bladeburner: "/bladeburners/bladeburner.js",
+} as const satisfies Record<string, `${string}.js`>;
 
 export async function main(ns: NS) {
   ns.disableLog("scan");
@@ -18,7 +41,7 @@ export async function main(ns: NS) {
   let reserved = flags.reserved as number;
   const autoKill = flags.auto as boolean;
 
-  if (ns.getServerMaxRam("home") <= 100) {
+  if (ns.getServerMaxRam("home") < 256) {
     reserved = 15;
   }
 
@@ -34,8 +57,9 @@ export async function main(ns: NS) {
     buyPrograms(ns);
     upgradeHomeServer(ns);
     launchScripts(ns, reserved);
-    await backdoorFactions(ns);
+    backdoorFactions(ns);
     joinFactions(ns);
+    startBladeburner(ns);
 
     // If has all usefulPrograms and auto; kill.
     if (autoKill && usefulPrograms.every((v) => ns.fileExists(v))) {
@@ -44,122 +68,46 @@ export async function main(ns: NS) {
   } while (!once && (await ns.sleep(5000)));
 }
 
-function handleWork(ns: NS) {
-  const currWork = ns.singularity.getCurrentWork();
-  if (currWork !== null && currWork.type !== "CRIME") return;
-  if (ns.bladeburner.getCurrentAction() != null) return;
-
-  const crimeType = currWork?.crimeType;
-  const targetCrime = ns.singularity.getCrimeChance("Homicide") >= 1 ? "Homicide" : "Mug";
-
-  if (crimeType !== targetCrime) {
-    ns.singularity.commitCrime(targetCrime, false);
-  }
-}
-
-const usefulPrograms: ProgramName[] = [
-  "BruteSSH.exe",
-  "FTPCrack.exe",
-  "relaySMTP.exe",
-  "HTTPWorm.exe",
-  "DarkscapeNavigator.exe",
-  "SQLInject.exe",
-  "Formulas.exe",
-];
-
-function buyPrograms(ns: NS): void {
-  // 1. Buy TOR router first; skip darkweb loop until we actually own TOR
-  if (ns.hasTorRouter() || ns.singularity.purchaseTor()) {
-    for (const prog of usefulPrograms) {
-      if (ns.fileExists(prog, "home")) continue;
-
-      const cost = ns.singularity.getDarkwebProgramCost(prog);
-      if (cost > 0 && ns.getServerMoneyAvailable("home") >= cost) {
-        ns.singularity.purchaseProgram(prog);
-      }
-    }
-  }
-
-  // 2. Buy Stock Market access in logical dependency & utility order:
-  //    WSE Account ($200m) -> TIX API ($5b) -> 4S Market Data ($1b) -> 4S TIX API ($25b)
-  if (!ns.stock.hasWseAccount()) {
-    ns.stock.purchaseWseAccount();
-  }
-  if (ns.stock.hasWseAccount()) {
-    if (!ns.stock.hasTixApiAccess()) {
-      ns.stock.purchaseTixApi();
-    }
-    if (!ns.stock.has4SData()) {
-      ns.stock.purchase4SMarketData();
-    }
-    if (ns.stock.hasTixApiAccess() && ns.stock.has4SData() && !ns.stock.has4SDataTixApi()) {
-      ns.stock.purchase4SMarketDataTixApi();
-    }
-  }
-}
-
-function upgradeHomeServer(ns: NS) {
-  const ratio = 0.5;
-  if (ns.singularity.getUpgradeHomeRamCost() <= ns.getServerMoneyAvailable("home") * ratio) {
-    ns.singularity.upgradeHomeRam();
-  }
-  if (ns.singularity.getUpgradeHomeCoresCost() <= ns.getServerMoneyAvailable("home") * ratio) {
-    ns.singularity.upgradeHomeCores();
-  }
-}
-
 function launchScripts(ns: NS, reserved: number) {
   const hasFormulas = ns.fileExists("Formulas.exe");
   const isDarknetUnlocked = ns.fileExists("DarkscapeNavigator.exe");
 
-  const programs: ProgramName[] = ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe"];
-  const hasAllPortPrograms = programs.every((prog) => ns.fileExists(prog));
-
-  const earlyExploitScript = "/hack-scripts/early-exploit.js";
-  const midExploitScript = "/hack-scripts/mid-exploit.js";
-  const lateExploitScript = "/hack-scripts/late-exploit.js";
-  const wormScript = "/dnet-scripts/worm.js";
-  const cctScript = "/cct-scripts/cct.js";
-  const stocksScript = "/stocks-scripts/stock-trader.js";
-  const gangScript = "/gang-scripts/auto-manage-gang.js";
-
   // 1. Background daemons (launch before hacking scripts consume remaining RAM)
-  if (isDarknetUnlocked && !ns.scriptRunning(wormScript, "home")) {
-    ns.run(wormScript);
+  if (isDarknetUnlocked && !ns.scriptRunning(SCRIPTS.worm, "home")) {
+    ns.run(SCRIPTS.worm);
   }
 
-  if (!ns.scriptRunning(cctScript, "home")) {
-    ns.run(cctScript);
+  if (!ns.scriptRunning(SCRIPTS.cct, "home")) {
+    ns.run(SCRIPTS.cct);
   }
 
-  const hasSuffBalance = ns.getServerMoneyAvailable("home") >= 50e9;
+  const hasSuffBalance = ns.getServerMoneyAvailable("home") >= 10e9;
   const hasStocksApiAccess =
     ns.stock.hasWseAccount() && ns.stock.hasTixApiAccess() && ns.stock.has4SData() && ns.stock.has4SDataTixApi();
 
-  if (hasStocksApiAccess && hasSuffBalance && !ns.scriptRunning(stocksScript, "home")) {
-    ns.run(stocksScript);
+  if (hasStocksApiAccess && hasSuffBalance && !ns.scriptRunning(SCRIPTS.stocks, "home")) {
+    ns.run(SCRIPTS.stocks);
   }
 
-  if (ns.gang.inGang() && !ns.scriptRunning(gangScript)) {
-    ns.run(gangScript);
+  if (ns.gang.inGang() && !ns.scriptRunning(SCRIPTS.gang, "home")) {
+    ns.run(SCRIPTS.gang);
   }
 
   // 2. Select single active exploit tier
   const homeMaxRam = ns.getServerMaxRam("home");
-  // const canRunLate = hasFormulas && hasAllPortPrograms && homeMaxRam >= 1024; // adjust RAM gate to match late-exploit's minimum
-  const canRunLate = false;
-  let targetExploit = earlyExploitScript;
+  const canRunEarly = homeMaxRam < 128;
+  let targetExploit: string = SCRIPTS.earlyExploit;
   let targetArgs: (string | number)[] = ["--home", "--reserved", reserved];
 
-  if (canRunLate) {
-    targetExploit = lateExploitScript;
+  if (canRunEarly) {
+    targetExploit = SCRIPTS.earlyExploit;
     targetArgs = [];
   } else if (hasFormulas) {
-    targetExploit = midExploitScript;
+    targetExploit = SCRIPTS.midExploit;
   }
 
   if (!ns.scriptRunning(targetExploit, "home")) {
-    const otherExploits = [earlyExploitScript, midExploitScript, lateExploitScript].filter((s) => s !== targetExploit);
+    const otherExploits = [SCRIPTS.earlyExploit, SCRIPTS.midExploit].filter((s) => s !== targetExploit);
     const freedRam = otherExploits.reduce(
       (sum, s) => sum + (ns.scriptRunning(s, "home") ? ns.getScriptRam(s, "home") : 0),
       0,
@@ -175,51 +123,48 @@ function launchScripts(ns: NS, reserved: number) {
   }
 }
 
-async function backdoorFactions(ns: NS) {
-  const servers = getNonBackdoored(ns);
-  if (servers.size == 0) return;
-
-  for (const host of servers) {
-    const queue: string[][] = [["home"]];
-    const visited = new Set<string>(["home"]);
-
-    let path: string[] = [];
-
-    while (queue.length > 0) {
-      path = queue.shift() || [];
-      const current = path[path.length - 1];
-
-      if (current === host) {
-        break;
-      }
-
-      for (const neighbor of ns.scan(current)) {
-        if (!visited.has(neighbor)) {
-          visited.add(neighbor);
-          queue.push([...path, neighbor]);
-        }
-      }
-    }
-    if (path[path.length - 1] !== host) continue;
-    for (const p of path) {
-      ns.singularity.connect(p);
-    }
-    await ns.singularity.installBackdoor();
-    ns.singularity.connect("home"); // Return home
-  }
+function backdoorFactions(ns: NS) {
+  ns.run(SCRIPTS.backdoor, {
+    preventDuplicates: true,
+  });
 }
 
 function joinFactions(ns: NS) {
-  const CITY_FACTIONS: Set<FactionName> = new Set([
-    "Sector-12",
-    "Aevum",
-    "Volhaven",
-    "Chongqing",
-    "New Tokyo",
-    "Ishima",
-  ]);
-  for (const faction of ns.singularity.checkFactionInvitations()) {
-    if (CITY_FACTIONS.has(faction)) continue;
-    ns.singularity.joinFaction(faction);
+  ns.run(SCRIPTS.faction, {
+    preventDuplicates: true,
+  });
+}
+
+function startBladeburner(ns: NS) {
+  const player = ns.getPlayer();
+  if (
+    player.skills.strength >= 100 &&
+    player.skills.defense >= 100 &&
+    player.skills.dexterity >= 100 &&
+    player.skills.agility >= 100 &&
+    !ns.bladeburner.inBladeburner() &&
+    !ns.scriptRunning(SCRIPTS.bladeburner, "home")
+  ) {
+    ns.run(SCRIPTS.bladeburner, {
+      preventDuplicates: true,
+    });
   }
+}
+
+function handleWork(ns: NS) {
+  ns.run(SCRIPTS.work, {
+    preventDuplicates: true,
+  });
+}
+
+function buyPrograms(ns: NS): void {
+  ns.run(SCRIPTS.program, {
+    preventDuplicates: true,
+  });
+}
+
+function upgradeHomeServer(ns: NS) {
+  ns.run(SCRIPTS.ram, {
+    preventDuplicates: true,
+  });
 }

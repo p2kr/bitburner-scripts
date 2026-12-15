@@ -1,3 +1,4 @@
+import { killDuplicates } from "@/utils/killDuplicates";
 import { AutocompleteData, BladeburnerCurAction, NS, Player, ResetInfo, ScriptArg } from "@ns";
 import {
   ArgSchemaEntry,
@@ -76,6 +77,8 @@ export function autocomplete(data: AutocompleteData, _args: string[]): string[] 
 }
 
 export async function main(ns: NS): Promise<void> {
+  killDuplicates(ns);
+
   const runOptions = getConfiguration(ns, argsSchema);
   if (!runOptions || (await instanceCount(ns)) > 1) return; // Prevent multiple instances of this script from being started, even with different args.
   options = runOptions; // We don't set the global "options" until we're sure this is the only running instance
@@ -86,8 +89,8 @@ export async function main(ns: NS): Promise<void> {
 
   // Ensure we have access to bladeburner (unlocked in BN6, BN7, or with SF7)
   ownedSourceFiles = await getActiveSourceFiles(ns);
-  if (!(7 in ownedSourceFiles) && resetInfo.currentNode !== 6) {
-    log(ns, "ERROR: You have not yet unlocked the bladeburner API (need SF7, BN6, or BN7)", true, "error");
+  if (!ns.bladeburner.inBladeburner()) {
+    log(ns, "ERROR: You have not yet unlocked the bladeburner", true, "error");
     return;
   }
   if (resetInfo.currentNode === 8) {

@@ -1,6 +1,9 @@
+import { killDuplicates } from "@/utils/killDuplicates";
 import { GymLocationName, GymType, NS } from "@ns";
 
 export async function main(ns: NS): Promise<void> {
+  killDuplicates(ns);
+
   const minStats = (ns.args[0] as number) || 100;
   const gym: GymLocationName = "Powerhouse Gym";
 
