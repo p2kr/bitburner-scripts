@@ -1,32 +1,53 @@
-import { NS } from "@ns";
+import { table } from "@/utils/common";
+import { AutocompleteData, InfiltrationReward, NS } from "@ns";
 
 export async function main(ns: NS) {
-  bestInfiltrationTargets(ns);
+  const sortBy = (ns.args[0] as keyof InfiltrationReward) || "tradeRep";
+  const maxDiff = (ns.args[1] as number) || 3;
+  bestInfiltrationTargets(ns, sortBy, maxDiff);
 }
 
-function bestInfiltrationTargets(ns: NS) {
+export function autocomplete(_data: AutocompleteData, args: string[]) {
+  const SORT_KEYS = ["tradeRep", "SoARep", "sellCash"] satisfies (keyof InfiltrationReward)[];
+  return args.length <= 1 ? [...SORT_KEYS] : [];
+}
+
+function bestInfiltrationTargets(ns: NS, sort: keyof InfiltrationReward, maxDifficulty = 3) {
   const locations = ns.infiltration.getPossibleLocations();
   const res = [];
+
   for (const loc of locations) {
     const details = ns.infiltration.getInfiltration(loc.name);
+    if (details.difficulty > maxDifficulty) continue;
 
-    if (details.difficulty > 3) continue;
+    if (!Object.hasOwn(details.reward, sort)) {
+      sort = "tradeRep";
+    }
 
-    // Filter out impossible
-    let score = 0;
+    // Defaults to rep/lvl
+    const score = details.reward[sort] / details.maxClearanceLevel;
 
-    score += details.reward.tradeRep;
-
-    res.push({
-      score: score,
-      ...details,
-    });
+    res.push({ score, ...details });
   }
-  // sort
-  res.sort((a, b) => {
-    return b.score - a.score;
-  });
 
-  ns.tprint(JSON.stringify(res[0], undefined, 2));
-  ns.alert(JSON.stringify(res, undefined, 2));
+  if (res.length === 0) {
+    ns.tprint(`No infiltration targets found with difficulty <= ${maxDifficulty}.`);
+    return;
+  }
+
+  res.sort((a, b) => b.score - a.score);
+
+  const rows = res.map(({ location, reward, score, difficulty, maxClearanceLevel, startingSecurityLevel }) => ({
+    name: location.name,
+    city: location.city,
+    [`${sort}/lvl`]: ns.format.number(score),
+    tradeRep: ns.format.number(reward.tradeRep),
+    sellCash: ns.format.money(reward.sellCash),
+    SoARep: ns.format.number(reward.SoARep),
+    difficulty: difficulty.toFixed(2),
+    levels: maxClearanceLevel,
+    security: startingSecurityLevel.toFixed(2),
+  }));
+
+  table(ns, rows, `desc ${sort}/lvl`);
 }

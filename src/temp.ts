@@ -1,5 +1,5 @@
 import { _ValueOf, CrimeEnumType, NS, AutocompleteData } from "@ns";
-import { log } from "./utils/common";
+import { table } from "./utils/common";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
 
@@ -245,12 +245,12 @@ class Commands {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const rows = out.map(({ reqSkill, ...row }) => row);
 
-    log(ns, rows);
+    table(ns, rows);
     return rows;
   }
 
   static test(ns: NS) {
-    log(ns, [
+    table(ns, [
       {
         id: 1,
         name: "lisbon",
