@@ -1,4 +1,5 @@
 import { NS } from "@ns";
+import asciiTable from "@/vendor/ascii-table3";
 
 /**
  *
@@ -10,4 +11,14 @@ export function isFullSingularityAvailable(ns: NS) {
     return true;
   }
   return false;
+}
+
+export function log(ns: NS, data: object[], terminal = true) {
+  const headers = Object.keys(data[0]);
+  const rows = data.map((obj) => Object.values(obj));
+
+  const table = new asciiTable.AsciiTable3().setHeading(...headers).addRowMatrix(rows);
+
+  if (terminal) ns.tprint("\n", table.toString());
+  ns.print(table.toString());
 }

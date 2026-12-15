@@ -1,6 +1,7 @@
 import { _ValueOf, CrimeEnumType, NS, AutocompleteData } from "@ns";
+import { log } from "./utils/common";
 import { getAllServers } from "./utils/getAllServers";
-import { getNonBackdoored } from "./utils/getNonBackdoored";
+import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
 
 export async function main(ns: NS) {
   const cmd = String(ns.args.shift());
@@ -25,11 +26,6 @@ export function autocomplete(_data: AutocompleteData, args: string[]): string[] 
 }
 
 class Commands {
-  static getNotBackdoored(ns: NS) {
-    const svr = getNonBackdoored(ns);
-    ns.tprint(JSON.stringify([...svr], null, 2));
-  }
-
   static fastestHackTimeToMoney(ns: NS) {
     const flags = ns.flags([["B", false]]);
 
@@ -206,5 +202,63 @@ class Commands {
   static getNoOfPeopleKilled(ns: NS) {
     const player = ns.getPlayer();
     ns.tprint("no of people killed: ", player.numPeopleKilled);
+  }
+
+  static getBackdoorable(ns: NS) {
+    const playerHack = ns.getHackingLevel();
+    const out = [];
+
+    for (const server of BACKDOOR_SERVERS) {
+      if (!ns.serverExists(server)) continue;
+
+      const details = ns.getServer(server);
+      const isBackdoored = Boolean(details.backdoorInstalled);
+      const reqPorts = details.numOpenPortsRequired ?? 0;
+      const openPorts = details.openPortCount ?? 0;
+      const reqSkill = details.requiredHackingSkill ?? 0;
+      const skillGap = reqSkill - playerHack;
+
+      const status = isBackdoored
+        ? "DONE"
+        : !details.hasAdminRights
+        ? openPorts >= reqPorts
+          ? "NEED NUKE"
+          : "LOCKED"
+        : skillGap > 0
+        ? "LOW SKILL"
+        : "READY";
+
+      out.push({
+        name: server,
+        status,
+        ports: isBackdoored ? `${reqPorts}` : `${openPorts} / ${reqPorts}`,
+        skill: isBackdoored
+          ? `${reqSkill}`
+          : skillGap > 0
+          ? `${playerHack} / ${reqSkill} (+${skillGap})`
+          : `${reqSkill} (OK)`,
+        reqSkill,
+      });
+    }
+
+    out.sort((a, b) => a.reqSkill - b.reqSkill);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const rows = out.map(({ reqSkill, ...row }) => row);
+
+    log(ns, rows);
+    return rows;
+  }
+
+  static test(ns: NS) {
+    log(ns, [
+      {
+        id: 1,
+        name: "lisbon",
+      },
+      {
+        id: 2,
+        name: "jane",
+      },
+    ]);
   }
 }

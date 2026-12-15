@@ -1,6 +1,6 @@
 import { NS } from "@ns";
 
-const BACKDOOR_SERVERS = new Set([
+export const BACKDOOR_SERVERS = new Set([
   "CSEC",
   "I.I.I.I",
   "avmnite-02h",
