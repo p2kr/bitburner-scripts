@@ -1,3 +1,4 @@
+import table from "@/utils/table";
 import { NS } from "@ns";
 
 export async function main(ns: NS) {
@@ -22,8 +23,9 @@ function cloudInfo(ns: NS) {
       upgradeSize: ns.format.ram(size * 2),
     });
   }
-  ns.tprint(JSON.stringify(res, undefined, 2));
-  ns.tprint("pserv count = ", servers.length, "/", maxServers);
+  table(ns, res, {
+    title: `pserv count = ${servers.length} / ${maxServers}`,
+  });
 }
 
 function upgrade(ns: NS, server: string) {

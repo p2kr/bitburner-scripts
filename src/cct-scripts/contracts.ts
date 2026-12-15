@@ -1,4 +1,5 @@
 import { getAllServers } from "@/utils/getAllServers";
+import table from "@/utils/table";
 import { NS } from "@ns";
 
 export async function main(ns: NS) {
@@ -30,5 +31,5 @@ export function getCodingContracts(ns: NS): void {
   // Sort by total count descending
   const sorted = Object.fromEntries(Object.entries(byType).sort(([, a], [, b]) => b[0] - a[0]));
 
-  ns.tprint(JSON.stringify(sorted, null, 2));
+  table(ns, sorted);
 }

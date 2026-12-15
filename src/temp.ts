@@ -189,14 +189,14 @@ class Commands {
         ns.formulas.hacking.hackExp(details, player) / (ns.formulas.hacking.growTime(details, player) / 1000);
       hackExp.push({
         server: host,
-        hackExpPerSec: ns.format.number(hackExpPerSec),
         score: hackExpPerSec,
       });
     }
     hackExp.sort((l, r) => r.score - l.score);
 
-    ns.tprint(JSON.stringify(hackExp[0], undefined, 2));
-    ns.alert(JSON.stringify(hackExp, undefined, 2));
+    hackExp.forEach((v) => (v.score = ns.format.number(v.score) as any));
+
+    table(ns, hackExp);
   }
 
   static getNoOfPeopleKilled(ns: NS) {
