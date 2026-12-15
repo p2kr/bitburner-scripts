@@ -61,8 +61,8 @@ const argsSchema: ArgSchemaEntry[] = [
   ["toast-operations", false], // Set to true to toast each time we switch operations
   ["toast-relocations", false], // Set to true to toast each time we change cities
   ["low-stamina-pct", 0.5], // Switch to no-stamina actions when we drop below this stamina percent
-  ["high-stamina-pct", 0.6], // Switch back to stamina-consuming actions when we rise above this stamina percent
-  ["training-limit", 50], // Don't bother training more than this many times, since Training is slow and earns no rank
+  ["high-stamina-pct", 0.85], // Switch back to stamina-consuming actions when we rise above this stamina percent
+  ["training-limit", 25], // Don't bother training more than this many times, since Training is slow and earns no rank
   ["update-interval", 2000], // How often to refresh bladeburner status
   ["ignore-busy-status", false], // If set to true, we will attempt to do bladeburner tasks even if we are currently busy and don't have The Blade's Simulacrum
   ["allow-raiding-highest-pop-city", false], // Set to true, we will allow Raid to be used even in our highest-population city (disabled by default)

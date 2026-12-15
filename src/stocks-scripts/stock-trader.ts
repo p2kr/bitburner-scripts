@@ -33,6 +33,12 @@ function formatMoney(ns: NS, value: number, format: string): string {
 export async function main(ns: NS): Promise<void> {
   killDuplicates(ns);
 
+  const hudElement = initializeHud();
+  ns.atExit(() => {
+    const parent = hudElement?.parentElement?.parentElement;
+    parent?.parentElement?.removeChild(parent);
+  });
+
   // Validate API access
   if (!ns.stock.hasWseAccount() || !ns.stock.hasTixApiAccess()) {
     ns.tprint("ERROR: You need TIX API Access! ($5 billion from WSE)");
@@ -229,7 +235,7 @@ export async function main(ns: NS): Promise<void> {
     }
 
     // Second pass: Look for new entry opportunities
-    const portfolioValue = calculatePortfolioValue(ns);
+    const portfolioValue = calculatePortfolioValue(ns, hudElement);
     let availableCash = ns.getServerMoneyAvailable("home");
     const currentTotalCapital = portfolioValue + availableCash;
     const maxPositionValue = currentTotalCapital * MAX_POSITION_SIZE;
@@ -343,7 +349,7 @@ export async function main(ns: NS): Promise<void> {
   }
 }
 
-function calculatePortfolioValue(ns: NS): number {
+function calculatePortfolioValue(ns: NS, hudElement: HTMLElement | null): number {
   const symbols = ns.stock.getSymbols();
   let totalValue = 0;
 
@@ -359,6 +365,8 @@ function calculatePortfolioValue(ns: NS): number {
       totalValue += shortShares * askPrice;
     }
   }
+
+  if (hudElement) hudElement.innerText = ns.format.money(totalValue);
 
   return totalValue;
 }
@@ -419,4 +427,28 @@ function displayAdvancedSummary(
     ns.print(`Worst Trade: ${formatMoney(ns, biggestLoss, "$0.00a")}`);
   }
   ns.print("═".repeat(70));
+}
+
+function initializeHud(): HTMLElement | null {
+  const d = globalThis["document"];
+  let htmlDisplay = d.getElementById("stock-display-1");
+  if (htmlDisplay !== null) return htmlDisplay;
+
+  const hook0 = d.getElementById("overview-extra-hook-0");
+  const customElements = hook0?.parentElement?.parentElement;
+  if (!customElements || !customElements.parentElement) return null;
+
+  const stockValueTracker = customElements.cloneNode(true) as HTMLElement;
+  stockValueTracker.querySelectorAll("p > p").forEach((el) => el.parentElement?.removeChild(el));
+  stockValueTracker.querySelectorAll("p").forEach((el, i) => {
+    el.id = `stock-display-${i}`;
+  });
+
+  htmlDisplay = stockValueTracker.querySelector("#stock-display-1");
+  const labelEl = stockValueTracker.querySelectorAll("p")[0];
+  if (labelEl) labelEl.innerText = "Stock";
+  if (htmlDisplay) htmlDisplay.innerText = "$0.000 ";
+
+  customElements.parentElement.insertBefore(stockValueTracker, customElements.parentElement.childNodes[2]);
+  return htmlDisplay;
 }

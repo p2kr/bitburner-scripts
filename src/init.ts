@@ -47,6 +47,7 @@ export async function main(ns: NS) {
 function handleWork(ns: NS) {
   const currWork = ns.singularity.getCurrentWork();
   if (currWork !== null && currWork.type !== "CRIME") return;
+  if (ns.bladeburner.getCurrentAction() != null) return;
 
   const crimeType = currWork?.crimeType;
   const targetCrime = ns.singularity.getCrimeChance("Homicide") >= 1 ? "Homicide" : "Mug";
