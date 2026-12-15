@@ -1,4 +1,4 @@
-import { NS, FactionName, CityRequirement, CityName, PlayerRequirement, SomeRequirement } from "@ns";
+import { NS, FactionName, CityRequirement, CityName, PlayerRequirement, Player, Skills } from "@ns";
 
 const CITY_FACTIONS: Partial<Record<FactionName, FactionName[]>> = {
   "Sector-12": ["Aevum"],
@@ -47,59 +47,107 @@ const FACTIONS = [
 ] satisfies FactionName[];
 
 export async function main(ns: NS) {
+  ns.disableLog("ALL");
+
   const player = ns.getPlayer();
-  // Get current factions.
   const joinedFactions = new Set(player.factions);
   const invitations = new Set(ns.singularity.checkFactionInvitations());
 
   const cityToTravel = new Set<CityName>();
   const currCity = player.city;
 
-  // Map factions to city.
   for (const faction of FACTIONS) {
     if (joinedFactions.has(faction) || invitations.has(faction)) continue;
 
-    const req = ns.singularity.getFactionInviteRequirements(faction);
+    // Skip city factions until you've manually joined an allied one.
+    const friendlyFactions = CITY_FACTIONS[faction];
+    if (friendlyFactions && !friendlyFactions.some((f) => joinedFactions.has(f))) {
+      continue;
+    }
 
-    // Is eligible
-    const factionCity = checkFactionEligibility(req);
+    const req = ns.singularity.getFactionInviteRequirements(faction);
+    const factionCity = getRequiredCity(ns, player, req);
     if (factionCity) {
+      ns.print(`INFO: Queued travel to ${factionCity} for ${faction}.`);
       cityToTravel.add(factionCity);
     }
   }
 
-  // Travel to city (if budget available).
+  // Travel to cities if budget allows (including return trip).
   const travelCost = 200_000;
-  const totalTravelCost = cityToTravel.size * (travelCost + 1); // one extra for returning
-  if (player.money >= 2 * totalTravelCost && cityToTravel.size > 0) {
-    for (const city of cityToTravel) {
-      ns.singularity.travelToCity(city);
-      await ns.sleep(1000);
+  const totalTravelCost = (cityToTravel.size + 1) * travelCost;
+  if (cityToTravel.size > 0) {
+    if (player.money >= 2 * totalTravelCost) {
+      for (const city of cityToTravel) {
+        ns.print(`INFO: Traveling to ${city}...`);
+        ns.singularity.travelToCity(city);
+        await ns.sleep(3000);
+      }
+      ns.print(`INFO: Returning to ${currCity}.`);
+      ns.singularity.travelToCity(currCity);
+    } else {
+      ns.print(
+        `WARN: Skipping travel to [${[...cityToTravel].join(", ")}] — need ${ns.format.number(
+          2 * totalTravelCost,
+        )}, have ${ns.format.number(player.money)}.`,
+      );
     }
-    ns.singularity.travelToCity(currCity);
   }
 
-  // Join all safe invitatons.
+  // Join all safe invitations (non-city factions, or city factions allied with one already joined).
   for (const faction of ns.singularity.checkFactionInvitations()) {
-    const joinedFactions = new Set(ns.getPlayer().factions); // Get fresh factions
     const friendlyFactions = CITY_FACTIONS[faction];
     if (friendlyFactions) {
-      for (const f of friendlyFactions) {
-        if (!joinedFactions.has(f)) {
-          // Not Good to join city faction.
-          continue;
-        }
+      const hasAlliedCity = friendlyFactions.some((f) => joinedFactions.has(f));
+      if (!hasAlliedCity) {
+        ns.print(`INFO: Skipping city faction invite: ${faction}.`);
+        continue;
       }
     }
-    ns.singularity.joinFaction(faction);
+
+    if (ns.singularity.joinFaction(faction)) {
+      ns.print(`SUCCESS: Joined faction ${faction}.`);
+      joinedFactions.add(faction);
+    } else {
+      ns.print(`ERROR: Failed to join faction ${faction}.`);
+    }
   }
 }
 
-// TODO: Add more eligiblilty checks.
-function checkFactionEligibility(req: PlayerRequirement[]): CityName | undefined {
-  const playerReq = req.find((v) => v.type == "someCondition" && v.conditions.find((t) => t.type == "city"));
-  if (!playerReq || playerReq.type != "someCondition") return undefined;
+function getRequiredCity(ns: NS, player: Player, reqs: PlayerRequirement[]): CityName | undefined {
+  let targetCity: CityName | undefined;
 
-  const cityReq = playerReq.conditions.find((v) => v.type == "city") as CityRequirement;
-  return cityReq.city;
+  const check = (req: PlayerRequirement): boolean => {
+    switch (req.type) {
+      case "city":
+        if (req.city !== player.city) targetCity = req.city;
+        return true;
+      case "money":
+        return player.money >= req.money;
+      case "skills":
+        return Object.entries(req.skills).every(([skill, level]) => player.skills[skill as keyof Skills] >= level);
+      case "karma":
+        return (ns as unknown as { heart: { break(): number } }).heart.break() <= req.karma;
+      case "numPeopleKilled":
+        return player.numPeopleKilled >= req.numPeopleKilled;
+      case "employedBy":
+        return req.company in player.jobs;
+      case "not":
+        return !check(req.condition);
+      case "someCondition": {
+        const cityReqs = req.conditions.filter((c): c is CityRequirement => c.type === "city");
+        if (cityReqs.length > 0) {
+          if (!cityReqs.some((c) => c.city === player.city)) targetCity = cityReqs[0].city;
+          return true;
+        }
+        return req.conditions.some(check);
+      }
+      case "everyCondition":
+        return req.conditions.every(check);
+      default:
+        return true;
+    }
+  };
+
+  return reqs.every(check) ? targetCity : undefined;
 }

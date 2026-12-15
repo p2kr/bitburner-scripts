@@ -246,7 +246,7 @@ class Commands {
   }
 
   static test(ns: NS) {
-    const req = ns.singularity.getFactionInviteRequirements("The Syndicate");
+    const req = ns.singularity.getFactionInviteRequirements("Sector-12");
     ns.tprint(JSON.stringify(req, undefined, 2));
   }
 }
