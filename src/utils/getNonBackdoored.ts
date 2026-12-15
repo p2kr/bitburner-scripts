@@ -1,26 +1,29 @@
 import { NS } from "@ns";
-import { getAllServers } from "./getAllServers";
 
-export function getNonBackdoored(ns: NS) {
-  const servers = getAllServers(ns);
+const BACKDOOR_SERVERS = new Set([
+  "CSEC",
+  "I.I.I.I",
+  "avmnite-02h",
+  "run4theh111z",
+  "clarkinc",
+  "nwo",
+  "omnitek",
+  "fulcrumtech",
+  "fulcrumassets",
+  "w0r1d_d43m0n",
+]);
+
+export function getNonBackdoored(ns: NS): Set<string> {
   const svr = new Set<string>();
-  const playerHackSkill = ns.getPlayer().skills.hacking;
+  const playerHackSkill = ns.getHackingLevel();
 
-  for (const server of servers) {
+  for (const server of BACKDOOR_SERVERS) {
+    if (!ns.serverExists(server)) continue;
+
     const details = ns.getServer(server);
-    const hasReqPortsUnlocked = (details.numOpenPortsRequired || 0) <= (details.openPortCount || 0);
-    const isRooted = details.hasAdminRights;
     const hasSufficientHackingSkill = (details.requiredHackingSkill ?? 0) <= playerHackSkill;
-    const isFactionServer = (details.moneyMax ?? 0) === 0;
-    if (
-      !details.purchasedByPlayer &&
-      server !== "darkweb" &&
-      !details.backdoorInstalled &&
-      isFactionServer &&
-      hasSufficientHackingSkill &&
-      hasReqPortsUnlocked &&
-      isRooted
-    ) {
+
+    if (!details.backdoorInstalled && details.hasAdminRights && hasSufficientHackingSkill) {
       svr.add(server);
     }
   }

@@ -491,15 +491,18 @@ async function mainLoop(ns: NS): Promise<void> {
 
   // Warn the user if it looks like a task was interrupted by something else (user activity or bladeburner automation).
   if (lastAssignedTask && lastAssignedTask !== currentAction?.name && getCount(lastAssignedTask) > 0) {
-    log(
-      ns,
-      `WARNING: The last task this script assigned was "${lastAssignedTask}", but you're now doing "${
-        currentAction?.name || "(nothing)"
-      }". ` +
-        `Have you been using Bladeburner Automation? If so, try typing "automate dis" in the Bladeburner Console.`,
-      false,
-      "warning",
-    );
+    // Silence no-task period during switching.
+    if (currentAction?.name) {
+      log(
+        ns,
+        `WARNING: The last task this script assigned was "${lastAssignedTask}", but you're now doing "${
+          currentAction?.name || "(nothing)"
+        }". ` +
+          `Have you been using Bladeburner Automation? If so, try typing "automate dis" in the Bladeburner Console.`,
+        false,
+        "warning",
+      );
+    }
   } else if (currentAction?.name) {
     const currentDuration = await getBBInfo<number>(
       ns,

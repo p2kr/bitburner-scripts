@@ -4,6 +4,7 @@
  * Usage: run stocks/stock-trader-advanced.js [max-stocks] [total-capital] [profit-target] [stop-loss] [refresh-rate-ms]
  * Example: run stocks/stock-trader-advanced.js 10 50000000000 0.25 0.15 6000
  */
+import { initializeHud } from "@/utils/hud";
 import { killDuplicates } from "@/utils/killDuplicates";
 import { NS } from "@ns";
 
@@ -33,10 +34,12 @@ function formatMoney(ns: NS, value: number, format: string): string {
 export async function main(ns: NS): Promise<void> {
   killDuplicates(ns);
 
-  const hudElement = initializeHud();
+  const { hudCleanup, hudUpdate } = initializeHud("Stock", "$0.000");
   ns.atExit(() => {
-    const parent = hudElement?.parentElement?.parentElement;
-    parent?.parentElement?.removeChild(parent);
+    hudCleanup();
+
+    // Sell all stocks.
+    ns.run("/stocks-scripts/sell-stocks.js", 1);
   });
 
   // Validate API access
@@ -235,7 +238,7 @@ export async function main(ns: NS): Promise<void> {
     }
 
     // Second pass: Look for new entry opportunities
-    const portfolioValue = calculatePortfolioValue(ns, hudElement);
+    const portfolioValue = calculatePortfolioValue(ns, hudUpdate);
     let availableCash = ns.getServerMoneyAvailable("home");
     const currentTotalCapital = portfolioValue + availableCash;
     const maxPositionValue = currentTotalCapital * MAX_POSITION_SIZE;
@@ -349,7 +352,7 @@ export async function main(ns: NS): Promise<void> {
   }
 }
 
-function calculatePortfolioValue(ns: NS, hudElement: HTMLElement | null): number {
+function calculatePortfolioValue(ns: NS, hudUpdate: (text: string) => void): number {
   const symbols = ns.stock.getSymbols();
   let totalValue = 0;
 
@@ -366,7 +369,7 @@ function calculatePortfolioValue(ns: NS, hudElement: HTMLElement | null): number
     }
   }
 
-  if (hudElement) hudElement.innerText = ns.format.money(totalValue);
+  hudUpdate(ns.format.money(totalValue));
 
   return totalValue;
 }
@@ -427,28 +430,4 @@ function displayAdvancedSummary(
     ns.print(`Worst Trade: ${formatMoney(ns, biggestLoss, "$0.00a")}`);
   }
   ns.print("═".repeat(70));
-}
-
-function initializeHud(): HTMLElement | null {
-  const d = globalThis["document"];
-  let htmlDisplay = d.getElementById("stock-display-1");
-  if (htmlDisplay !== null) return htmlDisplay;
-
-  const hook0 = d.getElementById("overview-extra-hook-0");
-  const customElements = hook0?.parentElement?.parentElement;
-  if (!customElements || !customElements.parentElement) return null;
-
-  const stockValueTracker = customElements.cloneNode(true) as HTMLElement;
-  stockValueTracker.querySelectorAll("p > p").forEach((el) => el.parentElement?.removeChild(el));
-  stockValueTracker.querySelectorAll("p").forEach((el, i) => {
-    el.id = `stock-display-${i}`;
-  });
-
-  htmlDisplay = stockValueTracker.querySelector("#stock-display-1");
-  const labelEl = stockValueTracker.querySelectorAll("p")[0];
-  if (labelEl) labelEl.innerText = "Stock";
-  if (htmlDisplay) htmlDisplay.innerText = "$0.000 ";
-
-  customElements.parentElement.insertBefore(stockValueTracker, customElements.parentElement.childNodes[2]);
-  return htmlDisplay;
 }
