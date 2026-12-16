@@ -2,45 +2,48 @@ import { parseNumber } from "@/utils/common";
 import { AutocompleteData, FactionName, ILocation, NS } from "@ns";
 import { bestInfiltrationTargets } from "./best-targets";
 
-const FLAGS = [
+const FLAGS: [string, string | number | boolean | string[]][] = [
   ["cash", false],
   ["rep", false],
-  ["faction", undefined],
-  ["limit", undefined],
-] as any;
+  ["faction", ""],
+  ["limit", "10k"],
+];
 
 export function autocomplete(data: AutocompleteData, args: string[]): string[] {
-  const flags = data.flags(FLAGS);
-
-  // TODO: Enable auto complete only for --faction
-  return Object.values(data.enums.FactionName);
+  data.flags(FLAGS);
+  if (args.at(-1) === "--faction" || args.at(-2) === "--faction") {
+    return Object.values(data.enums.FactionName).map((f) => (f.includes(" ") ? `"${f}"` : f));
+  }
+  return [];
 }
 
 export async function main(ns: NS) {
   const flags = ns.flags(FLAGS);
 
-  const runForMoney = flags.cash as boolean;
-  const runForRep = flags.rep as boolean;
-  const repForFaction = flags.faction as FactionName;
-  const limit = parseNumber(flags.limit as string);
+  const runForRep = Boolean(flags.rep);
+  const runForMoney = Boolean(flags.cash) || !runForRep;
+  const repForFaction = String(flags.faction) as FactionName;
+  const rawLimit = flags.limit;
+  const limit = rawLimit ? parseNumber(String(rawLimit)) : Infinity;
 
-  // Assertions.
-  if (limit <= 0) {
-    ns.tprint("ERROR: Invalid limit");
+  if (runForRep && runForMoney && flags.cash) {
+    ns.tprint("ERROR: Use either --cash or --rep, not both");
     return;
   }
-  if (runForRep == runForMoney) {
-    ns.tprint("ERROR: Only one option allowed");
+
+  if (Number.isNaN(limit) || limit <= 0) {
+    ns.tprint("ERROR: Invalid --limit value");
     return;
   }
+
   const factions = new Set(Object.values(ns.enums.FactionName));
   if (runForRep && !factions.has(repForFaction)) {
-    ns.tprint("ERROR: Invalid faction name");
+    ns.tprint(`ERROR: Invalid faction name: "${repForFaction}"`);
     return;
   }
 
-  // Find best target.
-  // TODO: reduce 15gb cost of bestInfiltrationTargets
+  // TODO: Reduce 15 GB RAM cost if bestInfiltrationTargets imports Singularity/heavy NS APIs.
+  // Often caching target rankings in a small JSON file or port reduces main script RAM.
   const bestTarget = bestInfiltrationTargets(ns, runForRep ? "tradeRep" : "sellCash")[0];
   if (!bestTarget) {
     ns.tprint("ERROR: No possible infiltration target");
@@ -48,57 +51,54 @@ export async function main(ns: NS) {
   }
 
   const player = ns.getPlayer();
-
-  // Travel to city.
-  const currCity = player.city;
-  if (bestTarget.city != currCity) {
+  if (bestTarget.city !== player.city) {
     const travelCost = 200_000;
-    if (player.money >= 2 * travelCost) {
-      ns.singularity.travelToCity(bestTarget.city);
-    } else {
+    if (player.money < travelCost) {
       ns.tprint("ERROR: Not enough money to travel");
       return;
     }
+    ns.singularity.travelToCity(bestTarget.city);
   }
 
-  // Assuming autoinfiltrate script is running.
-  if ((await startInfiltration(ns, bestTarget)) !== true) {
+  if (!(await startInfiltration(ns, bestTarget))) {
     return;
   }
 
-  await chooseReward(ns, runForMoney ? "money" : "rep", repForFaction);
+  await chooseReward(ns, runForRep ? "rep" : "money", repForFaction);
 }
 
 const wnd = (0, eval)("window") as Window;
 const doc = wnd.document;
 
 async function startInfiltration(ns: NS, bestTarget: ILocation): Promise<boolean> {
-  // Goto city tab
   const cityEl = getDivFromText("City");
-  if (!cityEl) {
-    print(ns, "Unable to find city btn", "error");
-    return false;
+  if (cityEl) {
+    cityEl.click();
+    await ns.sleep(100);
   }
-  cityEl.click();
 
-  // Click location.
   const locBtn = getCityLocationBtn(bestTarget.name);
   if (!locBtn) {
-    print(ns, "Unable to find target city");
+    print(ns, `Unable to find location: ${bestTarget.name}`);
     return false;
   }
   locBtn.click();
+  await ns.sleep(100);
 
-  // Click infiltration btn.
   const infilBtn = getBtnFromText("Infiltrate Company");
   if (!infilBtn) {
-    print(ns, "Unable to click infil btn");
+    print(ns, "Unable to find Infiltrate Company button");
+    return false;
+  }
+  if (!clickTrusted(infilBtn)) {
+    print(ns, "Unable to click Infiltrate Company button");
     return false;
   }
 
-  // Wait for infiltration to finish.
-  const cancelBtn = getBtnFromText("Cancel Infiltration");
-  while (cancelBtn) {
+  await ns.sleep(1000);
+
+  // Re-query inside the loop so it actually detects when infiltration ends.
+  while (getBtnFromText("Cancel Infiltration")) {
     await ns.sleep(1000);
   }
 
@@ -106,36 +106,39 @@ async function startInfiltration(ns: NS, bestTarget: ILocation): Promise<boolean
 }
 
 async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: FactionName) {
-  if (reward == "rep") {
+  if (reward === "rep") {
     openMuiSelect();
-    await ns.sleep(100);
-    const btn = getFactionBtn(repForFaction);
-    if (btn) {
-      btn.click();
-      await ns.sleep(100);
-      const b = getBtnFromText("Trade for", true);
-      if (b) {
-        b.click();
+    await ns.sleep(150);
+    const factionOption = getFactionBtn(repForFaction);
+    if (factionOption) {
+      factionOption.click();
+      await ns.sleep(150);
+      const tradeBtn = getBtnFromText("Trade for", true);
+      if (tradeBtn) {
+        tradeBtn.click();
+        return;
       }
-      return;
     }
-    print(ns, "Faction not found. Selling for money instead");
+    print(ns, "Faction not found or trade button missing. Selling for money instead.");
   }
 
-  const btn = getBtnFromText("Sell for", true);
-  if (!btn) print(ns, "No Sell for money btn");
-  return;
+  const sellBtn = getBtnFromText("Sell for", true);
+  if (!sellBtn) {
+    print(ns, "No 'Sell for' button found");
+    return;
+  }
+  sellBtn.click();
 }
-
-//  ==============================================================
 
 function getDivFromText(text: string) {
   const btns = doc.querySelectorAll<HTMLDivElement>('div[role="button"]');
   for (let i = 0; i < btns.length; i++) {
-    if (btns.item(i).textContent === text) {
-      return btns.item(i);
+    const el = btns.item(i);
+    if (el?.textContent?.trim() === text) {
+      return el;
     }
   }
+  return undefined;
 }
 
 function getCityLocationBtn(text: string) {
@@ -145,22 +148,29 @@ function getCityLocationBtn(text: string) {
 function getBtnFromText(text: string, startsWith = false) {
   const btns = doc.querySelectorAll<HTMLButtonElement>('button[type="button"]');
   for (let i = 0; i < btns.length; i++) {
-    if (
-      (!startsWith && btns.item(i).textContent?.trim() === text) ||
-      (startsWith && btns.item(i).textContent?.trim().startsWith(text))
-    ) {
-      return btns.item(i);
+    const el = btns.item(i);
+    const label = el?.textContent?.trim() ?? "";
+    if ((!startsWith && label === text) || (startsWith && label.startsWith(text))) {
+      return el;
     }
   }
+  return undefined;
 }
 
 function getFactionBtn(text: FactionName) {
-  const factions = document.querySelectorAll<HTMLLIElement>('ul[role="listbox"] li[role="option"');
+  const factions = doc.querySelectorAll<HTMLLIElement>('ul[role="listbox"] li[role="option"]');
   for (let i = 0; i < factions.length; i++) {
-    if (factions.item(i).textContent === text) {
-      return factions.item(i);
+    const el = factions.item(i);
+    if (el?.textContent?.trim() === text) {
+      return el;
     }
   }
+  return undefined;
+}
+
+function print(ns: NS, ...args: string[]): void {
+  ns.print(args.join(" "));
+  ns.toast(args.join("\n"));
 }
 
 function openMuiSelect(selector = 'div[role="combobox"]') {
@@ -171,14 +181,30 @@ function openMuiSelect(selector = 'div[role="combobox"]') {
     new MouseEvent("mousedown", {
       bubbles: true,
       cancelable: true,
-      view: window,
+      view: wnd,
     }),
   );
   el.click();
   return el;
 }
 
-function print(ns: NS, ...args: string[]): void {
-  ns.print(args);
-  ns.toast(args.join("\n"));
+function clickTrusted(el: HTMLElement | null | undefined): boolean {
+  if (!el) return false;
+
+  const propsKey = Object.keys(el).find((k) => k.startsWith("__reactProps$"));
+  if (!propsKey) return false;
+
+  const props = (el as unknown as Record<string, { onClick?: (e: unknown) => void }>)[propsKey];
+  if (typeof props?.onClick !== "function") return false;
+
+  props.onClick({
+    isTrusted: true,
+    target: el,
+    currentTarget: el,
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    preventDefault: () => {},
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    stopPropagation: () => {},
+  });
+  return true;
 }
