@@ -1,4 +1,4 @@
-import { AutocompleteData, NS } from "@ns";
+import { AutocompleteData, NS, ProgramName } from "@ns";
 import table from "./utils/table";
 
 export async function main(ns: NS) {
@@ -29,7 +29,13 @@ export async function main(ns: NS) {
   for (const p of path) {
     cmd += `connect ${p}; `;
   }
-  ns.tprint("\n", cmd);
+  if (ns.fileExists("AutoLink.exe" as ProgramName)) {
+    ns.ramOverride(ns.getScriptRam(ns.getScriptName()) + 5);
+    const link = ns["ui"]["createConnectLink"](path, `Connect to ${target}`);
+    ns.tprintRaw(link);
+  } else {
+    ns.tprint("\n", cmd);
+  }
 
   const hasFormulas = ns.fileExists("Formulas.exe", "home");
 

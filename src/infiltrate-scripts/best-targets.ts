@@ -1,10 +1,14 @@
 import table from "@/utils/table";
-import { AutocompleteData, InfiltrationReward, NS } from "@ns";
+import { AutocompleteData, ILocation, InfiltrationReward, NS } from "@ns";
+
+const DEFAULT_DIFF = 3.5;
+const DEFAULT_SORT = "tradeRep";
 
 export async function main(ns: NS) {
-  const sortBy = (ns.args[0] as keyof InfiltrationReward) || "tradeRep";
-  const maxDiff = typeof sortBy === "number" ? sortBy : (ns.args[1] as number) || 3.5;
-  bestInfiltrationTargets(ns, sortBy, maxDiff);
+  const sortBy = (ns.args[0] as keyof InfiltrationReward) || DEFAULT_SORT;
+  const maxDiff = typeof sortBy === "number" ? sortBy : (ns.args[1] as number) || DEFAULT_DIFF;
+  const rows = bestInfiltrationTargets(ns, sortBy, maxDiff);
+  table(ns, rows as any, `desc ${sortBy}/lvl`);
 }
 
 export function autocomplete(_data: AutocompleteData, args: string[]) {
@@ -12,7 +16,11 @@ export function autocomplete(_data: AutocompleteData, args: string[]) {
   return args.length <= 1 ? [...SORT_KEYS] : [];
 }
 
-function bestInfiltrationTargets(ns: NS, sort: keyof InfiltrationReward, maxDifficulty: number) {
+export function bestInfiltrationTargets(
+  ns: NS,
+  sort: keyof InfiltrationReward = DEFAULT_SORT,
+  maxDifficulty: number = DEFAULT_DIFF,
+): ILocation[] {
   const locations = ns.infiltration.getPossibleLocations();
   const res = [];
 
@@ -32,7 +40,7 @@ function bestInfiltrationTargets(ns: NS, sort: keyof InfiltrationReward, maxDiff
 
   if (res.length === 0) {
     ns.tprint(`No infiltration targets found with difficulty <= ${maxDifficulty}.`);
-    return;
+    return [];
   }
 
   res.sort((a, b) => b.score - a.score);
@@ -49,5 +57,5 @@ function bestInfiltrationTargets(ns: NS, sort: keyof InfiltrationReward, maxDiff
     security: startingSecurityLevel.toFixed(2),
   }));
 
-  table(ns, rows, `desc ${sort}/lvl`);
+  return rows;
 }
