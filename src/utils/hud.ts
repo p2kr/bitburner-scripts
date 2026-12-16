@@ -45,11 +45,14 @@ export function initializeHud(label: string, initialText = "", id?: string): Hud
   const labelEl = cells[0] ?? null;
   const valueEl = cells[1] ?? null;
 
+  const color = "orange";
   if (labelEl) {
     labelEl.textContent = label;
+    labelEl.style.color = color;
   }
   if (valueEl) {
     valueEl.textContent = initialText;
+    valueEl.style.color = color;
   }
 
   // Insert right below the standard overview stats (before extra-hook-0)
