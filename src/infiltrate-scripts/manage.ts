@@ -44,31 +44,48 @@ export async function main(ns: NS) {
     return;
   }
 
-  // TODO: Reduce 15 GB RAM cost if bestInfiltrationTargets imports Singularity/heavy NS APIs.
-  // Often caching target rankings in a small JSON file or port reduces main script RAM.
-  const bestTarget: ILocation = flags.test
-    ? { city: "Sector-12", name: "Joe's Guns" }
-    : bestInfiltrationTargets(ns, runForMoney ? "sellCash" : "tradeRep")[0];
-  if (!bestTarget) {
-    ns.tprint("ERROR: No possible infiltration target");
-    return;
-  }
+  // Inital limit check.
+  const currMoney = runForMoney ? ns.getPlayer().money : 0;
+  const currFactionRep = runForMoney ? 0 : ns.singularity.getFactionRep(repForFaction);
 
-  const player = ns.getPlayer();
-  if (bestTarget.city !== player.city) {
-    const travelCost = 200_000;
-    if (player.money < travelCost) {
-      ns.tprint("ERROR: Not enough money to travel");
+  do {
+    // TODO: Reduce 15 GB RAM cost if bestInfiltrationTargets imports Singularity/heavy NS APIs.
+    // Often caching target rankings in a small JSON file or port reduces main script RAM.
+    const bestTarget: ILocation = flags.test
+      ? { city: "Sector-12", name: "Joe's Guns" }
+      : bestInfiltrationTargets(ns, runForMoney ? "sellCash" : "tradeRep")[0];
+    if (!bestTarget) {
+      ns.tprint("ERROR: No possible infiltration target");
       return;
     }
-    ns.singularity.travelToCity(bestTarget.city);
-  }
 
-  if (!(await startInfiltration(ns, bestTarget))) {
-    return;
-  }
+    const player = ns.getPlayer();
+    if (bestTarget.city !== player.city) {
+      const travelCost = 200_000;
+      if (player.money < travelCost) {
+        ns.tprint("ERROR: Not enough money to travel");
+        return;
+      }
+      ns.singularity.travelToCity(bestTarget.city);
+    }
 
-  await chooseReward(ns, runForMoney ? "money" : "rep", repForFaction);
+    if (!(await startInfiltration(ns, bestTarget))) {
+      return;
+    }
+
+    if (!(await chooseReward(ns, runForMoney ? "money" : "rep", repForFaction))) {
+      return;
+    }
+
+    // Validate limits.
+    const progress = runForMoney
+      ? ns.getPlayer().money - currMoney
+      : ns.singularity.getFactionRep(repForFaction) - currFactionRep;
+
+    if (progress >= limit) {
+      break;
+    }
+  } while (await ns.sleep(1000));
 }
 
 // FIXED:  document costs 25 GB ram. window costs another 25 Gb ram.
@@ -83,7 +100,7 @@ async function startInfiltration(ns: NS, bestTarget: ILocation): Promise<boolean
 
   const locBtn = getCityLocationBtn(bestTarget.name);
   if (!locBtn) {
-    print(ns, `Unable to find location: ${bestTarget.name}`);
+    print(ns, `ERROR: Unable to find location: ${bestTarget.name}`);
     return false;
   }
   locBtn.click();
@@ -91,11 +108,11 @@ async function startInfiltration(ns: NS, bestTarget: ILocation): Promise<boolean
 
   const infilBtn = getBtnFromText("Infiltrate Company");
   if (!infilBtn) {
-    print(ns, "Unable to find Infiltrate Company button");
+    print(ns, "ERROR: Unable to find Infiltrate Company button");
     return false;
   }
   if (!clickTrusted(infilBtn)) {
-    print(ns, "Unable to click Infiltrate Company button");
+    print(ns, "ERROR: Unable to click Infiltrate Company button");
     return false;
   }
 
@@ -109,7 +126,8 @@ async function startInfiltration(ns: NS, bestTarget: ILocation): Promise<boolean
   return true;
 }
 
-async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: FactionName) {
+async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: FactionName): Promise<boolean> {
+  let failedRep = false;
   if (reward === "rep") {
     openMuiSelect();
     await ns.sleep(150);
@@ -120,20 +138,22 @@ async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: Fact
       const tradeBtn = getBtnFromText("Trade for", true);
       if (tradeBtn) {
         tradeBtn.click();
-        ns.print("Collected rep for ", repForFaction);
-        return;
+        ns.print("SUCCESS: Collected rep for ", repForFaction);
+        return true;
       }
     }
-    print(ns, "Faction not found or trade button missing. Selling for money instead.");
+    print(ns, "WARNING: Faction not found or trade button missing. Selling for money instead.");
+    failedRep = true;
   }
 
   const sellBtn = getBtnFromText("Sell for", true);
   if (!sellBtn) {
-    print(ns, "No 'Sell for' button found");
-    return;
+    print(ns, "ERROR: No 'Sell for' button found");
+    return false;
   }
   sellBtn.click();
-  ns.print("Collected cash");
+  ns.print("SUCCESS: Collected cash");
+  return !failedRep;
 }
 
 function getDivFromText(text: string) {
