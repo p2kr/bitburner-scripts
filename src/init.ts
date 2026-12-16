@@ -1,4 +1,4 @@
-import { NS, _ValueOf } from "@ns";
+import { AutocompleteData, NS, _ValueOf } from "@ns";
 import { usefulPrograms } from "./singularity/programs";
 import { killDuplicates } from "./utils/killDuplicates";
 
@@ -6,6 +6,7 @@ const FLAGS = [
   ["once", false],
   ["auto", false], // shutdown when all programs are unlocked.
   ["reserved", 50],
+  ["disableBladeburner", false],
 ] as any;
 
 type DuplicateOf<T extends Record<string, string>> = _ValueOf<{
@@ -47,6 +48,7 @@ export async function main(ns: NS) {
   const once = flags.once as boolean;
   let reserved = flags.reserved as number;
   const autoKill = flags.auto as boolean;
+  const disableBladeburner = flags.disableBladeburner as boolean;
 
   if (ns.getServerMaxRam("home") < 256) {
     reserved = Math.min(reserved, 15);
@@ -66,7 +68,7 @@ export async function main(ns: NS) {
     await runAndWait(ns, SCRIPTS.faction);
     await runAndWait(ns, SCRIPTS.go);
 
-    await startBladeburner(ns);
+    if (!disableBladeburner) await startBladeburner(ns);
     launchScripts(ns, reserved);
 
     // If has all usefulPrograms and auto; kill.
@@ -75,6 +77,11 @@ export async function main(ns: NS) {
       break;
     }
   } while (!once && (await ns.sleep(5000)));
+}
+
+export function autocomplete(data: AutocompleteData) {
+  data.flags(FLAGS);
+  return [];
 }
 
 function launchDaemon(ns: NS, script: string, label: string) {

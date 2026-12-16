@@ -1,6 +1,6 @@
-import { NS } from "@ns";
+import { NS, ProgramName } from "@ns";
 
-const PORT_OPENERS: [string, (ns: NS, host: string) => void][] = [
+const PORT_OPENERS: [ProgramName, (ns: NS, host: string) => void][] = [
   ["BruteSSH.exe", (ns, h) => ns.brutessh(h)],
   ["FTPCrack.exe", (ns, h) => ns.ftpcrack(h)],
   ["relaySMTP.exe", (ns, h) => ns.relaysmtp(h)],

@@ -1,30 +1,55 @@
 import { getAllServers } from "@/utils/getAllServers";
 import { getNonBackdoored } from "@/utils/getNonBackdoored";
+import { tryRoot } from "@/utils/tryRoot";
 import { AutocompleteData, NS } from "@ns";
 
+const SCHEMA: [string, string | boolean][] = [
+  ["all", false],
+  ["dry-run", false],
+];
+
 export async function main(ns: NS) {
+  const flags = ns.flags(SCHEMA);
+  const allFlag = Boolean(flags["all"]);
+  const dryRun = Boolean(flags["dry-run"]);
+  const positionalTarget = typeof flags._[0] === "string" ? flags._[0] : undefined;
+
   let targets = new Set<string>();
-  if (!ns.args[0]) {
-    targets = getNonBackdoored(ns);
-  } else if (ns.args[0] === "all") {
+  if (allFlag || positionalTarget === "all") {
     targets = new Set(getAllServers(ns));
+  } else if (positionalTarget) {
+    targets = new Set([positionalTarget]);
   } else {
-    targets = new Set([ns.args[0] as string]);
+    targets = getNonBackdoored(ns);
   }
+
+  const playerHack = ns.getHackingLevel();
+
   for (const target of targets) {
-    ns.print(`Searching network path to ${target}`);
+    const server = ns.getServer(target);
+    if (server.backdoorInstalled || !tryRoot(ns, target)) continue;
+
+    if ((server.requiredHackingSkill ?? 0) > playerHack) {
+      ns.print(`Skipping ${target}: requires hacking ${server.requiredHackingSkill} (have ${playerHack})`);
+      continue;
+    }
 
     const networkPath = scanAll(ns, "home", target, ["home"]);
     if (networkPath === null) {
       ns.tprint(`Could not find path to ${target}`);
-      return;
+      continue;
     }
 
-    for (const server of networkPath) {
-      ns.singularity.connect(server);
-      if (server === target) {
+    if (dryRun) {
+      ns.tprint(`[DRY-RUN] ${target}: ${networkPath.join(" -> ")}`);
+      continue;
+    }
+
+    for (const host of networkPath) {
+      ns.singularity.connect(host);
+      if (host === target) {
         await ns.singularity.installBackdoor();
-        ns.tprint(`Installed backdoor on ${server}`);
+        ns.tprint(`Installed backdoor on ${host}`);
         ns.singularity.connect("home");
         break;
       }
@@ -33,25 +58,23 @@ export async function main(ns: NS) {
 }
 
 function scanAll(ns: NS, start: string, target: string, path: string[]): string[] | null {
-  const connectedHosts = ns.scan(start);
-  for (const host of connectedHosts) {
-    if (!path.includes(host)) {
-      path.push(host);
-      if (host === target) {
-        ns.print(`Found path: ${path.join(" -> ")}`);
-        return path;
-      }
-      const finalPath = scanAll(ns, host, target, path);
-      if (finalPath !== null) {
-        return finalPath;
-      }
-      // Target not found along this branch; backtrack.
-      path.pop();
+  for (const host of ns.scan(start)) {
+    if (path.includes(host)) continue;
+
+    path.push(host);
+    if (host === target) {
+      ns.print(`Found path: ${path.join(" -> ")}`);
+      return [...path];
     }
+
+    const finalPath = scanAll(ns, host, target, path);
+    if (finalPath !== null) return finalPath;
+
+    path.pop();
   }
   return null;
 }
 
 export function autocomplete(data: AutocompleteData) {
-  return ["all", ...data.servers];
+  return ["--all", "--dry-run", "all", ...data.servers];
 }
