@@ -21,16 +21,9 @@ interface InfiltrationGame {
   play: (screen: Element) => void;
 }
 
-interface StoredEventListener {
-  listener: EventListenerOrEventListenerObject;
-  useCapture: boolean | AddEventListenerOptions;
-  wrapped: EventListener | false;
-}
-
 interface PatchedDocument extends Document {
   _addEventListener?: typeof Document.prototype.addEventListener;
   _removeEventListener?: typeof Document.prototype.removeEventListener;
-  eventListeners?: Record<string, StoredEventListener[]>;
 }
 
 interface PatchedWindow extends Window {
@@ -731,126 +724,89 @@ function playGame(): void {
   }
 }
 
-/**
- * Wrap all event listeners with a custom function that injects the "isTrusted" flag.
- */
-function wrapEventListeners(): void {
-  if (!doc._addEventListener) {
-    doc._addEventListener = doc.addEventListener.bind(doc);
+const wrappedListeners = {
+  capture: new WeakMap<EventListenerOrEventListenerObject, EventListener>(),
+  bubble: new WeakMap<EventListenerOrEventListenerObject, EventListener>(),
+};
 
-    doc.addEventListener = function (
-      type: string,
-      callback: EventListenerOrEventListenerObject | null,
-      options?: boolean | AddEventListenerOptions,
-    ): void {
-      if (!callback) {
-        return;
-      }
-      const normalizedOptions = options ?? false;
-      let handler: EventListener | false = false;
-
-      if (type === "keydown") {
-        handler = function (event: Event): void {
-          let forwardedEvent = event;
-          if (!event.isTrusted) {
-            const hackedEv: Record<string, unknown> = {};
-            const sourceEvent = event as unknown as Record<string, unknown>;
-
-            for (const key in sourceEvent) {
-              if (key === "isTrusted") {
-                hackedEv.isTrusted = true;
-              } else if (typeof sourceEvent[key] === "function") {
-                hackedEv[key] = (sourceEvent[key] as (...fnArgs: unknown[]) => unknown).bind(event);
-              } else {
-                hackedEv[key] = sourceEvent[key];
-              }
-            }
-
-            Object.setPrototypeOf(hackedEv, KeyboardEvent.prototype);
-            forwardedEvent = hackedEv as unknown as Event;
-          }
-
-          if (typeof callback === "function") {
-            callback(forwardedEvent);
-          } else {
-            callback.handleEvent(forwardedEvent);
-          }
-        };
-
-        const callbackProps = callback as unknown as Record<string, unknown>;
-        const handlerProps = handler as unknown as Record<string, unknown>;
-        for (const prop in callbackProps) {
-          if (typeof callbackProps[prop] === "function") {
-            handlerProps[prop] = (callbackProps[prop] as (...fnArgs: unknown[]) => unknown).bind(callback);
-          } else {
-            handlerProps[prop] = callbackProps[prop];
-          }
-        }
-      }
-
-      if (!doc.eventListeners) {
-        doc.eventListeners = {};
-      }
-      if (!doc.eventListeners[type]) {
-        doc.eventListeners[type] = [];
-      }
-      doc.eventListeners[type].push({
-        listener: callback,
-        useCapture: normalizedOptions,
-        wrapped: handler,
-      });
-
-      doc._addEventListener!(type, handler ? handler : callback, normalizedOptions);
-    };
-  }
-
-  if (!doc._removeEventListener) {
-    doc._removeEventListener = doc.removeEventListener.bind(doc);
-
-    doc.removeEventListener = function (
-      type: string,
-      callback: EventListenerOrEventListenerObject | null,
-      options?: boolean | EventListenerOptions,
-    ): void {
-      if (!callback) {
-        return;
-      }
-      const normalizedOptions = options ?? false;
-
-      if (!doc.eventListeners) {
-        doc.eventListeners = {};
-      }
-      if (!doc.eventListeners[type]) {
-        doc.eventListeners[type] = [];
-      }
-
-      let listenerToRemove: EventListenerOrEventListenerObject = callback;
-      for (let i = 0; i < doc.eventListeners[type].length; i++) {
-        if (
-          doc.eventListeners[type][i].listener === callback &&
-          doc.eventListeners[type][i].useCapture === normalizedOptions
-        ) {
-          const wrapped = doc.eventListeners[type][i].wrapped;
-          if (wrapped) {
-            listenerToRemove = wrapped;
-          }
-          doc.eventListeners[type].splice(i, 1);
-          break;
-        }
-      }
-
-      if (doc.eventListeners[type].length === 0) {
-        delete doc.eventListeners[type];
-      }
-
-      doc._removeEventListener!(type, listenerToRemove, normalizedOptions);
-    };
-  }
+function getCaptureFlag(options?: boolean | AddEventListenerOptions): boolean {
+  return typeof options === "object" && options !== null ? Boolean(options.capture) : Boolean(options);
 }
 
-/**
- * Revert the "wrapEventListeners" changes.
- */
+function wrapEventListeners(): void {
+  if (doc._addEventListener) {
+    return;
+  }
+
+  doc._addEventListener = doc.addEventListener.bind(doc);
+  doc._removeEventListener = doc.removeEventListener.bind(doc);
+
+  doc.addEventListener = function (
+    type: string,
+    callback: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void {
+    if (!callback) {
+      return;
+    }
+
+    if (type !== "keydown") {
+      doc._addEventListener!(type, callback, options);
+      return;
+    }
+
+    const bucket = getCaptureFlag(options) ? wrappedListeners.capture : wrappedListeners.bubble;
+    let handler = bucket.get(callback);
+
+    if (!handler) {
+      handler = function (event: Event): void {
+        const forwardedEvent = event.isTrusted
+          ? event
+          : new Proxy(event, {
+              get(target, prop) {
+                if (prop === "isTrusted") return true;
+                const value = Reflect.get(target, prop, target);
+                return typeof value === "function" ? value.bind(target) : value;
+              },
+            });
+
+        if (typeof callback === "function") {
+          callback(forwardedEvent);
+        } else {
+          callback.handleEvent(forwardedEvent);
+        }
+      };
+      bucket.set(callback, handler);
+    }
+
+    doc._addEventListener!(type, handler, options);
+  };
+
+  doc.removeEventListener = function (
+    type: string,
+    callback: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void {
+    if (!callback) {
+      return;
+    }
+
+    if (type !== "keydown") {
+      doc._removeEventListener!(type, callback, options);
+      return;
+    }
+
+    const bucket = getCaptureFlag(options) ? wrappedListeners.capture : wrappedListeners.bubble;
+    const handler = bucket.get(callback);
+    if (handler) {
+      bucket.delete(callback);
+      doc._removeEventListener!(type, handler, options);
+    } else {
+      doc._removeEventListener!(type, callback, options);
+    }
+  };
+}
+
 function unwrapEventListeners(): void {
   if (doc._addEventListener) {
     doc.addEventListener = doc._addEventListener;
@@ -860,5 +816,4 @@ function unwrapEventListeners(): void {
     doc.removeEventListener = doc._removeEventListener;
     delete doc._removeEventListener;
   }
-  delete doc.eventListeners;
 }

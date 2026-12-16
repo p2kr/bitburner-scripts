@@ -1,4 +1,4 @@
-import { _ValueOf, CrimeEnumType, NS, AutocompleteData } from "@ns";
+import { _ValueOf, CrimeEnumType, NS, AutocompleteData, LocationName } from "@ns";
 import table from "./utils/table";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
@@ -15,12 +15,15 @@ export async function main(ns: NS) {
   await fn.call(Commands, ns);
 }
 
-export function autocomplete(_data: AutocompleteData, args: string[]): string[] {
+export function autocomplete(data: AutocompleteData, args: string[]): string[] {
   if (args.length <= 1) {
     // Filter out built-in class properties: "length", "name", "prototype"
     return Object.getOwnPropertyNames(Commands).filter(
       (k) => typeof (Commands as Record<string, any>)[k] === "function",
     );
+  }
+  if (args[0] === Commands.avgStatsForInfiltration.name) {
+    return Object.values(data.enums.LocationName);
   }
   return [];
 }
@@ -245,8 +248,43 @@ class Commands {
     return rows;
   }
 
+  static avgStatsForInfiltration(ns: NS) {
+    ns.ramOverride(20);
+
+    const MAX_INFILTRATABLE_DIFF = 3.5;
+    const STAT_DIVISOR = 100;
+
+    // Note: if dispatching via subcommand (e.g. `run temp.js avgStatsForInfiltration "Omnia Cybersystems"`), use ns.args[1]
+    const target = String(ns.args[1] ?? ns.args[0] ?? "") as LocationName;
+    const validLocations = ns.infiltration.getPossibleLocations().map((l) => l.name);
+
+    if (!target || !validLocations.includes(target)) {
+      ns.tprint(`ERROR: Invalid location "${target}". Valid targets: ${validLocations.join(", ")}`);
+      return;
+    }
+
+    const details = ns["infiltration"]["getInfiltration"](target);
+    const { strength, defense, dexterity, agility, charisma } = ns.getPlayer().skills;
+
+    const currentAvgStats = (strength + defense + dexterity + agility + charisma) / 5;
+    const requiredAvgStats = Math.max(1, (details.startingSecurityLevel - MAX_INFILTRATABLE_DIFF) * STAT_DIVISOR);
+    const gap = Math.max(0, requiredAvgStats - currentAvgStats);
+
+    table(
+      ns,
+      {
+        status:
+          details.difficulty <= MAX_INFILTRATABLE_DIFF ? "UNLOCKED" : `LOCKED (+${ns.format.number(gap)} avg needed)`,
+        "required avg stats": ns.format.number(requiredAvgStats),
+        "current avg stats": ns.format.number(currentAvgStats),
+        "ui difficulty": `${Math.round((details.difficulty / MAX_INFILTRATABLE_DIFF) * 100)}%`,
+      },
+      { title: target },
+    );
+  }
+
   static test(ns: NS) {
-    const req = ns.singularity.getFactionInviteRequirements("Sector-12");
+    const req = ns.singularity.getFactionInviteRequirements("Bachman & Associates");
     ns.tprint(JSON.stringify(req, undefined, 2));
   }
 }

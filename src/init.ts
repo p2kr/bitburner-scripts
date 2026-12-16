@@ -29,6 +29,7 @@ export const SCRIPTS = {
   program: "/singularity/programs.js",
   work: "/singularity/work.js",
   bladeburner: "/bladeburners/bladeburner.js",
+  go: "/go/play.js",
 } as const satisfies Record<string, `${string}.js`>;
 
 export async function main(ns: NS) {
@@ -63,6 +64,7 @@ export async function main(ns: NS) {
     await runAndWait(ns, SCRIPTS.ram);
     await runAndWait(ns, SCRIPTS.backdoor);
     await runAndWait(ns, SCRIPTS.faction);
+    await runAndWait(ns, SCRIPTS.go);
 
     await startBladeburner(ns);
     launchScripts(ns, reserved);
