@@ -9,43 +9,6 @@ const CITY_FACTIONS: Partial<Record<FactionName, FactionName[]>> = {
   Ishima: ["Chongqing", "New Tokyo"],
 } satisfies Record<CityName, CityName[]>;
 
-const FACTIONS = [
-  "Illuminati",
-  "Daedalus",
-  "The Covenant",
-  "ECorp",
-  "MegaCorp",
-  "Bachman & Associates",
-  "Blade Industries",
-  "NWO",
-  "Clarke Incorporated",
-  "OmniTek Incorporated",
-  "Four Sigma",
-  "KuaiGong International",
-  "Fulcrum Secret Technologies",
-  "BitRunners",
-  "The Black Hand",
-  "NiteSec",
-  "Aevum",
-  "Chongqing",
-  "Ishima",
-  "New Tokyo",
-  "Sector-12",
-  "Volhaven",
-  "Speakers for the Dead",
-  "The Dark Army",
-  "The Syndicate",
-  "Silhouette",
-  "Tetrads",
-  "Slum Snakes",
-  "Netburners",
-  "Tian Di Hui",
-  "CyberSec",
-  "Bladeburners",
-  "Church of the Machine God",
-  "Shadows of Anarchy",
-] satisfies FactionName[];
-
 export async function main(ns: NS) {
   ns.disableLog("ALL");
 
@@ -56,7 +19,7 @@ export async function main(ns: NS) {
   const cityToTravel = new Set<CityName>();
   const currCity = player.city;
 
-  for (const faction of FACTIONS) {
+  for (const faction of Object.values(ns.enums.FactionName)) {
     if (joinedFactions.has(faction) || invitations.has(faction)) continue;
 
     // Skip city factions until you've manually joined an allied one.

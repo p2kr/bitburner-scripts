@@ -40,16 +40,15 @@ export default function table(
   }
 
   const shouldTranspose = transpose ?? isSingle;
-  const cols = shouldTranspose
-    ? ["Key", ...(rows.length === 1 ? ["Value"] : rows.map((_, i) => `#${i + 1}`))]
-    : headers;
+  const cols = shouldTranspose ? (rows.length === 1 ? [] : ["Key", ...rows.map((_, i) => `#${i + 1}`)]) : headers;
   const matrix = shouldTranspose
     ? headers.map((h) => [h, ...rows.map((r) => formatCell(r[h]))])
     : rows.map((r) => headers.map((h) => formatCell(r[h])));
 
-  const tbl = new asciiTable.AsciiTable3(title).setHeading(...cols).addRowMatrix(matrix);
+  const tbl = new asciiTable.AsciiTable3(title).addRowMatrix(matrix);
+  if (cols.length) tbl.setHeading(...cols);
 
-  cols.forEach((_, i) => tbl.setAlign(i + 1, asciiTable.AlignmentEnum.LEFT));
+  matrix[0].forEach((_, i) => tbl.setAlign(i + 1, asciiTable.AlignmentEnum.LEFT));
 
   const out = tbl.toString();
   terminal ? ns.tprint("\n" + out) : ns.print(out);

@@ -277,7 +277,7 @@ class Commands {
           details.difficulty <= MAX_INFILTRATABLE_DIFF ? "UNLOCKED" : `LOCKED (+${ns.format.number(gap)} avg needed)`,
         "required avg stats": ns.format.number(requiredAvgStats),
         "current avg stats": ns.format.number(currentAvgStats),
-        "ui difficulty": `${Math.round((details.difficulty / MAX_INFILTRATABLE_DIFF) * 100)}%`,
+        "ui difficulty": `${ns.format.percent(details.difficulty / MAX_INFILTRATABLE_DIFF)}`,
       },
       { title: target },
     );

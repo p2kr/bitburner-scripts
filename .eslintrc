@@ -11,7 +11,7 @@
     "sourceType": "module"
   },
   "plugins": ["@typescript-eslint"],
-  "ignorePatterns": ["node_modules/**", "dist/**", "NetscriptDefinitions.d.ts", "src/vendor/**"],
+  "ignorePatterns": ["node_modules/**", "dist/**", "NetscriptDefinitions.d.ts", "src/vendor/**", "src/Temp/**"],
   "rules": {
     "no-constant-condition": ["off"],
     "@typescript-eslint/no-floating-promises": "error"
