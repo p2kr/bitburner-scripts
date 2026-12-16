@@ -3,31 +3,33 @@ import { AutocompleteData, FactionName, ILocation, NS } from "@ns";
 import { bestInfiltrationTargets } from "./best-targets";
 
 const FLAGS: [string, string | number | boolean | string[]][] = [
-  ["cash", false],
-  ["rep", false],
-  ["faction", ""],
+  ["money", false],
+  ["rep", ""],
   ["limit", "10k"],
+  ["test", false],
 ];
 
 export function autocomplete(data: AutocompleteData, args: string[]): string[] {
   data.flags(FLAGS);
-  if (args.at(-1) === "--faction" || args.at(-2) === "--faction") {
+  if (args.at(-1) === "--rep" || args.at(-2) === "--rep") {
     return Object.values(data.enums.FactionName).map((f) => (f.includes(" ") ? `"${f}"` : f));
   }
   return [];
 }
 
 export async function main(ns: NS) {
+  ns.ui.openTail();
+  ns.disableLog("sleep");
+
   const flags = ns.flags(FLAGS);
 
-  const runForRep = Boolean(flags.rep);
-  const runForMoney = Boolean(flags.cash) || !runForRep;
-  const repForFaction = String(flags.faction) as FactionName;
+  const repForFaction = String(flags.rep) as FactionName;
+  const runForMoney = Boolean(flags.money) || !repForFaction;
   const rawLimit = flags.limit;
   const limit = rawLimit ? parseNumber(String(rawLimit)) : Infinity;
 
-  if (runForRep && runForMoney && flags.cash) {
-    ns.tprint("ERROR: Use either --cash or --rep, not both");
+  if (flags.rep != "" && runForMoney) {
+    ns.tprint("ERROR: Use either --money or --rep, not both");
     return;
   }
 
@@ -37,14 +39,16 @@ export async function main(ns: NS) {
   }
 
   const factions = new Set(Object.values(ns.enums.FactionName));
-  if (runForRep && !factions.has(repForFaction)) {
+  if (!runForMoney && !factions.has(repForFaction)) {
     ns.tprint(`ERROR: Invalid faction name: "${repForFaction}"`);
     return;
   }
 
   // TODO: Reduce 15 GB RAM cost if bestInfiltrationTargets imports Singularity/heavy NS APIs.
   // Often caching target rankings in a small JSON file or port reduces main script RAM.
-  const bestTarget = bestInfiltrationTargets(ns, runForRep ? "tradeRep" : "sellCash")[0];
+  const bestTarget: ILocation = flags.test
+    ? { city: "Sector-12", name: "Joe's Guns" }
+    : bestInfiltrationTargets(ns, runForMoney ? "sellCash" : "tradeRep")[0];
   if (!bestTarget) {
     ns.tprint("ERROR: No possible infiltration target");
     return;
@@ -64,11 +68,11 @@ export async function main(ns: NS) {
     return;
   }
 
-  await chooseReward(ns, runForRep ? "rep" : "money", repForFaction);
+  await chooseReward(ns, runForMoney ? "money" : "rep", repForFaction);
 }
 
-const wnd = (0, eval)("window") as Window;
-const doc = wnd.document;
+// FIXED:  document costs 25 GB ram. window costs another 25 Gb ram.
+const doc: Document = globalThis["document"];
 
 async function startInfiltration(ns: NS, bestTarget: ILocation): Promise<boolean> {
   const cityEl = getDivFromText("City");
@@ -116,6 +120,7 @@ async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: Fact
       const tradeBtn = getBtnFromText("Trade for", true);
       if (tradeBtn) {
         tradeBtn.click();
+        ns.print("Collected rep for ", repForFaction);
         return;
       }
     }
@@ -128,6 +133,7 @@ async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: Fact
     return;
   }
   sellBtn.click();
+  ns.print("Collected cash");
 }
 
 function getDivFromText(text: string) {
@@ -181,7 +187,7 @@ function openMuiSelect(selector = 'div[role="combobox"]') {
     new MouseEvent("mousedown", {
       bubbles: true,
       cancelable: true,
-      view: wnd,
+      view: globalThis as any,
     }),
   );
   el.click();
