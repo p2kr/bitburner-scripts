@@ -1,5 +1,5 @@
 import { parseNumber } from "@/utils/common";
-import { AutocompleteData, FactionName, ILocation, NS } from "@ns";
+import { AutocompleteData, FactionName, ILocation, NS, ToastVariant } from "@ns";
 import { bestInfiltrationTargets } from "./best-targets";
 
 const FLAGS: [string, string | number | boolean | string[]][] = [
@@ -160,8 +160,12 @@ function logProgress(
 }
 
 function print(ns: NS, ...args: string[]): void {
-  ns.print(args.join(" "));
-  ns.toast(args.join("\n"));
+  const text = args.join(" ");
+  ns.print(text);
+
+  const variants: ToastVariant[] = ["success", "info", "warning", "error"];
+  const v = variants.find((v) => text.toLowerCase().trim().startsWith(v)) || "info";
+  ns.toast(text, v);
 }
 
 // ==============================================================
