@@ -9,6 +9,16 @@ const FLAGS: [string, string | number | boolean | string[]][] = [
   ["test", false],
 ];
 
+// FIXED: document costs 25 GB ram. window costs another 25 GB ram.
+const doc: Document = globalThis["document"];
+
+interface RunConfig {
+  runForMoney: boolean;
+  repForFaction: FactionName;
+  limit: number;
+  isTest: boolean;
+}
+
 export function autocomplete(data: AutocompleteData, args: string[]): string[] {
   data.flags(FLAGS);
   if (args.at(-1) === "--rep" || args.at(-2) === "--rep") {
@@ -19,8 +29,52 @@ export function autocomplete(data: AutocompleteData, args: string[]): string[] {
 
 export async function main(ns: NS) {
   ns.ui.openTail();
-  ns.disableLog("sleep");
+  ns.disableLog("ALL");
 
+  const config = parseConfig(ns);
+  if (!config) return;
+
+  const initialMetric = getMetric(ns, config);
+  const modeLabel = config.runForMoney ? "Money" : `Rep (${config.repForFaction})`;
+  ns.print(`INFO: Starting infiltration | Mode: ${modeLabel} | Limit: ${ns.format.number(config.limit)}`);
+
+  const startTime = Date.now();
+  let runCount = 0;
+  let prevProgress = 0;
+
+  do {
+    const target = resolveTarget(ns, config);
+    if (!target) return;
+
+    if (!ensureInCity(ns, target.city)) return;
+
+    runCount++;
+    ns.print(`INFO: Run #${runCount} -> ${target.name} (${target.city})`);
+
+    if (!(await startInfiltration(ns, target))) return;
+    if (!(await chooseReward(ns, config.runForMoney ? "money" : "rep", config.repForFaction))) return;
+
+    const progress = getMetric(ns, config) - initialMetric;
+    logProgress(ns, runCount, progress, prevProgress, config.limit, startTime);
+    prevProgress = progress;
+
+    if (progress >= config.limit) {
+      print(
+        ns,
+        `SUCCESS: Finished ${runCount} runs in ${ns.format.time(Date.now() - startTime)} | Total: +${ns.format.number(
+          progress,
+        )}`,
+      );
+      break;
+    }
+  } while (await ns.sleep(1000));
+}
+
+// ==============================================================
+// Config & Loop Helpers
+// ==============================================================
+
+function parseConfig(ns: NS): RunConfig | null {
   const flags = ns.flags(FLAGS);
 
   const repForFaction = String(flags.rep) as FactionName;
@@ -30,66 +84,89 @@ export async function main(ns: NS) {
 
   if (flags.rep != "" && runForMoney) {
     ns.tprint("ERROR: Use either --money or --rep, not both");
-    return;
+    return null;
   }
 
   if (Number.isNaN(limit) || limit <= 0) {
     ns.tprint("ERROR: Invalid --limit value");
-    return;
+    return null;
   }
 
   const factions = new Set(Object.values(ns.enums.FactionName));
   if (!runForMoney && !factions.has(repForFaction)) {
     ns.tprint(`ERROR: Invalid faction name: "${repForFaction}"`);
-    return;
+    return null;
   }
 
-  // Inital limit check.
-  const currMoney = runForMoney ? ns.getPlayer().money : 0;
-  const currFactionRep = runForMoney ? 0 : ns.singularity.getFactionRep(repForFaction);
-
-  do {
-    // TODO: Reduce 15 GB RAM cost if bestInfiltrationTargets imports Singularity/heavy NS APIs.
-    // Often caching target rankings in a small JSON file or port reduces main script RAM.
-    const bestTarget: ILocation = flags.test
-      ? { city: "Sector-12", name: "Joe's Guns" }
-      : bestInfiltrationTargets(ns, runForMoney ? "sellCash" : "tradeRep")[0];
-    if (!bestTarget) {
-      ns.tprint("ERROR: No possible infiltration target");
-      return;
-    }
-
-    const player = ns.getPlayer();
-    if (bestTarget.city !== player.city) {
-      const travelCost = 200_000;
-      if (player.money < travelCost) {
-        ns.tprint("ERROR: Not enough money to travel");
-        return;
-      }
-      ns.singularity.travelToCity(bestTarget.city);
-    }
-
-    if (!(await startInfiltration(ns, bestTarget))) {
-      return;
-    }
-
-    if (!(await chooseReward(ns, runForMoney ? "money" : "rep", repForFaction))) {
-      return;
-    }
-
-    // Validate limits.
-    const progress = runForMoney
-      ? ns.getPlayer().money - currMoney
-      : ns.singularity.getFactionRep(repForFaction) - currFactionRep;
-
-    if (progress >= limit) {
-      break;
-    }
-  } while (await ns.sleep(1000));
+  return {
+    runForMoney,
+    repForFaction,
+    limit,
+    isTest: Boolean(flags.test),
+  };
 }
 
-// FIXED:  document costs 25 GB ram. window costs another 25 Gb ram.
-const doc: Document = globalThis["document"];
+function resolveTarget(ns: NS, config: RunConfig): ILocation | null {
+  // TODO: Reduce 15 GB RAM cost if bestInfiltrationTargets imports Singularity/heavy NS APIs.
+  // Often caching target rankings in a small JSON file or port reduces main script RAM.
+  const target: ILocation | undefined = config.isTest
+    ? { city: "Sector-12", name: "Joe's Guns" }
+    : bestInfiltrationTargets(ns, config.runForMoney ? "sellCash" : "tradeRep")[0];
+
+  if (!target) {
+    print(ns, "ERROR: No possible infiltration target");
+    return null;
+  }
+
+  return target;
+}
+
+function ensureInCity(ns: NS, targetCity: ILocation["city"]): boolean {
+  const player = ns.getPlayer();
+  if (targetCity === player.city) return true;
+
+  const travelCost = 200_000;
+  if (player.money < travelCost) {
+    print(ns, "ERROR: Not enough money to travel");
+    return false;
+  }
+
+  ns.print(`INFO: Traveling from ${player.city} to ${targetCity}`);
+  ns.singularity.travelToCity(targetCity);
+  return true;
+}
+
+function getMetric(ns: NS, config: RunConfig): number {
+  return config.runForMoney ? ns.getPlayer().money : ns.singularity.getFactionRep(config.repForFaction);
+}
+
+function logProgress(
+  ns: NS,
+  runCount: number,
+  progress: number,
+  prevProgress: number,
+  limit: number,
+  startTime: number,
+): void {
+  const gained = progress - prevProgress;
+  const pct = Number.isFinite(limit) ? ` (${((progress / limit) * 100).toFixed(1)}%)` : "";
+  const rate = progress / ((Date.now() - startTime) / 1000);
+
+  ns.print(
+    `SUCCESS: Run #${runCount} +${ns.format.number(gained)} | ` +
+      `Total: ${ns.format.number(progress)} / ${ns.format.number(limit)}${pct} | ` +
+      `Rate: ${ns.format.number(rate)}/s`,
+  );
+}
+
+function print(ns: NS, ...args: string[]): void {
+  ns.print(args.join(" "));
+  ns.toast(args.join("\n"));
+}
+
+// ==============================================================
+// Infiltration & Rewards
+// ==============================================================
 
 async function startInfiltration(ns: NS, bestTarget: ILocation): Promise<boolean> {
   const cityEl = getDivFromText("City");
@@ -138,11 +215,11 @@ async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: Fact
       const tradeBtn = getBtnFromText("Trade for", true);
       if (tradeBtn) {
         tradeBtn.click();
-        ns.print("SUCCESS: Collected rep for ", repForFaction);
+        ns.print(`SUCCESS: Collected rep for ${repForFaction}`);
         return true;
       }
     }
-    print(ns, "WARNING: Faction not found or trade button missing. Selling for money instead.");
+    print(ns, "WARN: Faction not found or trade button missing. Selling for money instead.");
     failedRep = true;
   }
 
@@ -155,6 +232,10 @@ async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: Fact
   ns.print("SUCCESS: Collected cash");
   return !failedRep;
 }
+
+// ==============================================================
+// DOM Helpers
+// ==============================================================
 
 function getDivFromText(text: string) {
   const btns = doc.querySelectorAll<HTMLDivElement>('div[role="button"]');
@@ -192,11 +273,6 @@ function getFactionBtn(text: FactionName) {
     }
   }
   return undefined;
-}
-
-function print(ns: NS, ...args: string[]): void {
-  ns.print(args.join(" "));
-  ns.toast(args.join("\n"));
 }
 
 function openMuiSelect(selector = 'div[role="combobox"]') {
