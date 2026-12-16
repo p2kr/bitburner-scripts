@@ -10,7 +10,9 @@ const PORT_OPENERS: [ProgramName, (ns: NS, host: string) => void][] = [
 
 /** Opens all available ports and nukes the server if port requirements are met */
 export function tryRoot(ns: NS, server: string): boolean {
-  if (ns.hasRootAccess(server)) return true;
+  if (ns.hasRootAccess(server)) {
+    return true;
+  }
 
   let openPorts = 0;
   for (const [exe, openFn] of PORT_OPENERS) {

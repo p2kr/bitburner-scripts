@@ -33,7 +33,9 @@ export async function main(ns: NS) {
     const scriptRam = ns.getScriptRam(script, host);
     const availRam = ns.getServerMaxRam(host) - ns.getServerUsedRam(host) - reservedRam;
     const maxThreads = Math.floor(availRam / scriptRam);
-    if (maxThreads <= 0) continue;
+    if (maxThreads <= 0) {
+      continue;
+    }
 
     const res = ns.exec(script, host, maxThreads, ...(flags["args"] as string[]));
     ns.print(`[${host}] [${script}] Running: ${res}`);

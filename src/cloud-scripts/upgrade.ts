@@ -10,7 +10,9 @@ export async function main(ns: NS) {
   const pservs = ns.cloud.getServerNames();
   for (const server of pservs) {
     const cost = ns.cloud.getServerUpgradeCost(server, purchaseSize);
-    if (cost != -1) totalCost += cost;
+    if (cost != -1) {
+      totalCost += cost;
+    }
   }
   ns.tprint(`Cost: ${ns.format.number(totalCost)} | ${ns.format.number(totalCost / pservs.length)}`);
   for (const server of pservs) {

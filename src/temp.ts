@@ -1,4 +1,4 @@
-import { _ValueOf, CrimeEnumType, NS, AutocompleteData, LocationName } from "@ns";
+import { _ValueOf, CrimeEnumType, NS, AutocompleteData, LocationName, ToastVariant } from "@ns";
 import table from "./utils/table";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
@@ -38,8 +38,12 @@ class Commands {
     for (const host of servers) {
       const details = ns.getServer(host);
       const canBeHacked = (details.requiredHackingSkill || 0) <= player.skills.hacking;
-      if ((details.moneyMax ?? 0) <= 0 || !canBeHacked) continue;
-      if (flags["B"] && (details.moneyMax || 0) < 1_000_000_000) continue;
+      if ((details.moneyMax ?? 0) <= 0 || !canBeHacked) {
+        continue;
+      }
+      if (flags["B"] && (details.moneyMax || 0) < 1_000_000_000) {
+        continue;
+      }
       const hackTime = ns.formulas.hacking.hackTime(details, player);
       const growTime = ns.formulas.hacking.growTime(details, player);
       const weakenTime = ns.formulas.hacking.weakenTime(details, player);
@@ -212,7 +216,9 @@ class Commands {
     const out = [];
 
     for (const server of BACKDOOR_SERVERS) {
-      if (!ns.serverExists(server)) continue;
+      if (!ns.serverExists(server)) {
+        continue;
+      }
 
       const details = ns.getServer(server);
       const isBackdoored = Boolean(details.backdoorInstalled);
@@ -284,7 +290,23 @@ class Commands {
   }
 
   static test(ns: NS) {
-    const req = ns.singularity.getFactionInviteRequirements("Bachman & Associates");
-    ns.tprint(JSON.stringify(req, undefined, 2));
+    const text = "WARNING: Hello World";
+
+    print(ns, text);
   }
+}
+
+function print(ns: NS, ...args: string[]): void {
+  const text = args.join(" ");
+  ns.tprint(text);
+
+  const variants: Record<string, ToastVariant> = {
+    success: "success",
+    info: "info",
+    warn: "warning",
+    error: "error",
+  };
+  const lower = text.toLowerCase().trim();
+  const key = Object.keys(variants).find((k) => lower.startsWith(k));
+  ns.toast(text, key ? variants[key] : "info");
 }

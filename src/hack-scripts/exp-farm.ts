@@ -79,8 +79,12 @@ export async function main(ns: NS) {
           const thW = Math.max(1, Math.ceil(totalThreads / 13));
           const thG = totalThreads - thW;
 
-          if (thW > 0) ns.exec(files.weaken, host, thW, target);
-          if (thG > 0) ns.exec(files.grow, host, thG, target);
+          if (thW > 0) {
+            ns.exec(files.weaken, host, thW, target);
+          }
+          if (thG > 0) {
+            ns.exec(files.grow, host, thG, target);
+          }
           totalLaunched += totalThreads;
         }
         continue;

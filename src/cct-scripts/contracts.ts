@@ -12,7 +12,9 @@ export function getCodingContracts(ns: NS): void {
 
   for (const server of servers) {
     const contracts = ns.ls(server, ".cct");
-    if (contracts.length === 0) continue;
+    if (contracts.length === 0) {
+      continue;
+    }
 
     for (const cct of contracts) {
       const type = ns.codingcontract.getContractType(cct, server);

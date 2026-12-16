@@ -27,7 +27,9 @@ export async function main(ns: NS) {
 
   for (const target of targets) {
     const server = ns.getServer(target);
-    if (server.backdoorInstalled || !tryRoot(ns, target)) continue;
+    if (server.backdoorInstalled || !tryRoot(ns, target)) {
+      continue;
+    }
 
     if ((server.requiredHackingSkill ?? 0) > playerHack) {
       ns.print(`Skipping ${target}: requires hacking ${server.requiredHackingSkill} (have ${playerHack})`);
@@ -59,7 +61,9 @@ export async function main(ns: NS) {
 
 function scanAll(ns: NS, start: string, target: string, path: string[]): string[] | null {
   for (const host of ns.scan(start)) {
-    if (path.includes(host)) continue;
+    if (path.includes(host)) {
+      continue;
+    }
 
     path.push(host);
     if (host === target) {
@@ -68,7 +72,9 @@ function scanAll(ns: NS, start: string, target: string, path: string[]): string[
     }
 
     const finalPath = scanAll(ns, host, target, path);
-    if (finalPath !== null) return finalPath;
+    if (finalPath !== null) {
+      return finalPath;
+    }
 
     path.pop();
   }

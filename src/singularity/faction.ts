@@ -20,7 +20,9 @@ export async function main(ns: NS) {
   const currCity = player.city;
 
   for (const faction of Object.values(ns.enums.FactionName)) {
-    if (joinedFactions.has(faction) || invitations.has(faction)) continue;
+    if (joinedFactions.has(faction) || invitations.has(faction)) {
+      continue;
+    }
 
     // Skip city factions until you've manually joined an allied one.
     const friendlyFactions = CITY_FACTIONS[faction];
@@ -83,7 +85,9 @@ function getRequiredCity(ns: NS, player: Player, reqs: PlayerRequirement[]): Cit
   const check = (req: PlayerRequirement): boolean => {
     switch (req.type) {
       case "city":
-        if (req.city !== player.city) targetCity = req.city;
+        if (req.city !== player.city) {
+          targetCity = req.city;
+        }
         return true;
       case "money":
         return player.money >= req.money;
@@ -100,7 +104,9 @@ function getRequiredCity(ns: NS, player: Player, reqs: PlayerRequirement[]): Cit
       case "someCondition": {
         const cityReqs = req.conditions.filter((c): c is CityRequirement => c.type === "city");
         if (cityReqs.length > 0) {
-          if (!cityReqs.some((c) => c.city === player.city)) targetCity = cityReqs[0].city;
+          if (!cityReqs.some((c) => c.city === player.city)) {
+            targetCity = cityReqs[0].city;
+          }
           return true;
         }
         return req.conditions.some(check);

@@ -3,7 +3,9 @@ import table from "./utils/table";
 
 export async function main(ns: NS) {
   const target = ns.args[0] as string;
-  if (!target) throw "no target selected";
+  if (!target) {
+    throw "no target selected";
+  }
 
   const queue: string[][] = [["home"]];
   const visited = new Set<string>(["home"]);

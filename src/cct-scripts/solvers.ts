@@ -62,8 +62,11 @@ export const SOLVERS: ContractSolver = {
     let maxProfit = 0;
 
     for (const price of prices) {
-      if (price < minPrice) minPrice = price;
-      else if (price - minPrice > maxProfit) maxProfit = price - minPrice;
+      if (price < minPrice) {
+        minPrice = price;
+      } else if (price - minPrice > maxProfit) {
+        maxProfit = price - minPrice;
+      }
     }
 
     return maxProfit;
@@ -72,7 +75,9 @@ export const SOLVERS: ContractSolver = {
     const s = ((shift % 26) + 26) % 26;
     return [...text]
       .map((ch) => {
-        if (ch === " ") return " ";
+        if (ch === " ") {
+          return " ";
+        }
         const code = ch.charCodeAt(0) - 65;
         return String.fromCharCode(((code - s + 26) % 26) + 65);
       })
@@ -92,7 +97,9 @@ export const SOLVERS: ContractSolver = {
 
     // Loop through all vertices to handle disconnected components
     for (let start = 0; start < n; start++) {
-      if (colors[start] !== -1) continue;
+      if (colors[start] !== -1) {
+        continue;
+      }
 
       colors[start] = 0;
       const queue: number[] = [start];
@@ -184,8 +191,12 @@ export const SOLVERS: ContractSolver = {
 
       for (let len = 1; len <= 3 && start + len <= data.length; len++) {
         const segment = data.slice(start, start + len);
-        if (segment.length > 1 && segment[0] === "0") break; // No leading zeros
-        if (Number(segment) > 255) break;
+        if (segment.length > 1 && segment[0] === "0") {
+          break;
+        } // No leading zeros
+        if (Number(segment) > 255) {
+          break;
+        }
 
         parts.push(segment);
         backtrack(start + len, parts);
@@ -197,7 +208,9 @@ export const SOLVERS: ContractSolver = {
     return res;
   },
   "Spiralize Matrix": function (matrix: number[][]): number[] {
-    if (matrix.length === 0 || matrix[0].length === 0) return [];
+    if (matrix.length === 0 || matrix[0].length === 0) {
+      return [];
+    }
 
     const res: number[] = [];
     let top = 0;
@@ -241,16 +254,22 @@ export const SOLVERS: ContractSolver = {
     let maxReach = 0;
 
     for (let i = 0; i < data.length; i++) {
-      if (i > maxReach) return 0;
+      if (i > maxReach) {
+        return 0;
+      }
       maxReach = Math.max(maxReach, i + data[i]);
-      if (maxReach >= data.length - 1) return 1;
+      if (maxReach >= data.length - 1) {
+        return 1;
+      }
     }
 
     return 1;
   },
 
   "Array Jumping Game II": function (data: number[]): number {
-    if (data.length <= 1) return 0;
+    if (data.length <= 1) {
+      return 0;
+    }
 
     let jumps = 0;
     let currentEnd = 0;
@@ -260,10 +279,14 @@ export const SOLVERS: ContractSolver = {
       farthest = Math.max(farthest, i + data[i]);
 
       if (i === currentEnd) {
-        if (farthest <= i) return 0; // Unreachable
+        if (farthest <= i) {
+          return 0;
+        } // Unreachable
         jumps++;
         currentEnd = farthest;
-        if (currentEnd >= data.length - 1) break;
+        if (currentEnd >= data.length - 1) {
+          break;
+        }
       }
     }
 
@@ -365,7 +388,9 @@ export const SOLVERS: ContractSolver = {
     return dp[cols - 1];
   },
   "Merge Overlapping Intervals": function (intervals: [number, number][]): [number, number][] {
-    if (intervals.length === 0) return [];
+    if (intervals.length === 0) {
+      return [];
+    }
 
     const sorted: [number, number][] = intervals
       .map(([start, end]): [number, number] => [start, end])
@@ -409,7 +434,9 @@ export const SOLVERS: ContractSolver = {
     return dp[0];
   },
   "Compression I: RLE Compression": function (data: string): string {
-    if (data.length === 0) return "";
+    if (data.length === 0) {
+      return "";
+    }
 
     const out: string[] = [];
     let count = 1;
@@ -428,7 +455,9 @@ export const SOLVERS: ContractSolver = {
   "Unique Paths in a Grid II": function (grid: (0 | 1)[][]): number {
     const rows = grid.length;
     const cols = grid[0].length;
-    if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) return 0;
+    if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) {
+      return 0;
+    }
 
     const dp: number[] = new Array<number>(cols).fill(0);
     dp[0] = 1;
@@ -448,7 +477,9 @@ export const SOLVERS: ContractSolver = {
   "Shortest Path in a Grid": function (grid: (0 | 1)[][]): string {
     const rows = grid.length;
     const cols = grid[0].length;
-    if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) return "";
+    if (grid[0][0] === 1 || grid[rows - 1][cols - 1] === 1) {
+      return "";
+    }
 
     const visited: boolean[][] = Array.from({ length: rows }, () => new Array<boolean>(cols).fill(false));
     visited[0][0] = true;
@@ -465,7 +496,9 @@ export const SOLVERS: ContractSolver = {
 
     while (head < queue.length) {
       const [r, c, path] = queue[head++];
-      if (r === rows - 1 && c === cols - 1) return path;
+      if (r === rows - 1 && c === cols - 1) {
+        return path;
+      }
 
       for (const [dr, dc, move] of dirs) {
         const nr = r + dr;
@@ -480,7 +513,9 @@ export const SOLVERS: ContractSolver = {
     return "";
   },
   "Total Number of Primes": function ([low, high]: [number, number]): number {
-    if (high < 2 || low > high) return 0;
+    if (high < 2 || low > high) {
+      return 0;
+    }
 
     const start = Math.max(2, low);
     const limit = Math.floor(Math.sqrt(high));
@@ -508,13 +543,17 @@ export const SOLVERS: ContractSolver = {
 
     let count = 0;
     for (let i = 0; i < segment.length; i++) {
-      if (segment[i] === 0) count++;
+      if (segment[i] === 0) {
+        count++;
+      }
     }
 
     return count;
   },
   "Square Root": function (n: bigint): string {
-    if (n < 2n) return n.toString();
+    if (n < 2n) {
+      return n.toString();
+    }
 
     let x0 = 1n << (BigInt(n.toString(2).length + 1) >> 1n);
     let x1 = (x0 + n / x0) >> 1n;
@@ -533,7 +572,9 @@ export const SOLVERS: ContractSolver = {
   },
   "Algorithmic Stock Trader IV": function ([k, prices]: [number, number[]]): number {
     const n = prices.length;
-    if (n < 2 || k <= 0) return 0;
+    if (n < 2 || k <= 0) {
+      return 0;
+    }
 
     // Unlimited transactions optimization when k >= floor(n / 2)
     if (k >= Math.floor(n / 2)) {

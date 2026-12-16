@@ -171,8 +171,12 @@ export async function main(ns: NS): Promise<void> {
             tradesExecuted++;
             actionsThisCycle++;
 
-            if (profit > biggestWin) biggestWin = profit;
-            if (profit < biggestLoss) biggestLoss = profit;
+            if (profit > biggestWin) {
+              biggestWin = profit;
+            }
+            if (profit < biggestLoss) {
+              biggestLoss = profit;
+            }
 
             const reason = hitProfitTarget ? "PROFIT TARGET" : hitStopLoss ? "STOP LOSS" : "FORECAST";
             ns.print(
@@ -209,8 +213,12 @@ export async function main(ns: NS): Promise<void> {
               tradesExecuted++;
               actionsThisCycle++;
 
-              if (profit > biggestWin) biggestWin = profit;
-              if (profit < biggestLoss) biggestLoss = profit;
+              if (profit > biggestWin) {
+                biggestWin = profit;
+              }
+              if (profit < biggestLoss) {
+                biggestLoss = profit;
+              }
 
               const reason = hitProfitTarget ? "PROFIT TARGET" : hitStopLoss ? "STOP LOSS" : "FORECAST";
               ns.print(
@@ -250,13 +258,17 @@ export async function main(ns: NS): Promise<void> {
     }).length;
 
     for (const symbol of symbols) {
-      if (currentPositions >= maxStocks) break;
+      if (currentPositions >= maxStocks) {
+        break;
+      }
 
       const forecast = ns.stock.getForecast(symbol);
       const [longShares, , shortShares] = ns.stock.getPosition(symbol);
 
       // Skip if we already have a position
-      if (longShares > 0 || shortShares > 0) continue;
+      if (longShares > 0 || shortShares > 0) {
+        continue;
+      }
 
       const askPrice = ns.stock.getAskPrice(symbol);
       const bidPrice = ns.stock.getBidPrice(symbol);

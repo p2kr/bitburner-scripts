@@ -434,7 +434,9 @@ const infiltrationGames: InfiltrationGame[] = [
       for (let i = wireCount; i < samples.length; i++) {
         const node = samples[i] as HTMLElement;
         const rgb = node.style.color || wnd.getComputedStyle(node).color;
-        if (!rgb) continue;
+        if (!rgb) {
+          continue;
+        }
         const wireNum = (i % wireCount) + 1;
         if (!wiresByRgb[rgb]) {
           wiresByRgb[rgb] = [];
@@ -764,7 +766,9 @@ function wrapEventListeners(): void {
           ? event
           : new Proxy(event, {
               get(target, prop) {
-                if (prop === "isTrusted") return true;
+                if (prop === "isTrusted") {
+                  return true;
+                }
                 const value = Reflect.get(target, prop, target);
                 return typeof value === "function" ? value.bind(target) : value;
               },

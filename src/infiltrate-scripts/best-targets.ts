@@ -26,7 +26,9 @@ export function bestInfiltrationTargets(
 
   for (const loc of locations) {
     const details = ns.infiltration.getInfiltration(loc.name);
-    if (details.difficulty > maxDifficulty) continue;
+    if (details.difficulty > maxDifficulty) {
+      continue;
+    }
 
     // Defaults to rep/lvl
     if (!Object.hasOwn(details.reward, sort)) {

@@ -32,7 +32,9 @@ export async function main(ns: NS) {
   ns.disableLog("ALL");
 
   const config = parseConfig(ns);
-  if (!config) return;
+  if (!config) {
+    return;
+  }
 
   const initialMetric = getMetric(ns, config);
   const modeLabel = config.runForMoney ? "Money" : `Rep (${config.repForFaction})`;
@@ -44,15 +46,23 @@ export async function main(ns: NS) {
 
   do {
     const target = resolveTarget(ns, config);
-    if (!target) return;
+    if (!target) {
+      return;
+    }
 
-    if (!ensureInCity(ns, target.city)) return;
+    if (!ensureInCity(ns, target.city)) {
+      return;
+    }
 
     runCount++;
     ns.print(`INFO: Run #${runCount} -> ${target.name} (${target.city})`);
 
-    if (!(await startInfiltration(ns, target))) return;
-    if (!(await chooseReward(ns, config.runForMoney ? "money" : "rep", config.repForFaction))) return;
+    if (!(await startInfiltration(ns, target))) {
+      return;
+    }
+    if (!(await chooseReward(ns, config.runForMoney ? "money" : "rep", config.repForFaction))) {
+      return;
+    }
 
     const progress = getMetric(ns, config) - initialMetric;
     logProgress(ns, runCount, progress, prevProgress, config.limit, startTime);
@@ -123,7 +133,9 @@ function resolveTarget(ns: NS, config: RunConfig): ILocation | null {
 
 function ensureInCity(ns: NS, targetCity: ILocation["city"]): boolean {
   const player = ns.getPlayer();
-  if (targetCity === player.city) return true;
+  if (targetCity === player.city) {
+    return true;
+  }
 
   const travelCost = 200_000;
   if (player.money < travelCost) {
@@ -281,7 +293,9 @@ function getFactionBtn(text: FactionName) {
 
 function openMuiSelect(selector = 'div[role="combobox"]') {
   const el = doc.querySelector<HTMLDivElement>(selector);
-  if (!el) return null;
+  if (!el) {
+    return null;
+  }
 
   el.dispatchEvent(
     new MouseEvent("mousedown", {
@@ -295,13 +309,19 @@ function openMuiSelect(selector = 'div[role="combobox"]') {
 }
 
 function clickTrusted(el: HTMLElement | null | undefined): boolean {
-  if (!el) return false;
+  if (!el) {
+    return false;
+  }
 
   const propsKey = Object.keys(el).find((k) => k.startsWith("__reactProps$"));
-  if (!propsKey) return false;
+  if (!propsKey) {
+    return false;
+  }
 
   const props = (el as unknown as Record<string, { onClick?: (e: unknown) => void }>)[propsKey];
-  if (typeof props?.onClick !== "function") return false;
+  if (typeof props?.onClick !== "function") {
+    return false;
+  }
 
   props.onClick({
     isTrusted: true,

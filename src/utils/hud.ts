@@ -10,14 +10,14 @@ const noop = () => {
 
 export function initializeHud(label: string, initialText = "", id?: string): HudRow {
   const doc = globalThis["document"];
-  const slug = (id ?? label).toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const valueId = `hud-${slug}-1`;
+  const slug = (id ?? label)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const rowId = `hud-row-${slug}`;
 
   // Clean up any stale row with the same ID from a crashed/restarted script
-  const existingValueEl = doc.getElementById(valueId);
-  if (existingValueEl) {
-    existingValueEl.parentElement?.parentElement?.remove();
-  }
+  doc.getElementById(rowId)?.remove();
 
   const hook0 = doc.getElementById("overview-extra-hook-0");
   const templateRow = hook0?.parentElement?.parentElement;
@@ -32,12 +32,12 @@ export function initializeHud(label: string, initialText = "", id?: string): Hud
   }
 
   const trackerRow = templateRow.cloneNode(true) as HTMLElement;
-  trackerRow.id = `hud-row-${slug}`;
+  trackerRow.id = rowId;
 
-  // Strip nested <p> tags copied from active overview hooks
-  trackerRow.querySelectorAll("p > p").forEach((el) => el.remove());
+  const cells = Array.from(trackerRow.querySelectorAll("th, td"))
+    .map((cell) => cell.querySelector("p"))
+    .filter((p): p is HTMLParagraphElement => p !== null);
 
-  const cells = trackerRow.querySelectorAll("p");
   cells.forEach((el, i) => {
     el.id = `hud-${slug}-${i}`;
   });
@@ -45,8 +45,12 @@ export function initializeHud(label: string, initialText = "", id?: string): Hud
   const labelEl = cells[0] ?? null;
   const valueEl = cells[1] ?? null;
 
-  if (labelEl) labelEl.innerText = label;
-  if (valueEl) valueEl.innerText = initialText;
+  if (labelEl) {
+    labelEl.textContent = label;
+  }
+  if (valueEl) {
+    valueEl.textContent = initialText;
+  }
 
   // Insert right below the standard overview stats (before extra-hook-0)
   container.insertBefore(trackerRow, templateRow);
@@ -54,7 +58,9 @@ export function initializeHud(label: string, initialText = "", id?: string): Hud
   return {
     hudElement: valueEl,
     hudUpdate: (text: string) => {
-      if (valueEl) valueEl.innerText = text;
+      if (valueEl) {
+        valueEl.textContent = text;
+      }
     },
     hudCleanup: () => {
       trackerRow.remove();

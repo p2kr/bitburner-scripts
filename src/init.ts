@@ -68,7 +68,9 @@ export async function main(ns: NS) {
     await runAndWait(ns, SCRIPTS.faction);
     await runAndWait(ns, SCRIPTS.go);
 
-    if (!disableBladeburner) await startBladeburner(ns);
+    if (!disableBladeburner) {
+      await startBladeburner(ns);
+    }
     launchScripts(ns, reserved);
 
     // If has all usefulPrograms and auto; kill.

@@ -46,7 +46,9 @@ export function formatNumberShort(num: number, maxSignificantFigures = 6, maxDec
 /** Convert a shortened number back into a value */
 export function parseShortNumber(text = "0"): number {
   const parsed = Number(text);
-  if (!Number.isNaN(parsed)) return parsed;
+  if (!Number.isNaN(parsed)) {
+    return parsed;
+  }
   for (const sym of symbols.slice(1)) {
     if (text.toLowerCase().endsWith(sym.toLowerCase())) {
       return Number.parseFloat(text.slice(0, text.length - sym.length)) * Math.pow(10, 3 * symbols.indexOf(sym));
@@ -94,8 +96,12 @@ export function formatDateTime(datetime: Date): string {
 
 /** Format a duration (in milliseconds) as e.g. '1h 21m 6s' for big durations or e.g '12.5s' / '23ms' for small durations */
 export function formatDuration(duration: number): string {
-  if (duration < 1000) return `${duration.toFixed(0)}ms`;
-  if (!Number.isFinite(duration)) return "forever (Infinity)";
+  if (duration < 1000) {
+    return `${duration.toFixed(0)}ms`;
+  }
+  if (!Number.isFinite(duration)) {
+    return "forever (Infinity)";
+  }
   const portions: string[] = [];
   const msInHour = 1000 * 60 * 60;
   const hours = Math.trunc(duration / msInHour);
@@ -196,7 +202,9 @@ export async function getNsDataThroughFile<T = unknown>(
   silent: boolean | null = false,
 ): Promise<T> {
   checkNsInstance(ns, '"getNsDataThroughFile"');
-  if (!verbose) disableLogs(ns, ["run", "isRunning"]);
+  if (!verbose) {
+    disableLogs(ns, ["run", "isRunning"]);
+  }
   return await getNsDataThroughFile_Custom<T>(
     ns,
     ns.run,
@@ -215,7 +223,9 @@ export async function getNsDataThroughFile<T = unknown>(
  * and fixes the command to be executed to be compatible with the current game version.
  */
 function checkBackwardsCompatibility(ns: NS, command: string): string {
-  if (isV3(ns)) return command;
+  if (isV3(ns)) {
+    return command;
+  }
   let alteredCommand = command
     .replaceAll("hasWseAccount", "hasWSEAccount")
     .replaceAll("hasTixApiAccess", "hasTIXAPIAccess")
@@ -257,9 +267,13 @@ function checkBackwardsCompatibility(ns: NS, command: string): string {
 function getDefaultCommandFileName(command: string, ext = ".txt"): string {
   let fname = command;
   const nsIndex = fname.indexOf("ns.");
-  if (nsIndex !== -1) fname = fname.substring(nsIndex);
+  if (nsIndex !== -1) {
+    fname = fname.substring(nsIndex);
+  }
   const openParen = fname.indexOf("(");
-  if (openParen !== -1) fname = fname.substring(0, openParen);
+  if (openParen !== -1) {
+    fname = fname.substring(0, openParen);
+  }
   fname = fname.replaceAll(".", "-");
   return `/Temp/${fname}${ext}`;
 }
@@ -285,7 +299,9 @@ export async function getNsDataThroughFile_Custom<T = unknown>(
   const resolvedMaxRetries = maxRetries ?? 5;
   const resolvedRetryDelayMs = retryDelayMs ?? 50;
   const resolvedSilent = silent ?? false;
-  if (!resolvedVerbose) disableLogs(ns, ["read"]);
+  if (!resolvedVerbose) {
+    disableLogs(ns, ["read"]);
+  }
 
   command = checkBackwardsCompatibility(ns, command);
 
@@ -314,7 +330,9 @@ export async function getNsDataThroughFile_Custom<T = unknown>(
   const fnIsAlive = (): boolean => ns.read(resolvedFName) === initialContents;
   await waitForProcessToComplete_Custom(ns, fnIsAlive, pid, resolvedVerbose);
 
-  if (resolvedVerbose) log(ns, `Process ${pid} is done. Reading the contents of ${resolvedFName}...`);
+  if (resolvedVerbose) {
+    log(ns, `Process ${pid} is done. Reading the contents of ${resolvedFName}...`);
+  }
 
   let lastRead: string | undefined;
   const fileData = await autoRetry<string>(
@@ -346,7 +364,9 @@ export async function getNsDataThroughFile_Custom<T = unknown>(
     resolvedSilent,
   );
 
-  if (resolvedVerbose) log(ns, `Read the following data for command ${command}:\n${fileData}`);
+  if (resolvedVerbose) {
+    log(ns, `Read the following data for command ${command}:\n${fileData}`);
+  }
   return JSON.parse(fileData, jsonReviver) as T;
 }
 
@@ -357,24 +377,45 @@ interface SerializedSpecialValue {
 
 /** Allows us to serialize types not normally supported by JSON.stringify */
 export function jsonReplacer(_key: string, val: unknown): unknown {
-  if (val === Infinity) return { $type: "number", $value: "Infinity" };
-  if (val === -Infinity) return { $type: "number", $value: "-Infinity" };
-  if (typeof val === "number" && Number.isNaN(val)) return { $type: "number", $value: "NaN" };
-  if (typeof val === "bigint") return { $type: "bigint", $value: val.toString() };
-  if (val instanceof Map) return { $type: "Map", $value: [...val] };
-  if (val instanceof Set) return { $type: "Set", $value: [...val] };
+  if (val === Infinity) {
+    return { $type: "number", $value: "Infinity" };
+  }
+  if (val === -Infinity) {
+    return { $type: "number", $value: "-Infinity" };
+  }
+  if (typeof val === "number" && Number.isNaN(val)) {
+    return { $type: "number", $value: "NaN" };
+  }
+  if (typeof val === "bigint") {
+    return { $type: "bigint", $value: val.toString() };
+  }
+  if (val instanceof Map) {
+    return { $type: "Map", $value: [...val] };
+  }
+  if (val instanceof Set) {
+    return { $type: "Set", $value: [...val] };
+  }
   return val;
 }
 
 /** Allows us to deserialize special values created by the above jsonReplacer */
 export function jsonReviver(_key: string, val: unknown): unknown {
-  if (val == null || typeof val !== "object" || !("$type" in val)) return val;
+  if (val == null || typeof val !== "object" || !("$type" in val)) {
+    return val;
+  }
   const typedVal = val as SerializedSpecialValue;
-  if (typedVal.$type === "number" && typeof typedVal.$value === "string") return Number.parseFloat(typedVal.$value);
-  if (typedVal.$type === "bigint" && typeof typedVal.$value === "string") return BigInt(typedVal.$value);
-  if (typedVal.$type === "Map" && Array.isArray(typedVal.$value))
+  if (typedVal.$type === "number" && typeof typedVal.$value === "string") {
+    return Number.parseFloat(typedVal.$value);
+  }
+  if (typedVal.$type === "bigint" && typeof typedVal.$value === "string") {
+    return BigInt(typedVal.$value);
+  }
+  if (typedVal.$type === "Map" && Array.isArray(typedVal.$value)) {
     return new Map(typedVal.$value as [unknown, unknown][]);
-  if (typedVal.$type === "Set" && Array.isArray(typedVal.$value)) return new Set(typedVal.$value as unknown[]);
+  }
+  if (typedVal.$type === "Set" && Array.isArray(typedVal.$value)) {
+    return new Set(typedVal.$value as unknown[]);
+  }
   return val;
 }
 
@@ -390,17 +431,23 @@ export async function runCommand(
   silent = false,
 ): Promise<number> {
   checkNsInstance(ns, '"runCommand"');
-  if (!verbose) disableLogs(ns, ["run"]);
+  if (!verbose) {
+    disableLogs(ns, ["run"]);
+  }
   return await runCommand_Custom(ns, ns.run, command, fileName, args, verbose, maxRetries, retryDelayMs, silent);
 }
 
 const _cachedExports: string[] = [];
 
 function getExports(ns: NS): string[] {
-  if (_cachedExports.length > 0) return _cachedExports;
+  if (_cachedExports.length > 0) {
+    return _cachedExports;
+  }
   const scriptHelpersRows = ns.read(getFilePath("helpers.js")).split("\n");
   for (const row of scriptHelpersRows) {
-    if (!row.startsWith("export")) continue;
+    if (!row.startsWith("export")) {
+      continue;
+    }
     const funcNameStart = row.indexOf("function") + "function".length + 1;
     const funcNameEnd = row.indexOf("(", funcNameStart);
     if (funcNameStart > "function".length && funcNameEnd > funcNameStart) {
@@ -425,8 +472,12 @@ export async function runCommand_Custom(
   silent = false,
 ): Promise<number> {
   checkNsInstance(ns, '"runCommand_Custom"');
-  if (!Array.isArray(args)) throw new Error(`args specified were a ${typeof args}, but an array is required.`);
-  if (!verbose) disableLogs(ns, ["sleep"]);
+  if (!Array.isArray(args)) {
+    throw new Error(`args specified were a ${typeof args}, but an array is required.`);
+  }
+  if (!verbose) {
+    disableLogs(ns, ["sleep"]);
+  }
 
   command = checkBackwardsCompatibility(ns, command);
 
@@ -479,7 +530,9 @@ export async function runCommand_Custom(
     },
     (pid) => pid !== 0,
     async () => {
-      if (silent) return "(silent = true)";
+      if (silent) {
+        return "(silent = true)";
+      }
       let reason = " (likely due to insufficient RAM)";
       try {
         const reqRam = await getNsDataThroughFile_Custom<number>(
@@ -554,7 +607,9 @@ export async function runCommand_Custom(
  */
 export async function waitForProcessToComplete(ns: NS, pid: number, verbose = false): Promise<void> {
   checkNsInstance(ns, '"waitForProcessToComplete"');
-  if (!verbose) disableLogs(ns, ["isRunning"]);
+  if (!verbose) {
+    disableLogs(ns, ["isRunning"]);
+  }
   await waitForProcessToComplete_Custom(ns, ns.isRunning, pid, verbose);
 }
 
@@ -568,7 +623,9 @@ export async function waitForProcessToComplete_Custom(
   verbose = false,
 ): Promise<void> {
   checkNsInstance(ns, '"waitForProcessToComplete_Custom"');
-  if (!verbose) disableLogs(ns, ["sleep"]);
+  if (!verbose) {
+    disableLogs(ns, ["sleep"]);
+  }
   const start = Date.now();
   let sleepMs = 1;
   let done = false;
@@ -656,7 +713,9 @@ export async function autoRetry<T>(
           !resolvedVerbose ? undefined : fatal ? "error" : "info",
         );
       }
-      if (fatal) throw asError(error);
+      if (fatal) {
+        throw asError(error);
+      }
     }
   }
   throw new Error("Unexpected return from autoRetry");
@@ -666,8 +725,12 @@ export type ToastStyle = "" | "success" | "warning" | "error" | "info";
 
 /** Helper for extracting the error message from an error thrown by the game. */
 export function getErrorInfo(err: unknown): string {
-  if (err === undefined || err === null) return "(null error)";
-  if (typeof err === "string") return err;
+  if (err === undefined || err === null) {
+    return "(null error)";
+  }
+  if (typeof err === "string") {
+    return err;
+  }
   let strErr: string | null = null;
   if (err instanceof Error) {
     if (err.stack) {
@@ -691,7 +754,9 @@ export function getErrorInfo(err: unknown): string {
       strErr = `${defaultToString}\n  ${strErr}`;
     }
   }
-  if (strErr) return strErr.trimEnd();
+  if (strErr) {
+    return strErr.trimEnd();
+  }
   let typeName: string = typeof err;
   if (typeName === "object") {
     const ctorName = (err as { constructor?: { name?: string } }).constructor?.name ?? "Object";
@@ -987,7 +1052,9 @@ export async function getStockSymbols(ns: NS): Promise<string[] | null> {
 /** Helper function to get the total value of stocks using as little RAM as possible. */
 export async function getStocksValue(ns: NS): Promise<number> {
   const stockSymbols = await getStockSymbols(ns);
-  if (stockSymbols === null) return 0;
+  if (stockSymbols === null) {
+    return 0;
+  }
   const stockGetAll = async <T>(fn: string): Promise<Record<string, T> | null> =>
     await getNsDataThroughFile<Record<string, T> | null>(
       ns,
@@ -996,10 +1063,14 @@ export async function getStocksValue(ns: NS): Promise<number> {
       stockSymbols,
     );
   const askPrices = await stockGetAll<number>("getAskPrice");
-  if (askPrices === null) return 0;
+  if (askPrices === null) {
+    return 0;
+  }
   const bidPrices = await stockGetAll<number>("getBidPrice");
   const positions = await stockGetAll<[number, number, number, number]>("getPosition");
-  if (bidPrices === null || positions === null) return 0;
+  if (bidPrices === null || positions === null) {
+    return 0;
+  }
 
   return stockSymbols
     .map((sym) => ({ sym, pos: positions[sym], ask: askPrices[sym], bid: bidPrices[sym] }))
@@ -1133,12 +1204,20 @@ export function getConfiguration(ns: NS, argsSchema: ArgSchemaEntry[]): { [key: 
     const optionDescriptions: Record<string, string> = {};
     while (argsRow > 0 && argsRow < source.length) {
       const nextArgRow = source[argsRow++].trim();
-      if (nextArgRow.length === 0) continue;
-      if (nextArgRow[0] === "]" || nextArgRow.includes(";")) break;
+      if (nextArgRow.length === 0) {
+        continue;
+      }
+      if (nextArgRow[0] === "]" || nextArgRow.includes(";")) {
+        break;
+      }
       const commentSplit = nextArgRow.split("//").map((e) => e.trim());
-      if (commentSplit.length !== 2) continue;
+      if (commentSplit.length !== 2) {
+        continue;
+      }
       const optionSplit = commentSplit[0].split("'");
-      if (optionSplit.length < 2) continue;
+      if (optionSplit.length < 2) {
+        continue;
+      }
       optionDescriptions[optionSplit[1]] = commentSplit[1];
     }
     log(
@@ -1171,7 +1250,9 @@ export function getConfiguration(ns: NS, argsSchema: ArgSchemaEntry[]): { [key: 
 /** In order to pass in args to pass along to the startup/completion script, they may have to be quoted, when given as
  * parameters to this script, but those quotes will have to be stripped when passing these along to a subsequent script as raw strings. */
 export function unEscapeArrayArgs(args: string[]): string[] {
-  if (args.length === 1 && args[0].startsWith("[")) return JSON.parse(args[0]) as string[];
+  if (args.length === 1 && args[0].startsWith("[")) {
+    return JSON.parse(args[0]) as string[];
+  }
   const escapeChars = ['"', "'", "`"];
   return args.map((arg) => (escapeChars.some((c) => arg.startsWith(c) && arg.endsWith(c)) ? arg.slice(1, -1) : arg));
 }
@@ -1186,7 +1267,9 @@ export function tail(ns: NS, processId: number | undefined = undefined): void {
   const tailFile = "/Temp/helpers-tailed-pids.txt";
   const fileContents = ns.read(tailFile);
   const tailedPids: number[] = fileContents.length > 1 ? (JSON.parse(fileContents) as number[]) : [];
-  if (tailedPids.includes(resolvedPid)) return;
+  if (tailedPids.includes(resolvedPid)) {
+    return;
+  }
 
   const [width, height] = ns.ui.windowSize();
   ns.ui.resizeTail(width * 0.6, height * 0.25, resolvedPid);

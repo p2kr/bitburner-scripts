@@ -53,7 +53,9 @@ export async function main(ns: NS) {
 
 export function shouldAscend(ns: NS, details: GangMemberInfo): boolean {
   const res = ns.gang.getAscensionResult(details.name);
-  if (!res) return false;
+  if (!res) {
+    return false;
+  }
 
   return (
     res.str >= ASCEND_MULT_CUTOFF &&

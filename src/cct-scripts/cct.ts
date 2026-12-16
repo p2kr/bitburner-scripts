@@ -19,7 +19,9 @@ export async function main(ns: NS) {
     return;
   }
 
-  if (!runOnce) killDuplicates(ns);
+  if (!runOnce) {
+    killDuplicates(ns);
+  }
 
   do {
     const servers = getAllServers(ns);
@@ -36,7 +38,9 @@ export async function main(ns: NS) {
     }
     ns.print("Checked ", count, " contracts");
 
-    if (runOnce) break;
+    if (runOnce) {
+      break;
+    }
   } while (await ns.sleep(1000 * 60 * 10)); // 10 min
 }
 

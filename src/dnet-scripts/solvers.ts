@@ -38,7 +38,9 @@ export async function freshInstall10(ns: NS, hostname: string, details: DarknetS
 
   let password = "0".repeat(len);
   let res = await ns.dnet.authenticate(hostname, password);
-  if (res.success) return true;
+  if (res.success) {
+    return true;
+  }
 
   password = [...Array(len)].map((_, i) => i + 1).join(""); // 12345...
   res = await ns.dnet.authenticate(hostname, password);
@@ -59,7 +61,9 @@ export async function php54(ns: NS, hostname: string, details: DarknetServerDeta
   const str = details.data;
   const arr = str.split("");
   const n = arr.length;
-  if (n > 6) return false; // Too heavy computation
+  if (n > 6) {
+    return false;
+  } // Too heavy computation
   const result = new Set([str]);
   const c = new Array(n).fill(0);
   let i = 1;

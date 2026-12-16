@@ -46,7 +46,9 @@ export default function table(
     : rows.map((r) => headers.map((h) => formatCell(r[h])));
 
   const tbl = new asciiTable.AsciiTable3(title).addRowMatrix(matrix);
-  if (cols.length) tbl.setHeading(...cols);
+  if (cols.length) {
+    tbl.setHeading(...cols);
+  }
 
   matrix[0].forEach((_, i) => tbl.setAlign(i + 1, asciiTable.AlignmentEnum.LEFT));
 

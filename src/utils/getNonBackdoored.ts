@@ -18,7 +18,9 @@ export function getNonBackdoored(ns: NS): Set<string> {
   const playerHackSkill = ns.getHackingLevel();
 
   for (const server of BACKDOOR_SERVERS) {
-    if (!ns.serverExists(server)) continue;
+    if (!ns.serverExists(server)) {
+      continue;
+    }
 
     const details = ns.getServer(server);
     const hasSufficientHackingSkill = (details.requiredHackingSkill ?? 0) <= playerHackSkill;

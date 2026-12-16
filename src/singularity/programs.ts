@@ -14,7 +14,9 @@ export async function main(ns: NS) {
   // 1. Buy TOR router first; skip darkweb loop until we actually own TOR
   if (ns.hasTorRouter() || ns.singularity.purchaseTor()) {
     for (const prog of usefulPrograms) {
-      if (ns.fileExists(prog, "home")) continue;
+      if (ns.fileExists(prog, "home")) {
+        continue;
+      }
 
       const cost = ns.singularity.getDarkwebProgramCost(prog);
       if (cost > 0 && ns.getServerMoneyAvailable("home") >= cost) {

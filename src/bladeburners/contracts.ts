@@ -51,10 +51,14 @@ function bestAvailableContract(ns: NS, minChance: number): BladeburnerContractNa
 
   for (const contract of contracts) {
     const remaining = ns.bladeburner.getActionCountRemaining("Contracts", contract);
-    if (remaining < 1) continue;
+    if (remaining < 1) {
+      continue;
+    }
 
     const [minEstChance] = ns.bladeburner.getActionEstimatedSuccessChance("Contracts", contract);
-    if (minEstChance < minChance) continue;
+    if (minEstChance < minChance) {
+      continue;
+    }
 
     const successes = ns.bladeburner.getActionSuccesses("Contracts", contract);
     if (successes > maxSuccess) {

@@ -26,16 +26,24 @@ const MULTIPLIERS: Record<string, number> = {
 };
 
 export function parseNumber(input: string | number = 10_000): number {
-  if (typeof input === "number") return Number.isFinite(input) ? input : NaN;
+  if (typeof input === "number") {
+    return Number.isFinite(input) ? input : NaN;
+  }
 
   const trimmed = input.trim();
   const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)([a-zA-Z]*)$/.exec(trimmed);
-  if (!match) return NaN;
+  if (!match) {
+    return NaN;
+  }
 
   const [, numPart, suffix] = match;
   const base = Number(numPart);
-  if (!Number.isFinite(base)) return NaN;
-  if (!suffix) return base;
+  if (!Number.isFinite(base)) {
+    return NaN;
+  }
+  if (!suffix) {
+    return base;
+  }
 
   // Check exact case first (important for Bitburner's lowercase 'q'/'s' vs uppercase 'Q'/'S')
   if (suffix in MULTIPLIERS) {

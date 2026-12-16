@@ -80,7 +80,9 @@ export async function main(ns: NS): Promise<void> {
   killDuplicates(ns);
 
   const runOptions = getConfiguration(ns, argsSchema);
-  if (!runOptions || (await instanceCount(ns)) > 1) return; // Prevent multiple instances of this script from being started, even with different args.
+  if (!runOptions || (await instanceCount(ns)) > 1) {
+    return;
+  } // Prevent multiple instances of this script from being started, even with different args.
   options = runOptions; // We don't set the global "options" until we're sure this is the only running instance
   disableLogs(ns, ["sleep"]);
 
@@ -214,7 +216,9 @@ const getMaxKeyValue = (dict: Record<string, number>, filteredKeys?: readonly st
 
 /** The main loop that decides what we should be doing in bladeburner. */
 async function mainLoop(ns: NS): Promise<void> {
-  if (!options) return;
+  if (!options) {
+    return;
+  }
 
   const successThreshold = Number(options["success-threshold"]);
   const chaosRecoveryThreshold = Number(options["chaos-recovery-threshold"]);
@@ -230,11 +234,15 @@ async function mainLoop(ns: NS): Promise<void> {
   // Get player's updated rank
   const rank = await getBBInfo<number>(ns, "getRank()");
   // Ensure we're in the bladeburner faction ASAP
-  if (!inFaction) await tryJoinFaction(ns, rank);
+  if (!inFaction) {
+    await tryJoinFaction(ns, rank);
+  }
   // Spend any un-spent skill points
   await spendSkillPoints(ns);
   // See if we are able to do bladeburner work
-  if (!(await canDoBladeburnerWork(ns))) return;
+  if (!(await canDoBladeburnerWork(ns))) {
+    return;
+  }
 
   // NEXT STEP: Gather data needed to determine what and where to work
   // If any blackops have been completed, remove them from the list of remaining blackops
@@ -280,13 +288,17 @@ async function mainLoop(ns: NS): Promise<void> {
 
   // Create some quick-reference collections of action names that are limited in count and/or reserved for special purpose
   const limitedActions = [...operationNames, ...contractNames];
-  if (nextBlackOp) limitedActions.unshift(nextBlackOp);
+  if (nextBlackOp) {
+    limitedActions.unshift(nextBlackOp);
+  }
   const populationActions = ["Undercover Operation", "Investigation", "Tracking"];
   const rankScale = maxRankNeeded > 0 ? Math.max(0, 1 - rank / (0.99 * maxRankNeeded)) : 0;
   const reservedActions = ["Raid", "Stealth Retirement Operation"].concat(
     populationActions.filter((a) => getCount(a) <= reservedActionCount * rankScale),
   );
-  if (nextBlackOp && rank < blackOpsRanks[nextBlackOp]) reservedActions.push(nextBlackOp);
+  if (nextBlackOp && rank < blackOpsRanks[nextBlackOp]) {
+    reservedActions.push(nextBlackOp);
+  }
   const unreservedActions = limitedActions.filter((o) => !reservedActions.includes(o));
 
   // NEXT STEP: Determine which city to work in
@@ -594,7 +606,9 @@ async function spendSkillPoints(ns: NS): Promise<void> {
   const toastUpgrades = Boolean(options?.["toast-upgrades"]);
   while (true) {
     const unspent = await getBBInfo<number>(ns, "getSkillPoints()");
-    if (unspent === 0) return;
+    if (unspent === 0) {
+      return;
+    }
     const skillLevels = await getBBDict<number>(ns, "getSkillLevel(%)", skillNames);
     const skillCosts = await getBBDict<number>(ns, "getSkillUpgradeCost(%)", skillNames);
 
@@ -610,7 +624,9 @@ async function spendSkillPoints(ns: NS): Promise<void> {
       }
     }
 
-    if (!skillToUpgrade || minPerceivedCost > unspent || skillCosts[skillToUpgrade] > unspent) return;
+    if (!skillToUpgrade || minPerceivedCost > unspent || skillCosts[skillToUpgrade] > unspent) {
+      return;
+    }
 
     if (await getBBInfo<boolean>(ns, "upgradeSkill(ns.args[0])", skillToUpgrade)) {
       log(ns, `SUCCESS: Upgraded Bladeburner skill ${skillToUpgrade}`, false, toastUpgrades ? "success" : "");
@@ -629,7 +645,9 @@ async function spendSkillPoints(ns: NS): Promise<void> {
 
 /** Helper to try and join the Bladeburner faction ASAP. */
 async function tryJoinFaction(ns: NS, rank: number): Promise<void> {
-  if (inFaction) return;
+  if (inFaction) {
+    return;
+  }
   if (rank >= 25 && (await getBBInfo<boolean>(ns, "joinBladeburnerFaction()"))) {
     log(ns, "SUCCESS: Joined the Bladeburner Faction!", false, "success");
     inFaction = true;
@@ -642,7 +660,9 @@ let lastCanWorkCheckIdle = true;
 
 /** Helper to see if we are able to do bladeburner work */
 async function canDoBladeburnerWork(ns: NS): Promise<boolean> {
-  if (options?.["ignore-busy-status"] || haveSimulacrum) return true;
+  if (options?.["ignore-busy-status"] || haveSimulacrum) {
+    return true;
+  }
   const busy = await getNsDataThroughFile<boolean>(ns, "ns.singularity.isBusy()");
   if (!busy) {
     lastCanWorkCheckIdle = true;
@@ -705,7 +725,9 @@ async function beingInBladeburner(ns: NS): Promise<void> {
   }
 
   log(ns, "INFO: We are in Bladeburner. Starting main loop...");
-  if (!(9 in ownedSourceFiles)) return;
+  if (!(9 in ownedSourceFiles)) {
+    return;
+  }
   if (disableSpendingHashes) {
     log(ns, "INFO: Not spending hashes on bladeburner (--disable-spending-hashes flag is set)");
     return;
