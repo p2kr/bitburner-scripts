@@ -1,4 +1,5 @@
 import { parseNumber } from "@/utils/common";
+import { initializeHud } from "@/utils/hud";
 import { AutocompleteData, FactionName, ILocation, NS, ToastVariant } from "@ns";
 import { bestInfiltrationTargets } from "./best-targets";
 
@@ -44,6 +45,10 @@ export async function main(ns: NS) {
   let runCount = 0;
   let prevProgress = 0;
 
+  // TODO: Replace with <curr turn>/<max turns> or <current time>/<eta>
+  const { hudUpdate, hudCleanup } = initializeHud("Turns", "0%");
+  ns.atExit(hudCleanup);
+
   do {
     const target = resolveTarget(ns, config);
     if (!target) {
@@ -66,6 +71,8 @@ export async function main(ns: NS) {
 
     const progress = getMetric(ns, config) - initialMetric;
     logProgress(ns, runCount, progress, prevProgress, config.limit, startTime);
+    // hudUpdate(`${runCount}/?`);
+    hudUpdate(ns.format.percent(progress / config.limit));
     prevProgress = progress;
 
     if (progress >= config.limit) {
@@ -116,12 +123,11 @@ function parseConfig(ns: NS): RunConfig | null {
   };
 }
 
-function resolveTarget(ns: NS, config: RunConfig): ILocation | null {
+function resolveTarget(ns: NS, config: RunConfig) {
   // TODO: Reduce 15 GB RAM cost if bestInfiltrationTargets imports Singularity/heavy NS APIs.
   // Often caching target rankings in a small JSON file or port reduces main script RAM.
-  const target: ILocation | undefined = config.isTest
-    ? { city: "Sector-12", name: "Joe's Guns" }
-    : bestInfiltrationTargets(ns, config.runForMoney ? "sellCash" : "tradeRep")[0];
+  const bestTargets = bestInfiltrationTargets(ns, config.runForMoney ? "sellCash" : "tradeRep");
+  const target = config.isTest ? bestTargets.at(-1) : bestTargets[0];
 
   if (!target) {
     print(ns, "ERROR: No possible infiltration target");

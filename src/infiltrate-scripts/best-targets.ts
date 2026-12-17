@@ -1,5 +1,5 @@
 import table from "@/utils/table";
-import { AutocompleteData, ILocation, InfiltrationReward, NS } from "@ns";
+import { AutocompleteData, InfiltrationReward, NS } from "@ns";
 
 const DEFAULT_DIFF = 3.5;
 const DEFAULT_SORT = "tradeRep";
@@ -16,11 +16,13 @@ export function autocomplete(_data: AutocompleteData, args: string[]) {
   return args.length <= 1 ? [...SORT_KEYS] : [];
 }
 
+export type InfiltrationTargets = ReturnType<typeof bestInfiltrationTargets>;
+
 export function bestInfiltrationTargets(
   ns: NS,
   sort: keyof InfiltrationReward = DEFAULT_SORT,
   maxDifficulty: number = DEFAULT_DIFF,
-): ILocation[] {
+) {
   const locations = ns.infiltration.getPossibleLocations();
   const res = [];
 
