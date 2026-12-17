@@ -14,7 +14,7 @@ export async function main(ns: NS) {
       totalCost += cost;
     }
   }
-  ns.tprint(`Cost: ${ns.format.number(totalCost)} | ${ns.format.number(totalCost / pservs.length)}`);
+  ns.tprint(`Cost: ${ns.format.number(totalCost)} | ${ns.format.number(totalCost / pservs.length)}/u`);
   for (const server of pservs) {
     if (ns.cloud.upgradeServer(server, purchaseSize)) {
       ns.tprint(`upgraded ${server}`);

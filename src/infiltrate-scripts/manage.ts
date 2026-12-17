@@ -245,7 +245,7 @@ async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: Fact
         return true;
       }
     }
-    print(ns, "WARN: Faction not found or trade button missing. Selling for money instead.");
+    print(ns, "WARNING: Faction not found or trade button missing. Selling for money instead.");
     failedRep = true;
   }
 
