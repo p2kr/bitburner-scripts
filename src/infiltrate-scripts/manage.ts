@@ -280,7 +280,12 @@ function formatHudProgress(
 
   const remaining = Math.max(0, config.limit - progress);
   const totalRuns = runCount + Math.ceil(remaining / (progress / runCount));
-  const eta = remaining > 0 ? ` (${prettyMs((remaining / progress) * (Date.now() - startTime))})` : "";
+  const eta =
+    remaining > 0
+      ? ` (${prettyMs((remaining / progress) * (Date.now() - startTime), {
+          hideSeconds: true,
+        })})`
+      : "";
 
   return `${runCount}/${totalRuns}${eta}`;
 }
