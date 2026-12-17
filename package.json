@@ -19,7 +19,7 @@
     "prettier": "^2.8.4",
     "pretty-ms": "^10.0.0",
     "typescript": "^4.9.5",
-    "vite": "^4.1.4",
+    "vite": "^6.4.6",
     "viteburner": "^0.5.3"
   },
   "license": "MIT"
