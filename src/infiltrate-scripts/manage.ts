@@ -1,5 +1,6 @@
 import { parseNumber } from "@/utils/common";
 import { initializeHud } from "@/utils/hud";
+import prettyMs from "@/vendor/pretty-ms";
 import { AutocompleteData, FactionName, ILocation, NS, ToastVariant } from "@ns";
 import { bestInfiltrationTargets } from "./best-targets";
 
@@ -46,7 +47,7 @@ export async function main(ns: NS) {
   let prevProgress = 0;
 
   // TODO: Replace with <curr turn>/<max turns> or <current time>/<eta>
-  const { hudUpdate, hudCleanup } = initializeHud("Turns", "0%");
+  const { hudUpdate, hudCleanup } = initializeHud("Turns", "0/?");
   ns.atExit(hudCleanup);
 
   do {
@@ -57,6 +58,10 @@ export async function main(ns: NS) {
 
     if (!ensureInCity(ns, target.city)) {
       return;
+    }
+
+    if (runCount === 0) {
+      hudUpdate(formatHudProgress(ns, config, target, 0, 0, startTime));
     }
 
     runCount++;
@@ -71,8 +76,7 @@ export async function main(ns: NS) {
 
     const progress = getMetric(ns, config) - initialMetric;
     logProgress(ns, runCount, progress, prevProgress, config.limit, startTime);
-    // hudUpdate(`${runCount}/?`);
-    hudUpdate(ns.format.percent(progress / config.limit));
+    hudUpdate(formatHudProgress(ns, config, target, runCount, progress, startTime));
     prevProgress = progress;
 
     if (progress >= config.limit) {
@@ -253,6 +257,32 @@ async function chooseReward(ns: NS, reward: "money" | "rep", repForFaction: Fact
   sellBtn.click();
   ns.print("SUCCESS: Collected cash");
   return !failedRep;
+}
+
+function formatHudProgress(
+  ns: NS,
+  config: RunConfig,
+  target: { sellCash: string; tradeRep: string },
+  runCount: number,
+  progress: number,
+  startTime: number,
+): string {
+  if (!Number.isFinite(config.limit)) {
+    return `${runCount}/∞`;
+  }
+
+  if (runCount === 0 || progress <= 0) {
+    const rewardStr = config.runForMoney ? target.sellCash : target.tradeRep;
+    const rewardPerRun = parseNumber(rewardStr.replace(/^\$/, ""));
+    const estTotal = rewardPerRun > 0 ? Math.ceil(config.limit / rewardPerRun) : null;
+    return estTotal ? `${runCount}/${estTotal}` : `${runCount}/?`;
+  }
+
+  const remaining = Math.max(0, config.limit - progress);
+  const totalRuns = runCount + Math.ceil(remaining / (progress / runCount));
+  const eta = remaining > 0 ? ` (${prettyMs((remaining / progress) * (Date.now() - startTime))})` : "";
+
+  return `${runCount}/${totalRuns}${eta}`;
 }
 
 // ==============================================================

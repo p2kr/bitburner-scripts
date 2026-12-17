@@ -2,6 +2,7 @@ import { _ValueOf, CrimeEnumType, NS, AutocompleteData, LocationName, ToastVaria
 import table from "./utils/table";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
+import prettyMs from "./vendor/pretty-ms";
 
 export async function main(ns: NS) {
   const cmd = String(ns.args.shift());
@@ -290,23 +291,8 @@ class Commands {
   }
 
   static test(ns: NS) {
-    const text = "WARNING: Hello World";
+    const time = 10_0000;
 
-    print(ns, text);
+    ns.tprint(prettyMs(time));
   }
-}
-
-function print(ns: NS, ...args: string[]): void {
-  const text = args.join(" ");
-  ns.tprint(text);
-
-  const variants: Record<string, ToastVariant> = {
-    success: "success",
-    info: "info",
-    warn: "warning",
-    error: "error",
-  };
-  const lower = text.toLowerCase().trim();
-  const key = Object.keys(variants).find((k) => lower.startsWith(k));
-  ns.toast(text, key ? variants[key] : "info");
 }

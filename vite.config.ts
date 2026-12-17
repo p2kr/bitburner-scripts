@@ -4,7 +4,7 @@ import { resolve } from "path";
 import { build } from "esbuild";
 import type { Plugin } from "vite";
 
-const VENDOR_PACKAGES = ["ascii-table3"];
+const VENDOR_PACKAGES = ["ascii-table3", "pretty-ms"];
 
 function autoVendorPlugin(packages: string[]): Plugin {
   return {
