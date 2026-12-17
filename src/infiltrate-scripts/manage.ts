@@ -184,9 +184,24 @@ function logProgress(
 function print(ns: NS, ...args: string[]): void {
   const text = args.join(" ");
   ns.print(text);
-
   const variants: ToastVariant[] = ["success", "info", "warning", "error"];
   const v = variants.find((v) => text.toLowerCase().trim().startsWith(v)) || "info";
+
+  if (!globalThis["document"].hasFocus()) {
+    Notification.requestPermission().then(
+      (p) => {
+        if (p === "granted") {
+          new Notification("Infiltration Message", {
+            body: text,
+          });
+        }
+      },
+      () => {
+        // no-op
+      },
+    );
+  }
+
   ns.toast(text, v);
 }
 

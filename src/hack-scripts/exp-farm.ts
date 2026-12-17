@@ -1,6 +1,6 @@
 import { getAllServers } from "@/utils/getAllServers";
 import { NS } from "@ns";
-import { files } from "./utils";
+import { FILES } from "./utils";
 
 const FLAGS: [string, string | number | boolean | string[]][] = [
   ["home", false],
@@ -18,8 +18,8 @@ export async function main(ns: NS) {
   const includeAllHosts = flags["all"] as boolean;
   const reservedHomeRam = flags["reserved"] as number;
 
-  const weakenRam = ns.getScriptRam(files.weaken);
-  const growRam = ns.getScriptRam(files.grow);
+  const weakenRam = ns.getScriptRam(FILES.weaken);
+  const growRam = ns.getScriptRam(FILES.grow);
 
   let oldTarget = "";
   while (true) {
@@ -53,7 +53,7 @@ export async function main(ns: NS) {
 
     for (const host of hosts) {
       if (host !== "home") {
-        ns.scp([files.weaken, files.grow], host, "home");
+        ns.scp([FILES.weaken, FILES.grow], host, "home");
       }
 
       const resRam = host === "home" ? reservedHomeRam : 0;
@@ -64,7 +64,7 @@ export async function main(ns: NS) {
         ns.print("Reducing security");
         const thW = Math.floor(freeRam / weakenRam);
         if (thW > 0) {
-          ns.exec(files.weaken, host, thW, target);
+          ns.exec(FILES.weaken, host, thW, target);
           totalLaunched += thW;
         }
         continue;
@@ -80,10 +80,10 @@ export async function main(ns: NS) {
           const thG = totalThreads - thW;
 
           if (thW > 0) {
-            ns.exec(files.weaken, host, thW, target);
+            ns.exec(FILES.weaken, host, thW, target);
           }
           if (thG > 0) {
-            ns.exec(files.grow, host, thG, target);
+            ns.exec(FILES.grow, host, thG, target);
           }
           totalLaunched += totalThreads;
         }
@@ -93,7 +93,7 @@ export async function main(ns: NS) {
       // 3. Target is prepped (min security + max money): spam pure grow for max XP/sec
       const thG = Math.floor(freeRam / growRam);
       if (thG > 0) {
-        ns.exec(files.grow, host, thG, target);
+        ns.exec(FILES.grow, host, thG, target);
         totalLaunched += thG;
       }
     }
