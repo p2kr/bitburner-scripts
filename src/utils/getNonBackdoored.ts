@@ -10,7 +10,7 @@ export const BACKDOOR_SERVERS = new Set([
   "omnitek",
   "fulcrumtech",
   "fulcrumassets",
-  "w0r1d_d43m0n",
+  // "w0r1d_d43m0n",
 ]);
 
 export function getNonBackdoored(ns: NS): Set<string> {

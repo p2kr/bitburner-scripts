@@ -7,6 +7,7 @@ const FLAGS = [
   ["auto", false], // shutdown when all programs are unlocked.
   ["reserved", 50],
   ["disableBladeburner", false],
+  ["disableGo", false],
 ] as any;
 
 type DuplicateOf<T extends Record<string, string>> = _ValueOf<{
@@ -66,7 +67,9 @@ export async function main(ns: NS) {
     await runAndWait(ns, SCRIPTS.ram);
     await runAndWait(ns, SCRIPTS.backdoor);
     await runAndWait(ns, SCRIPTS.faction);
-    await runAndWait(ns, SCRIPTS.go);
+    if (!flags.disableGo) {
+      await runAndWait(ns, SCRIPTS.go);
+    }
 
     if (!disableBladeburner) {
       await startBladeburner(ns);

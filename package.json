@@ -2,7 +2,9 @@
   "name": "bitburner-scripts",
   "version": "0.0.1",
   "scripts": {
-    "dev": "viteburner"
+    "dev": "viteburner",
+    "format": "prettier . --write --ignore-unknown",
+    "fmt": "prettier . --list-different | xargs -r npx prettier --write"
   },
   "packageManager": "pnpm@12.23.0",
   "author": "p2kr",
