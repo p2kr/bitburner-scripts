@@ -1,4 +1,4 @@
-import { _ValueOf, CrimeEnumType, NS, AutocompleteData, LocationName, ToastVariant } from "@ns";
+import { _ValueOf, CrimeEnumType, NS, AutocompleteData, LocationName } from "@ns";
 import table from "./utils/table";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
@@ -56,9 +56,9 @@ class Commands {
         hostName: details.hostname,
         moneyMax: ns.format.money(details.moneyMax || 0),
         moneyAvail: ns.format.money(details.moneyAvailable || 0),
-        hackTime: ns.format.time(hackTime),
-        growTime: ns.format.time(growTime),
-        weakenTime: ns.format.time(weakenTime),
+        hackTime: prettyMs(hackTime),
+        growTime: prettyMs(growTime),
+        weakenTime: prettyMs(weakenTime),
         hackChance: ns.format.percent(hackChance),
         score: score,
       });
@@ -104,7 +104,7 @@ class Commands {
     const remExp = targetExp - currentExp;
     const secLeft = remExp / rate;
 
-    ns.tprint(`Time to ${target}: ${ns.format.time(secLeft * 1000)}`);
+    ns.tprint(`Time to ${target}: ${prettyMs(secLeft * 1000)}`);
   }
 
   static bestCrime(ns: NS) {
@@ -169,7 +169,7 @@ class Commands {
       return;
     }
 
-    ns.tprint(`Waiting ${ns.format.time(sampleMs)}...`);
+    ns.tprint(`Waiting ${prettyMs(sampleMs)}...`);
     await ns.sleep(sampleMs);
 
     const newKarma = ns.heart.break();
@@ -183,7 +183,7 @@ class Commands {
     const reqKarma = 54_000 + newKarma;
     const timeTo54k = reqKarma / karmaRate;
 
-    ns.tprint(`Time to -54k karma: ${ns.format.time(timeTo54k)}`);
+    ns.tprint(`Time to -54k karma: ${prettyMs(timeTo54k)}`);
   }
 
   static findBestExpTarget(ns: NS) {

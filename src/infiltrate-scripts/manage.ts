@@ -82,7 +82,7 @@ export async function main(ns: NS) {
     if (progress >= config.limit) {
       print(
         ns,
-        `SUCCESS: Finished ${runCount} runs in ${ns.format.time(Date.now() - startTime)} | Total: +${ns.format.number(
+        `SUCCESS: Finished ${runCount} runs in ${prettyMs(Date.now() - startTime)} | Total: +${ns.format.number(
           progress,
         )}`,
       );
