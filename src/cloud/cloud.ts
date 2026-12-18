@@ -1,7 +1,7 @@
 import { killDuplicates } from "@/utils/killDuplicates";
 import { NS } from "@ns";
 
-const WORKER = "/cloud-scripts/share.js";
+const WORKER = "/cloud/share.js";
 
 const FLAGS = [
   ["home", false],

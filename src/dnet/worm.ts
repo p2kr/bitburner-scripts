@@ -12,8 +12,8 @@ import {
 } from "./solvers";
 
 const files = {
-  worm: "/dnet-scripts/worm.js",
-  solvers: "/dnet-scripts/solvers.js",
+  worm: "/dnet/worm.js",
+  solvers: "/dnet/solvers.js",
 } as const;
 
 const VERSION = 1;
