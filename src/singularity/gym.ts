@@ -1,5 +1,5 @@
 import { killDuplicates } from "@/utils/killDuplicates";
-import { GymLocationName, GymType, NS } from "@ns";
+import { GymLocationName, GymType, NS, Skills } from "@ns";
 
 export async function main(ns: NS): Promise<void> {
   killDuplicates(ns);
@@ -9,11 +9,11 @@ export async function main(ns: NS): Promise<void> {
 
   const startCity = ns.getPlayer().city;
 
-  const targets: [keyof ReturnType<NS["getPlayer"]>["skills"], GymType][] = [
-    ["strength", "str" as GymType],
-    ["defense", "def" as GymType],
-    ["dexterity", "dex" as GymType],
-    ["agility", "agi" as GymType],
+  const targets: [keyof Skills, GymType][] = [
+    ["strength", "str"],
+    ["defense", "def"],
+    ["dexterity", "dex"],
+    ["agility", "agi"],
   ];
 
   let activeStat: GymType | null = null;

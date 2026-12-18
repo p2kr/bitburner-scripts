@@ -1,25 +1,50 @@
 import { NS } from "@ns";
 
+/**
+ * Utility to upgrade cloud servers.
+ */
 export async function main(ns: NS) {
-  let purchaseSize = Math.pow(2, (ns.args[0] as number) || 15);
-  // If money >= 20t, spend it all, costs $18.511t or $740.457b/u
-  if (ns.getServerMoneyAvailable("home") >= 20e12) {
-    purchaseSize = Math.pow(2, 20);
-  }
-  let totalCost = 0;
+  const ramLimit = ns.cloud.getRamLimit();
   const pservs = ns.cloud.getServerNames();
-  for (const server of pservs) {
-    const cost = ns.cloud.getServerUpgradeCost(server, purchaseSize);
-    if (cost != -1) {
-      totalCost += cost;
-    }
+
+  if (pservs.length === 0) {
+    ns.tprint("No cloud servers to upgrade.");
+    return;
   }
-  ns.tprint(`Cost: ${ns.format.number(totalCost)} | ${ns.format.number(totalCost / pservs.length)}/u`);
-  for (const server of pservs) {
+
+  const exponent = typeof ns.args[0] === "number" ? ns.args[0] : 15;
+  let purchaseSize = Math.min(2 ** exponent, ramLimit);
+
+  // Check if we can afford upgrading all existing servers to max RAM
+  const maxUpgradeCost = pservs.reduce((sum, s) => {
+    const c = ns.cloud.getServerUpgradeCost(s, ramLimit);
+    return c > 0 ? sum + c : sum;
+  }, 0);
+
+  if (maxUpgradeCost > 0 && ns.getServerMoneyAvailable("home") >= maxUpgradeCost * 1.1) {
+    purchaseSize = ramLimit;
+  }
+
+  const upgradeable = pservs
+    .map((server) => ({ server, cost: ns.cloud.getServerUpgradeCost(server, purchaseSize) }))
+    .filter(({ cost }) => cost > 0);
+
+  if (upgradeable.length === 0) {
+    ns.tprint(`All ${pservs.length} servers are already at or above ${ns.format.ram(purchaseSize)}.`);
+    return;
+  }
+
+  const totalCost = upgradeable.reduce((sum, u) => sum + u.cost, 0);
+  ns.tprint(
+    `Upgrading ${upgradeable.length}x to ${ns.format.ram(purchaseSize)} | ` +
+      `Total: ${ns.format.money(totalCost)} (${ns.format.money(totalCost / upgradeable.length)}/u)`,
+  );
+
+  for (const { server } of upgradeable) {
     if (ns.cloud.upgradeServer(server, purchaseSize)) {
-      ns.tprint(`upgraded ${server}`);
+      ns.tprint(`Upgraded ${server}`);
     } else {
-      ns.tprint(`failed to upgrade ${server}`);
+      ns.tprint(`Failed to upgrade ${server}`);
     }
   }
 }

@@ -191,7 +191,7 @@ function print(ns: NS, ...args: string[]): void {
     Notification.requestPermission().then(
       (p) => {
         if (p === "granted") {
-          new Notification("Infiltration Message", {
+          new Notification("Bitburner", {
             body: text,
           });
         }

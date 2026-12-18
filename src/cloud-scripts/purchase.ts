@@ -1,15 +1,34 @@
 import { NS } from "@ns";
 
+/**
+ * Utility to purchase cloud servers.
+ */
 export async function main(ns: NS) {
-  let purchaseSize = Math.pow(2, (ns.args[0] as number) || 15);
-  // If money >= 20t, spend it all, costs $18.511t or $740.457b/u
-  if (ns.getServerMoneyAvailable("home") >= 20e12) {
-    purchaseSize = Math.pow(2, 20);
-  }
-  const singleServerCost = ns.cloud.getServerCost(purchaseSize);
   const maxServ = ns.cloud.getServerLimit();
-  ns.tprint(`Cost: ${ns.format.money(singleServerCost * maxServ)} | ${ns.format.money(singleServerCost)}/u`);
-  for (let i = 0; i < ns.cloud.getServerLimit(); i++) {
-    ns.tprint(ns.cloud.purchaseServer("home", purchaseSize) || "No transaction #" + i);
+  const ramLimit = ns.cloud.getRamLimit();
+  const owned = ns.cloud.getServerNames().length;
+  const remaining = maxServ - owned;
+
+  if (remaining <= 0) {
+    ns.tprint("Server limit already reached.");
+    return;
+  }
+
+  const exponent = typeof ns.args[0] === "number" ? ns.args[0] : 15;
+  let purchaseSize = Math.min(2 ** exponent, ramLimit);
+
+  const maxCost = remaining * ns.cloud.getServerCost(ramLimit);
+  if (ns.getServerMoneyAvailable("home") >= maxCost * 1.1) {
+    purchaseSize = ramLimit;
+  }
+
+  const unitCost = ns.cloud.getServerCost(purchaseSize);
+  ns.tprint(
+    `Buying ${remaining}x ${ns.format.ram(purchaseSize)} | ` +
+      `Total: ${ns.format.money(unitCost * remaining)} (${ns.format.money(unitCost)}/u)`,
+  );
+
+  for (let i = 0; i < remaining; i++) {
+    ns.tprint(ns.cloud.purchaseServer("home", purchaseSize) || `No transaction #${i}`);
   }
 }

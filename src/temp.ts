@@ -291,12 +291,6 @@ class Commands {
   }
 
   static test(ns: NS) {
-    const time = 10_000;
-
-    ns.tprint(
-      prettyMs(time, {
-        hideSeconds: true,
-      }),
-    );
+    //
   }
 }
