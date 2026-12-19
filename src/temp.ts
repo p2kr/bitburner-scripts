@@ -3,6 +3,7 @@ import table from "./utils/table";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";
 import prettyMs from "./vendor/pretty-ms";
+import { getNsDataThroughFile } from "./helpers";
 
 export async function main(ns: NS) {
   const cmd = String(ns.args.shift());
@@ -80,9 +81,13 @@ class Commands {
     ns.tprint(ns.format.number(donation));
   }
 
-  static repRequired(ns: NS) {
+  static async repRequired(ns: NS) {
+    const favorToDonateMult = await getNsDataThroughFile<number>(
+      ns,
+      "ns.getBitNodeMultipliers().FavorToDonateToFaction",
+    );
     const repRequired = (ns.args[0] as number) || 0;
-    const targetFavor = (ns.args[1] as number) || 150;
+    const targetFavor = favorToDonateMult * 150;
     const totalRepNeeded =
       ns.formulas.reputation.calculateFavorToRep(targetFavor) - ns.formulas.reputation.calculateFavorToRep(repRequired);
     ns.tprint(`Total rep required for ${targetFavor} favor: ${ns.format.number(totalRepNeeded)}`);
@@ -291,6 +296,6 @@ class Commands {
   }
 
   static test(ns: NS) {
-    //
+
   }
 }

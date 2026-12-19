@@ -1,31 +1,23 @@
-import { killDuplicates } from "@/utils/killDuplicates";
 import { NS } from "@ns";
-import { agriMaterials, cities, division_1 } from "./utils";
-
-const FLAGS = [["once", false]] as any;
+import { division_1 } from "./utils";
 
 export async function main(ns: NS) {
-  const flags = ns.flags(FLAGS);
-  const once = flags.once as boolean;
-  if (!once) {
-    killDuplicates(ns);
-  }
-  do {
-    setSimpleSP(ns);
-    const cycle = ns.corporation.getConstants().secondsPerMarketCycle;
-    await ns.sleep(cycle * 1000);
-  } while (!once);
+  setSimpleSP(ns);
 }
 
 function setSimpleSP(ns: NS) {
-  for (const city of cities(ns)) {
-    for (const material of agriMaterials) {
+  const division = (ns.args[0] as string) || division_1;
+  const div = ns.corporation.getDivision(division);
+  const materials = ns.corporation.getIndustryData(div.industry).producedMaterials ?? [];
+  for (const city of div.cities) {
+    for (const material of materials) {
       // Find optimal sp
       const data = ns.corporation.getMaterialData(material);
-      const info = ns.corporation.getMaterial(division_1, city, material);
+      const info = ns.corporation.getMaterial(div.name, city, material);
       const markup = info.quality / data.baseMarkup;
-      //
-      ns.corporation.sellMaterial(division_1, city, material, "MAX", "MP+" + markup);
+
+      // ns.tprint(`${city}: ${material}: MP+${markup.toFixed(2)}`);
+      ns.corporation.sellMaterial(div.name, city, material, "MAX", "MP+" + markup);
     }
   }
 }

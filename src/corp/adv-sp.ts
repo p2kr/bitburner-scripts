@@ -1,4 +1,4 @@
-import { division_1, industry_1 } from "./utils";
+import { division_1 } from "./utils";
 import { AutocompleteData, CorpIndustryData, Division, Material, NS, Office } from "@ns";
 import table from "@/utils/table";
 import { killDuplicates } from "@/utils/killDuplicates";
@@ -6,6 +6,7 @@ import { killDuplicates } from "@/utils/killDuplicates";
 const FLAGS = [
   ["dry-run", false],
   ["once", false],
+  ["div", division_1],
 ] as any;
 
 export function autocomplete(data: AutocompleteData) {
@@ -14,26 +15,29 @@ export function autocomplete(data: AutocompleteData) {
 }
 
 export async function main(ns: NS) {
-  killDuplicates(ns);
+  killDuplicates(ns, true);
 
   const flags = ns.flags(FLAGS);
   const isDryRun = flags["dry-run"] as boolean;
+  const once = flags.once as boolean;
+  const div = flags.div as string;
 
-  setMaterialSP_v1(ns, isDryRun);
+  do {
+    setMaterialSP_v1(ns, div, isDryRun);
+  } while (!once && (await ns.sleep(ns.corporation.getConstants().secondsPerMarketCycle * 1000)));
 }
-
-function setMaterialSP_v1(ns: NS, isDryRun: boolean) {
+function setMaterialSP_v1(ns: NS, division: string, isDryRun: boolean) {
   const res = [];
-  const div = ns.corporation.getDivision(division_1);
-  const ind = ns.corporation.getIndustryData(industry_1);
+  const div = ns.corporation.getDivision(division);
+  const ind = ns.corporation.getIndustryData(div.industry);
   const materials = ind.producedMaterials ?? [];
   const salesBotsBonus = 1 + 0.01 * ns.corporation.getUpgradeLevel("ABC SalesBots");
 
   for (const city of div.cities) {
-    const office = ns.corporation.getOffice(division_1, city);
+    const office = ns.corporation.getOffice(division, city);
     for (const material of materials) {
       const data = ns.corporation.getMaterialData(material);
-      const info = ns.corporation.getMaterial(division_1, city, material);
+      const info = ns.corporation.getMaterial(division, city, material);
       const expectedSalesVol = Math.max(info.stored / 10, info.productionAmount);
 
       if (expectedSalesVol <= 0) {
@@ -51,7 +55,7 @@ function setMaterialSP_v1(ns: NS, isDryRun: boolean) {
       });
 
       if (!isDryRun) {
-        ns.corporation.sellMaterial(division_1, city, material, "MAX", `MP+${sp}`);
+        ns.corporation.sellMaterial(division, city, material, "MAX", `MP+${sp}`);
       }
     }
   }
@@ -77,8 +81,8 @@ function getPotentialSalesVol(
   const advertFactor = Math.pow(awarenessFactor * popularityFactor * ratioFactor, 0.85);
 
   // Only if Market Research - Demand and Competition are unlocked:
-  // const marketFactor = Math.max(0.1, ((info.demand ?? 50) * (100 - (info.competition ?? 50))) / 100);
-  const marketFactor = 1;
+  const marketFactor = Math.max(0.1, ((info.demand ?? 50) * (100 - (info.competition ?? 50))) / 100);
+  // const marketFactor = 1;
 
   return itemMult * businessFactor * advertFactor * marketFactor * salesBotsBonus;
 }
