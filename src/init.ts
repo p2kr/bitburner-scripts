@@ -51,13 +51,14 @@ export async function main(ns: NS) {
   const autoKill = flags.auto as boolean;
   const disableBladeburner = flags.disableBladeburner as boolean;
 
-  if (ns.getServerMaxRam("home") < 256) {
+  const homeRam = ns.getServerMaxRam("home");
+  if (homeRam < 256) {
     reserved = Math.min(reserved, 15);
   }
 
   ns.print(
     `INFO: Orchestrator started | once=${once} | auto=${autoKill} | reserved=${reserved}GB | homeMaxRam=${ns.format.ram(
-      ns.getServerMaxRam("home"),
+      homeRam,
     )}`,
   );
 
@@ -67,7 +68,7 @@ export async function main(ns: NS) {
     await runAndWait(ns, SCRIPTS.ram);
     await runAndWait(ns, SCRIPTS.backdoor);
     await runAndWait(ns, SCRIPTS.faction);
-    if (!flags.disableGo) {
+    if (!flags.disableGo && homeRam >= 256) {
       await runAndWait(ns, SCRIPTS.go);
     }
 

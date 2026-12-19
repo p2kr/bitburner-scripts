@@ -82,7 +82,7 @@ class Commands {
 
   static repRequired(ns: NS) {
     const repRequired = (ns.args[0] as number) || 0;
-    const targetFavor = 150;
+    const targetFavor = (ns.args[1] as number) || 150;
     const totalRepNeeded =
       ns.formulas.reputation.calculateFavorToRep(targetFavor) - ns.formulas.reputation.calculateFavorToRep(repRequired);
     ns.tprint(`Total rep required for ${targetFavor} favor: ${ns.format.number(totalRepNeeded)}`);
