@@ -32,8 +32,12 @@ class Commands {
   }
 
   static hire(ns: NS) {
-    this.ramOverride(ns, 50);
+    this.ramOverride(ns, 60);
     const div = (ns.args[0] as string) || division_1;
+
+    const internReq =
+      !ns.corporation["hasResearched"](div, "AutoBrew") || !ns.corporation["hasResearched"](div, "AutoPartyManager");
+
     const internRatio = 1 / 8;
 
     const empPos: Exclude<CorpEmployeePosition, "Unassigned" | "Intern">[] = [
@@ -62,8 +66,8 @@ class Commands {
         ns.corporation.setJobAssignment(div, city, role as any, 0);
       }
 
-      // Assign ~1/9 to Intern
-      const targetInterns = Math.ceil(total * internRatio);
+      // Assign ~1/8 to Intern
+      const targetInterns = internReq ? Math.ceil(total * internRatio) : 1;
       ns.corporation["setJobAssignment"](div, city, "Intern", targetInterns);
 
       // Distribute the rest in order across empPos
@@ -108,8 +112,8 @@ class Commands {
 
     for (const city of cities(ns)) {
       for (const material of agriMaterials) {
-        const data = ns.corporation.getMaterialData(material);
-        const info = ns.corporation.getMaterial(div, city, material);
+        const data = ns.corporation["getMaterialData"](material);
+        const info = ns.corporation["getMaterial"](div, city, material);
         const markup = info.quality / data.baseMarkup;
 
         let sp = info.desiredSellPrice;
@@ -157,7 +161,7 @@ class Commands {
       for (const material of reqMaterials) {
         // ns.corporation["setSmartSupplyOption"]((ns.args[0] as string) || division_1, city, material, "leftovers");
         ns.corporation["cancelExportMaterial"](source, city, target, city, material);
-        ns.corporation["exportMaterial"](source, city, target, city, material, "-IPROD");
+        ns.corporation["exportMaterial"](source, city, target, city, material, "(IPROD+IINV/10)*(-1)");
       }
     }
   }
@@ -172,7 +176,11 @@ class Commands {
     }
   }
 
-  static createProduct(ns: NS) {
-    // To do
+  static async hireAdvert(ns: NS) {
+    this.ramOverride(ns, 20);
+    while (true) {
+      ns.corporation["hireAdVert"](division_3);
+      await ns.sleep(10_000);
+    }
   }
 }
