@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "viteburner",
     "format": "prettier . --write --ignore-unknown",
-    "fmt": "prettier . --list-different | xargs -r npx prettier --write"
+    "fix": "eslint . --fix",
+    "fmt": "pnpm run fix && pnpm run format"
   },
   "packageManager": "pnpm@12.23.0",
   "author": "p2kr",

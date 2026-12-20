@@ -296,6 +296,6 @@ class Commands {
   }
 
   static test(ns: NS) {
-
+    //
   }
 }

@@ -1,5 +1,5 @@
-import { division_1 } from "./utils";
-import { AutocompleteData, CorpIndustryData, Division, Material, NS, Office } from "@ns";
+import { division_1, getPotentialSalesVol } from "./utils";
+import { AutocompleteData, NS } from "@ns";
 import table from "@/utils/table";
 import { killDuplicates } from "@/utils/killDuplicates";
 
@@ -22,9 +22,12 @@ export async function main(ns: NS) {
   const once = flags.once as boolean;
   const div = flags.div as string;
 
+  let state: string | undefined;
   do {
-    setMaterialSP_v1(ns, div, isDryRun);
-  } while (!once && (await ns.sleep(ns.corporation.getConstants().secondsPerMarketCycle * 1000)));
+    if (!state || state === "SALE") {
+      setMaterialSP_v1(ns, div, isDryRun);
+    }
+  } while (!once && (state = await ns.corporation.nextUpdate()));
 }
 function setMaterialSP_v1(ns: NS, division: string, isDryRun: boolean) {
   const res = [];
@@ -61,28 +64,4 @@ function setMaterialSP_v1(ns: NS, division: string, isDryRun: boolean) {
   }
 
   table(ns, res, { terminal: false });
-}
-
-function getPotentialSalesVol(
-  div: Division,
-  ind: CorpIndustryData,
-  info: Material,
-  office: Office,
-  salesBotsBonus: number,
-) {
-  const itemMult = info.quality + 0.001;
-
-  const businessProd = 1 + office.employeeProductionByJob["Business"];
-  const businessFactor = Math.pow(businessProd, 0.26) + businessProd * 0.0001;
-
-  const awarenessFactor = Math.pow(div.awareness + 1, ind.advertisingFactor || 0);
-  const popularityFactor = Math.pow(div.popularity + 1, ind.advertisingFactor || 0);
-  const ratioFactor = div.awareness === 0 ? 0.01 : Math.max(0.01, (div.popularity + 0.001) / div.awareness);
-  const advertFactor = Math.pow(awarenessFactor * popularityFactor * ratioFactor, 0.85);
-
-  // Only if Market Research - Demand and Competition are unlocked:
-  const marketFactor = Math.max(0.1, ((info.demand ?? 50) * (100 - (info.competition ?? 50))) / 100);
-  // const marketFactor = 1;
-
-  return itemMult * businessFactor * advertFactor * marketFactor * salesBotsBonus;
 }

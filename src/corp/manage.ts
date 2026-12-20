@@ -1,7 +1,6 @@
-import { parseNumber } from "@/utils/common";
 import table from "@/utils/table";
-import { AutocompleteData, CorpMaterialName, NS } from "@ns";
-import { agriMaterials, chemMaterials, cities, division_1, division_2 } from "./utils";
+import { AutocompleteData, CorpEmployeePosition, CorpMaterialName, NS } from "@ns";
+import { agriMaterials, cities, division_1, division_2, division_3 } from "./utils";
 
 export function autocomplete(_data: AutocompleteData, _args: string[]) {
   return Object.getOwnPropertyNames(Commands).filter((k) => typeof (Commands as Record<string, any>)[k] === "function");
@@ -33,12 +32,51 @@ class Commands {
   }
 
   static hire(ns: NS) {
-    this.ramOverride(ns, 20);
+    this.ramOverride(ns, 50);
     const div = (ns.args[0] as string) || division_1;
+    const internRatio = 1 / 8;
+
+    const empPos: Exclude<CorpEmployeePosition, "Unassigned" | "Intern">[] = [
+      "Research & Development",
+      "Engineer",
+      "Operations",
+      "Business",
+      "Management",
+    ];
 
     for (const city of cities(ns)) {
-      while (ns.corporation["hireEmployee"](div, city, "Research & Development")) {
-        // Do nothing
+      while (ns.corporation["hireEmployee"](div, city, "Unassigned")) {
+        // Fill office
+      }
+
+      const office = ns.corporation["getOffice"](div, city);
+      const total = office.numEmployees;
+      if (total === 0) {
+        continue;
+      }
+      // Unassign everyone first.
+      for (const role of Object.keys(office.employeeJobs)) {
+        if (role === "Unassigned") {
+          continue;
+        }
+        ns.corporation.setJobAssignment(div, city, role as any, 0);
+      }
+
+      // Assign ~1/9 to Intern
+      const targetInterns = Math.ceil(total * internRatio);
+      ns.corporation["setJobAssignment"](div, city, "Intern", targetInterns);
+
+      // Distribute the rest in order across empPos
+      const remaining = total - targetInterns;
+      const assignment = new Map<(typeof empPos)[0], number>();
+      for (let i = 0; i < remaining; i++) {
+        const role = empPos[i % empPos.length];
+        assignment.set(role, (assignment.get(role) ?? 0) + 1);
+      }
+
+      // Set them
+      for (const [role, count] of assignment) {
+        ns.corporation["setJobAssignment"](div, city, role, count);
       }
     }
   }
@@ -46,10 +84,12 @@ class Commands {
   static buyBoosters(ns: NS) {
     this.ramOverride(ns, 20);
     const div = (ns.args[0] as string) || division_1;
+    const material = (ns.args[1] as CorpMaterialName) || "Real Estate";
+    const quantity = (ns.args[2] as number) || 1_000;
 
-    const budget = parseNumber(ns.args[0] as string);
+    // const budget = parseNumber(ns.args[0] as string);
     for (const city of cities(ns)) {
-      ns.corporation["bulkPurchase"](div, city, "Real Estate", 1_000);
+      ns.corporation["bulkPurchase"](div, city, material, quantity);
     }
   }
 
@@ -98,12 +138,26 @@ class Commands {
   }
 
   static setExport(ns: NS) {
-    this.ramOverride(ns, 40);
+    this.ramOverride(ns, 60);
+    const source = (ns.args[0] as string) || division_1;
+    const target = (ns.args[1] as string) || division_3;
+
+    // Find union of materials.
+    const sourceDiv = ns.corporation["getDivision"](source);
+    const targetDiv = ns.corporation["getDivision"](target);
+    const sourceInd = ns.corporation["getIndustryData"](sourceDiv.industry);
+    const targetInd = ns.corporation["getIndustryData"](targetDiv.industry);
+
+    const sourceMaterials = sourceInd.producedMaterials ?? [];
+    const reqMaterials = Object.entries(targetInd.requiredMaterials)
+      .filter(([mat, count]) => sourceMaterials.includes(mat as CorpMaterialName) && count > 0)
+      .map((v) => v[0] as CorpMaterialName);
+
     for (const city of cities(ns)) {
-      for (const material of chemMaterials) {
+      for (const material of reqMaterials) {
         // ns.corporation["setSmartSupplyOption"]((ns.args[0] as string) || division_1, city, material, "leftovers");
-        ns.corporation["cancelExportMaterial"](division_2, city, division_1, city, material);
-        ns.corporation["exportMaterial"](division_2, city, division_1, city, material, "-IPROD");
+        ns.corporation["cancelExportMaterial"](source, city, target, city, material);
+        ns.corporation["exportMaterial"](source, city, target, city, material, "-IPROD");
       }
     }
   }
@@ -113,8 +167,12 @@ class Commands {
     const division = (ns.args[0] as string) || division_2;
     for (const city of cities(ns)) {
       for (const material of ns.corporation.getConstants().materialNames) {
-        ns.corporation.sellMaterial(division, city, material, "0", "MP");
+        ns.corporation["sellMaterial"](division, city, material, "0", "MP");
       }
     }
+  }
+
+  static createProduct(ns: NS) {
+    // To do
   }
 }

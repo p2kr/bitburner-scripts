@@ -58,3 +58,10 @@ export function parseNumber(input: string | number = 10_000): number {
 
   return NaN;
 }
+
+export function getPrice(value: string | number, replacement: number, text = "MP") {
+  if (typeof value === "string") {
+    return eval(value.replace(text, String(replacement))) as number;
+  }
+  return value;
+}
