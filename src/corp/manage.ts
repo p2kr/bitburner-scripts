@@ -21,8 +21,8 @@ export async function main(ns: NS) {
 }
 
 class Commands {
-  static ramOverride(ns: NS, additonalRam: number) {
-    return ns.ramOverride(additonalRam + ns.getScriptRam(ns.getScriptName()));
+  static ramOverride(ns: NS, additionalRam: number) {
+    return ns.ramOverride(additionalRam + ns.getScriptRam(ns.getScriptName()));
   }
   static upgradeOffice(ns: NS) {
     this.ramOverride(ns, 20);
@@ -123,7 +123,7 @@ class Commands {
           sp = eval(sp.replace("MP", String(info.marketPrice))) as number;
         }
 
-        let markupMult = Math.pow(10, 12);
+        let markupMult: number;
         if (sp > 0 && sp <= info.marketPrice) {
           markupMult = info.marketPrice / sp;
         } else if (sp > info.marketPrice && sp + markup) {

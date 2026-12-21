@@ -1,8 +1,11 @@
 /* eslint-env node */
+// @ts-expect-error Type Issues
 import { defineConfig } from "viteburner";
 import { resolve } from "path";
+// @ts-expect-error Type Issues
 import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "fs";
+// @ts-expect-error Type Issues
 import type { Plugin } from "vite";
 
 const VENDOR_PACKAGES = ["ascii-table3", "pretty-ms"];
