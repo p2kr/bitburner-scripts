@@ -1,5 +1,6 @@
+import { killDuplicates } from "@/utils/killDuplicates";
 import table from "@/utils/table";
-import { AutocompleteData, CorpEmployeePosition, CorpMaterialName, NS } from "@ns";
+import { AutocompleteData, CityName, CorpEmployeePosition, CorpMaterialName, NS } from "@ns";
 import { agriMaterials, cities, division_1, division_2, division_3 } from "./utils";
 
 export function autocomplete(_data: AutocompleteData, _args: string[]) {
@@ -7,6 +8,7 @@ export function autocomplete(_data: AutocompleteData, _args: string[]) {
 }
 
 export async function main(ns: NS) {
+  killDuplicates(ns, true);
   const cmd = String(ns.args.shift());
   const fn = (Commands as Record<string, any>)[cmd];
 
@@ -25,8 +27,8 @@ class Commands {
   static upgradeOffice(ns: NS) {
     this.ramOverride(ns, 20);
     const size = (ns.args[0] as number) || 1;
-    const div = (ns.args[1] as string) || division_1;
-    for (const city of cities(ns)) {
+    const div = (ns.args[1] as string) || division_3;
+    for (const city of cities(ns) as CityName[]) {
       ns.corporation["upgradeOfficeSize"](div, city, size);
     }
   }
@@ -63,11 +65,11 @@ class Commands {
         if (role === "Unassigned") {
           continue;
         }
-        ns.corporation.setJobAssignment(div, city, role as any, 0);
+        ns.corporation["setJobAssignment"](div, city, role as any, 0);
       }
 
       // Assign ~1/8 to Intern
-      const targetInterns = internReq ? Math.ceil(total * internRatio) : 1;
+      const targetInterns = internReq ? Math.ceil(total * internRatio) : 0;
       ns.corporation["setJobAssignment"](div, city, "Intern", targetInterns);
 
       // Distribute the rest in order across empPos
@@ -177,9 +179,17 @@ class Commands {
   }
 
   static async hireAdvert(ns: NS) {
-    this.ramOverride(ns, 20);
+    this.ramOverride(ns, 70);
+    const div = (ns.args[0] as string) || division_3;
     while (true) {
-      ns.corporation["hireAdVert"](division_3);
+      const funds = ns.corporation["getCorporation"]().funds;
+      const advertCost = ns.corporation["getHireAdVertCost"](div);
+      const wilsonCost = ns.corporation["getUpgradeLevelCost"]("Wilson Analytics");
+      if (advertCost / wilsonCost < 0.3 && funds > advertCost) {
+        ns.corporation["hireAdVert"](division_3);
+      } else if (funds > wilsonCost) {
+        ns.corporation["levelUpgrade"]("Wilson Analytics");
+      }
       await ns.sleep(10_000);
     }
   }
