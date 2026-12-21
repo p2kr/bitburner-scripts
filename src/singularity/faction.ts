@@ -1,4 +1,4 @@
-import { NS, FactionName, CityRequirement, CityName, PlayerRequirement, Player, Skills } from "@ns";
+import { CityName, CityRequirement, FactionName, NS, Player, PlayerRequirement, Skills } from "@ns";
 
 const CITY_FACTIONS: Partial<Record<FactionName, FactionName[]>> = {
   "Sector-12": ["Aevum"],

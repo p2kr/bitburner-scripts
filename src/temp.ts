@@ -1,4 +1,4 @@
-import { _ValueOf, CrimeEnumType, NS, AutocompleteData, LocationName } from "@ns";
+import { _ValueOf, AutocompleteData, CrimeEnumType, LocationName, NS } from "@ns";
 import table from "./utils/table";
 import { getAllServers } from "./utils/getAllServers";
 import { BACKDOOR_SERVERS } from "./utils/getNonBackdoored";

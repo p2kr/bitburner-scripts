@@ -1,4 +1,4 @@
-import { AutocompleteData, NS, _ValueOf } from "@ns";
+import { _ValueOf, AutocompleteData, NS } from "@ns";
 import { usefulPrograms } from "./singularity/programs";
 import { killDuplicates } from "./utils/killDuplicates";
 

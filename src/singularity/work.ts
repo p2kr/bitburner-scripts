@@ -2,6 +2,7 @@ import { getActiveSourceFiles, getNsDataThroughFile } from "@/helpers";
 import { NS } from "@ns";
 
 const simulacrumAugName = "The Blade's Simulacrum"; // This augmentation lets you do bladeburner actions while busy
+const bladeBurnerScript = "/bladeburners/bladeburner.js";
 
 export async function main(ns: NS) {
   const currWork = ns.singularity.getCurrentWork();
@@ -17,7 +18,7 @@ export async function main(ns: NS) {
         "/Temp/bladeburner-hasSimulacrum.txt",
       );
 
-  if (ns.bladeburner.inBladeburner() && ns.bladeburner.getCurrentAction() != null && !haveSimulacrum) {
+  if (ns.bladeburner.inBladeburner() && !haveSimulacrum && ns.isRunning(bladeBurnerScript)) {
     return;
   }
 

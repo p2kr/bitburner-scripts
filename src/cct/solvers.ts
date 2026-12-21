@@ -1,4 +1,4 @@
-import { CodingContractNameEnumType, _ValueOf } from "@ns";
+import { _ValueOf, CodingContractNameEnumType } from "@ns";
 
 type ContractSolver = Partial<Record<_ValueOf<CodingContractNameEnumType>, (data: any) => any>>;
 

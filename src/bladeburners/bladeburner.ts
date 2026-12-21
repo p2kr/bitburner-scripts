@@ -2,7 +2,6 @@ import { killDuplicates } from "@/utils/killDuplicates";
 import { AutocompleteData, BladeburnerCurAction, NS, Player, ResetInfo, ScriptArg } from "@ns";
 import {
   ArgSchemaEntry,
-  ToastStyle,
   disableLogs,
   formatDuration,
   formatNumberShort,
@@ -12,7 +11,8 @@ import {
   getNsDataThroughFile,
   instanceCount,
   log,
-} from "../helpers";
+  ToastStyle,
+} from "@/helpers";
 
 type BladeburnerActionType = "General" | "Contracts" | "Operations" | "Black Operations";
 
