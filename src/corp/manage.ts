@@ -28,7 +28,7 @@ class Commands {
     this.ramOverride(ns, 20);
     const size = (ns.args[0] as number) || 1;
     const div = (ns.args[1] as string) || division_3;
-    for (const city of cities) {
+    for (const city of cities.slice(1)) {
       ns.corporation["upgradeOfficeSize"](div, city, size);
     }
   }
@@ -46,8 +46,8 @@ class Commands {
       "Research & Development",
       "Engineer",
       "Operations",
-      "Business",
       "Management",
+      "Business",
     ];
 
     for (const city of cities) {
@@ -191,6 +191,23 @@ class Commands {
         ns.corporation["levelUpgrade"]("Wilson Analytics");
       }
       await ns.sleep(10_000);
+    }
+  }
+
+  static marketTA2(ns: NS) {
+    this.ramOverride(ns, 120);
+    const division = (ns.args[0] as string) || division_1;
+    const div = ns.corporation["getDivision"](division);
+    const ind = ns.corporation["getIndustryData"](div.industry);
+    for (const city of div.cities) {
+      for (const material of ind.producedMaterials || []) {
+        ns.corporation["setMaterialMarketTA1"](div.name, city, material, false);
+        ns.corporation["setMaterialMarketTA2"](div.name, city, material, true);
+      }
+      for (const products of div.products) {
+        ns.corporation["setProductMarketTA1"](div.name, products, false);
+        ns.corporation["setProductMarketTA2"](div.name, products, true);
+      }
     }
   }
 }
