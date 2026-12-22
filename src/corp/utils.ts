@@ -1,6 +1,15 @@
-import { CorpIndustryData, CorpIndustryName, CorpMaterialName, Division, Material, NS, Office, Product } from "@ns";
+import {
+  CityName,
+  CorpIndustryData,
+  CorpIndustryName,
+  CorpMaterialName,
+  Division,
+  Material,
+  Office,
+  Product,
+} from "@ns";
 
-export const cities = (ns: NS) => Object.values(ns.enums.CityName);
+export const cities: CityName[] = ["Sector-12", "Aevum", "Chongqing", "New Tokyo", "Ishima", "Volhaven"];
 
 export const division_1 = "Agri-1";
 export const industry_1: CorpIndustryName = "Agriculture";

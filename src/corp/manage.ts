@@ -1,6 +1,6 @@
 import { killDuplicates } from "@/utils/killDuplicates";
 import table from "@/utils/table";
-import { AutocompleteData, CityName, CorpEmployeePosition, CorpMaterialName, NS } from "@ns";
+import { AutocompleteData, CorpEmployeePosition, CorpMaterialName, NS } from "@ns";
 import { agriMaterials, cities, division_1, division_2, division_3 } from "./utils";
 
 export function autocomplete(_data: AutocompleteData, _args: string[]) {
@@ -28,7 +28,7 @@ class Commands {
     this.ramOverride(ns, 20);
     const size = (ns.args[0] as number) || 1;
     const div = (ns.args[1] as string) || division_3;
-    for (const city of cities(ns) as CityName[]) {
+    for (const city of cities) {
       ns.corporation["upgradeOfficeSize"](div, city, size);
     }
   }
@@ -50,7 +50,7 @@ class Commands {
       "Management",
     ];
 
-    for (const city of cities(ns)) {
+    for (const city of cities) {
       while (ns.corporation["hireEmployee"](div, city, "Unassigned")) {
         // Fill office
       }
@@ -94,7 +94,7 @@ class Commands {
     const quantity = (ns.args[2] as number) || 1_000;
 
     // const budget = parseNumber(ns.args[0] as string);
-    for (const city of cities(ns)) {
+    for (const city of cities) {
       ns.corporation["bulkPurchase"](div, city, material, quantity);
     }
   }
@@ -102,7 +102,7 @@ class Commands {
   static enableSmartSupply(ns: NS) {
     this.ramOverride(ns, 20);
     const div = (ns.args[0] as string) || division_1;
-    for (const city of cities(ns)) {
+    for (const city of cities) {
       ns.corporation["setSmartSupply"](div, city, true);
     }
   }
@@ -112,7 +112,7 @@ class Commands {
     const res = [];
     const div = (ns.args[0] as string) || division_1;
 
-    for (const city of cities(ns)) {
+    for (const city of cities) {
       for (const material of agriMaterials) {
         const data = ns.corporation["getMaterialData"](material);
         const info = ns.corporation["getMaterial"](div, city, material);
@@ -159,7 +159,7 @@ class Commands {
       .filter(([mat, count]) => sourceMaterials.includes(mat as CorpMaterialName) && count > 0)
       .map((v) => v[0] as CorpMaterialName);
 
-    for (const city of cities(ns)) {
+    for (const city of cities) {
       for (const material of reqMaterials) {
         // ns.corporation["setSmartSupplyOption"]((ns.args[0] as string) || division_1, city, material, "leftovers");
         ns.corporation["cancelExportMaterial"](source, city, target, city, material);
@@ -171,7 +171,7 @@ class Commands {
   static resetMaterialSp(ns: NS) {
     this.ramOverride(ns, 20);
     const division = (ns.args[0] as string) || division_2;
-    for (const city of cities(ns)) {
+    for (const city of cities) {
       for (const material of ns.corporation.getConstants().materialNames) {
         ns.corporation["sellMaterial"](division, city, material, "0", "MP");
       }
